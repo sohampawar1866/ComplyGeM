@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-[#f7f7f7]">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeM SynthDoc Studio — Supplementary Input Document & Test Oracle Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+          },
+          colors: {
+            coinbase: {
+              blue: '#0052ff',
+              blueHover: '#0045d8',
+              blueActive: '#003ecc',
+              blueSubtle: 'rgba(0, 82, 255, 0.08)',
+              canvas: '#ffffff',
+              surface: '#f7f7f7',
+              surfaceStrong: '#eef0f3',
+              hairline: '#dee1e6',
+              hairlineSoft: '#edf0f2',
+              ink: '#0a0b0d',
+              body: '#5b616e',
+              muted: '#8a919e',
+              up: '#05b169',
+              upBg: 'rgba(5, 177, 105, 0.08)',
+              down: '#cf202f',
+              downBg: 'rgba(207, 32, 47, 0.08)',
+              warn: '#f4b000',
+              warnBg: 'rgba(244, 176, 0, 0.08)'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --primary: #0052ff;
+      --primary-hover: #0045d8;
+      --canvas: #ffffff;
+      --surface: #f7f7f7;
+      --surface-strong: #eef0f3;
+      --hairline: #dee1e6;
+      --ink: #0a0b0d;
+      --body: #5b616e;
+      --up: #05b169;
+      --down: #cf202f;
+      --warn: #f4b000;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #0a0b0d;
+      background-color: #f7f7f7;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom distinct scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.04);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b0b5be;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5b616e;
+    }
+    /* Toast animation */
+    #toastBox {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #toastBox.show {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+      pointer-events: auto !important;
+    }
+  </style>
+</head>
+<body class="bg-[#f7f7f7] text-[#0a0b0d] antialiased selection:bg-[#0052ff] selection:text-white min-h-screen">
+
+  <!-- TOP HEADER / NAVBAR (Shadcn Navigation) -->
+  <header class="sticky top-0 z-40 w-full border-b border-[#dee1e6] bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+    <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
+      
+      <!-- Brand & Supplementary Studio Identity -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-8 w-8 items-center justify-center rounded-md bg-[#0052ff] text-white font-bold text-xs tracking-wider shadow-sm">
+          GS
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-[#0a0b0d] tracking-tight">GeM SynthDoc Studio</span>
+            <span class="hidden sm:inline-flex items-center rounded-full bg-[#eef0f3] px-2 py-0.5 text-[10px] font-medium text-[#5b616e] border border-[#dee1e6]">
+              Supplementary Test Oracle Studio
+            </span>
+          </div>
+          <span class="text-[10px] text-[#5b616e] leading-none hidden sm:block">
+            SIH 2026 PS 26100 • Benchmark Dataset & Ground Truth Oracle Generator
+          </span>
+        </div>
+      </div>
+
+      <!-- Action Buttons (Desktop) -->
+      <div class="hidden md:flex items-center gap-2">
+        <button onclick="openCreateModal('fault')" class="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0052ff] px-3 py-1.5 text-xs font-medium text-white shadow hover:bg-[#0045d8] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0052ff]">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Fault Injection Studio
+        </button>
+        <button onclick="openCreateModal('form')" class="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-1.5 text-xs font-medium text-[#0a0b0d] shadow-sm hover:bg-[#f7f7f7] transition-colors">
+          Manual Form
+        </button>
+        <button onclick="openCreateModal('csv')" class="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-1.5 text-xs font-medium text-[#0a0b0d] shadow-sm hover:bg-[#f7f7f7] transition-colors">
+          <svg class="w-3.5 h-3.5 text-[#5b616e]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Batch CSV
+        </button>
+        <a href="/download/sample-csv" download="sample_bidders_template.csv" class="inline-flex items-center justify-center gap-1 rounded-md border border-[#dee1e6] bg-white px-2.5 py-1.5 text-xs font-medium text-[#5b616e] shadow-sm hover:bg-[#f7f7f7] transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          CSV Sample
+        </a>
+        <a id="downloadZipBtn" href="/download/master" class="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-1.5 text-xs font-medium text-[#0a0b0d] shadow-sm hover:bg-[#f7f7f7] transition-colors">
+          <svg class="w-3.5 h-3.5 text-[#0052ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+          ZIP Package
+        </a>
+      </div>
+
+      <!-- Mobile Hamburger Button -->
+      <div class="flex items-center gap-2 md:hidden">
+        <button onclick="toggleMobileNav()" type="button" class="inline-flex items-center justify-center rounded-md p-2 text-[#0a0b0d] hover:bg-[#f7f7f7] border border-[#dee1e6] focus:outline-none" aria-label="Open Menu">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Mobile Navigation Drawer / Dropdown -->
+    <div id="mobileNavMenu" class="hidden border-t border-[#dee1e6] bg-white px-4 py-3 md:hidden">
+      <div class="flex flex-col gap-2">
+        <button onclick="openCreateModal('fault'); toggleMobileNav();" class="w-full flex items-center justify-center gap-1.5 rounded-md bg-[#0052ff] px-3 py-2 text-xs font-medium text-white shadow">
+          Fault Injection Studio
+        </button>
+        <button onclick="openCreateModal('form'); toggleMobileNav();" class="w-full flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-2 text-xs font-medium text-[#0a0b0d]">
+          Manual Bidder Form
+        </button>
+        <button onclick="openCreateModal('csv'); toggleMobileNav();" class="w-full flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-2 text-xs font-medium text-[#0a0b0d]">
+          Batch CSV Upload
+        </button>
+        <div class="flex items-center gap-2 pt-1">
+          <a href="/download/sample-csv" download="sample_bidders_template.csv" class="flex-1 flex items-center justify-center gap-1 rounded-md border border-[#dee1e6] bg-white py-1.5 text-xs text-[#5b616e]">
+            CSV Sample
+          </a>
+          <a id="downloadZipBtnMobile" href="/download/master" class="flex-1 flex items-center justify-center gap-1 rounded-md border border-[#dee1e6] bg-white py-1.5 text-xs text-[#0a0b0d] font-medium">
+            Download ZIP
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER: BIDDER SELECTOR STRIP -->
+  <section class="border-b border-[#dee1e6] bg-white">
+    <div class="mx-auto flex flex-col md:flex-row max-w-7xl items-stretch md:items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      
+      <!-- Selector & 1-Click Quick Pills -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
+        <div class="flex items-center gap-2">
+          <label for="bidderSelect" class="text-xs font-semibold uppercase tracking-wider text-[#5b616e] whitespace-nowrap">
+            Active Case:
+          </label>
+          <div class="relative w-full sm:w-72">
+            <select id="bidderSelect" onchange="handleBidderSelectChange(this.value)" class="h-8 w-full appearance-none rounded-md border border-[#dee1e6] bg-white px-3 pr-8 text-xs font-medium text-[#0a0b0d] shadow-sm hover:border-[#b0b5be] focus:border-[#0052ff] focus:outline-none focus:ring-1 focus:ring-[#0052ff]">
+              <!-- Options injected dynamically -->
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-[#5b616e]">
+              <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-Click Quick Test Case Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="quickPillContainer">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Right Metadata Badges -->
+      <div class="flex items-center justify-between md:justify-end gap-2 text-xs border-t md:border-t-0 pt-2 md:pt-0 border-[#dee1e6]">
+        <span id="bidderTotalCount" class="text-[11px] font-medium text-[#5b616e] bg-[#f7f7f7] px-2 py-0.5 rounded border border-[#dee1e6]">
+          Loading cases...
+        </span>
+        <span class="inline-flex items-center rounded-md bg-[#eef0f3] px-2 py-0.5 text-[11px] font-medium text-[#0a0b0d] border border-[#dee1e6]">
+          Tender GEM/2026/CPCL/00871
+        </span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE CONTAINER -->
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 space-y-4">
+
+    <!-- COMPACT OVERVIEW & TEST ORACLE CARD (Shadcn Card) -->
+    <div class="rounded-xl border border-[#dee1e6] bg-white p-4 sm:p-5 shadow-sm space-y-4">
+      
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        
+        <!-- Left: Company Identity -->
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-[#0a0b0d] tracking-tight" id="heroCompanyName">
+              Loading Bidder Profile...
+            </h1>
+            <span id="heroRiskTag" class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold">
+              EVALUATING
+            </span>
+            <span id="heroVerdictBadge" class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold">
+              PENDING
+            </span>
+          </div>
+          <p class="text-xs text-[#5b616e] max-w-2xl leading-relaxed" id="heroProfileSummary">
+            Synthetic Procurement Bidder for GeM statutory verification benchmark.
+          </p>
+        </div>
+
+        <!-- Right: High-Density Metric Cluster (Compact, NO giant gauge) -->
+        <div class="flex items-center gap-3 sm:gap-4 bg-[#f7f7f7] p-2.5 rounded-lg border border-[#dee1e6] shrink-0 self-start lg:self-auto">
+          <div class="text-center px-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">Score</span>
+            <div class="flex items-baseline justify-center gap-0.5">
+              <span class="text-xl sm:text-2xl font-bold tracking-tight text-[#0a0b0d]" id="heroScoreVal">100</span>
+              <span class="text-xs text-[#5b616e]">/100</span>
+            </div>
+          </div>
+          <div class="h-8 w-px bg-[#dee1e6]"></div>
+          <div class="text-center px-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">Defects</span>
+            <span class="text-xl sm:text-2xl font-bold tracking-tight" id="heroDefectsCount">0</span>
+          </div>
+          <div class="h-8 w-px bg-[#dee1e6]"></div>
+          <div class="text-center px-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">Files</span>
+            <span class="text-xl sm:text-2xl font-bold tracking-tight text-[#0a0b0d]" id="heroFilesCount">11</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Entity Statutory Attributes Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-[#dee1e6]">
+        <div class="rounded-md bg-[#f7f7f7] p-2 border border-[#dee1e6]">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">Constitution</span>
+          <span class="text-xs font-medium text-[#0a0b0d] truncate block" id="valConstitution">-</span>
+        </div>
+        <div class="rounded-md bg-[#f7f7f7] p-2 border border-[#dee1e6]">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">Signatory</span>
+          <span class="text-xs font-medium text-[#0a0b0d] truncate block" id="valSignatory">-</span>
+        </div>
+        <div class="rounded-md bg-[#f7f7f7] p-2 border border-[#dee1e6]">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">PAN</span>
+          <span class="text-xs font-mono font-medium text-[#0a0b0d] truncate block" id="valPan">-</span>
+        </div>
+        <div class="rounded-md bg-[#f7f7f7] p-2 border border-[#dee1e6]">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">GSTIN</span>
+          <span class="text-xs font-mono font-medium text-[#0a0b0d] truncate block" id="valGstin">-</span>
+        </div>
+      </div>
+
+      <!-- Ground Truth Test Oracle Ground Truth Banner -->
+      <div id="groundTruthBanner" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-lg border p-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold" id="oracleBannerTitle">Verified Ground Truth Test Oracle</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="oracleFlawsList">
+            <!-- Injected defects or clean status tags -->
+          </div>
+        </div>
+        <div class="shrink-0">
+          <button onclick="downloadActiveOracle()" class="inline-flex items-center gap-1 rounded-md border border-[#dee1e6] bg-white px-2.5 py-1 text-xs font-medium text-[#0a0b0d] shadow-sm hover:bg-[#f7f7f7]">
+            <svg class="w-3.5 h-3.5 text-[#0052ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export Oracle JSON
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MAIN TABS NAVIGATION (Shadcn Tabs) -->
+    <div class="flex items-center justify-between border-b border-[#dee1e6] pb-2">
+      <div class="inline-flex h-9 items-center justify-center rounded-lg bg-[#eef0f3] p-1 text-[#5b616e]">
+        <button id="tabBtn-docs" onclick="switchMainTab('view-docs', this)" class="main-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-all bg-white text-[#0a0b0d] shadow-sm">
+          Document Stage
+        </button>
+        <button id="tabBtn-matrix" onclick="switchMainTab('view-matrix', this)" class="main-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-all text-[#5b616e] hover:text-[#0a0b0d]">
+          14-Point Statutory Matrix
+        </button>
+        <button id="tabBtn-schemas" onclick="switchMainTab('view-schemas', this)" class="main-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-all text-[#5b616e] hover:text-[#0a0b0d]">
+          JSON Feeds & Oracle
+        </button>
+        <button id="tabBtn-audit" onclick="switchMainTab('view-audit', this)" class="main-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-all text-[#5b616e] hover:text-[#0a0b0d]">
+          SHA-256 Audit Trail
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: DOCUMENT STAGE -->
+    <div id="view-docs" class="main-view-panel space-y-4">
+      
+      <!-- Mobile Document Picker Dropdown (Visible on small screens only) -->
+      <div class="block md:hidden">
+        <label for="docSelectMobile" class="text-xs font-semibold uppercase tracking-wider text-[#5b616e] block mb-1">
+          Select Document to Inspect:
+        </label>
+        <select id="docSelectMobile" onchange="selectDocument(parseInt(this.value, 10))" class="h-9 w-full rounded-md border border-[#dee1e6] bg-white px-3 text-xs font-medium text-[#0a0b0d] shadow-sm">
+          <!-- Populated in JS -->
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        
+        <!-- Left Document Selector Menu (Desktop: 4 cols) -->
+        <div class="hidden md:block md:col-span-4 lg:col-span-3 rounded-xl border border-[#dee1e6] bg-white shadow-sm overflow-hidden flex flex-col">
+          <div class="border-b border-[#dee1e6] bg-[#f7f7f7] px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#0a0b0d]">Submission Bundle</span>
+            <span class="text-[10px] font-medium text-[#5b616e] bg-white px-1.5 py-0.5 rounded border border-[#dee1e6]">11 Documents</span>
+          </div>
+          <div class="divide-y divide-[#dee1e6] overflow-y-auto max-h-[820px]" id="docListContainer">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Right Document Canvas Stage (Desktop: 8 cols) -->
+        <div class="md:col-span-8 lg:col-span-9 rounded-xl border border-[#dee1e6] bg-white shadow-sm overflow-hidden flex flex-col">
+          
+          <!-- Stage Topbar -->
+          <div class="border-b border-[#dee1e6] bg-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-[#0a0b0d]" id="stageDocTitle">PAN Card</h2>
+              <span class="text-[11px] text-[#5b616e]" id="stageDocMeta">pan_card.pdf • High-Fidelity 200 DPI Scan</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <!-- Document Zoom Controls -->
+              <div class="flex items-center gap-0.5 border border-[#dee1e6] rounded-md bg-[#f7f7f7] p-0.5">
+                <button onclick="changeDocZoom(-15)" type="button" title="Zoom Out" class="inline-flex items-center justify-center h-6 w-6 rounded text-xs font-bold text-[#5b616e] hover:bg-white hover:text-[#0a0b0d] transition-colors">-</button>
+                <span id="zoomPercentText" class="text-[10px] font-mono font-medium text-[#5b616e] px-1 min-w-[36px] text-center">100%</span>
+                <button onclick="changeDocZoom(15)" type="button" title="Zoom In" class="inline-flex items-center justify-center h-6 w-6 rounded text-xs font-bold text-[#5b616e] hover:bg-white hover:text-[#0a0b0d] transition-colors">+</button>
+                <button onclick="resetDocZoom()" type="button" title="Reset Zoom" class="inline-flex items-center justify-center h-6 px-1.5 rounded text-[10px] font-medium text-[#5b616e] hover:bg-white hover:text-[#0a0b0d] transition-colors">Fit</button>
+              </div>
+              <a id="btnViewPdf" href="#" target="_blank" class="inline-flex items-center gap-1 rounded-md border border-[#dee1e6] bg-white px-2.5 py-1 text-xs font-medium text-[#0a0b0d] shadow-sm hover:bg-[#f7f7f7]">
+                <svg class="w-3.5 h-3.5 text-[#5b616e]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                View Vector PDF
+              </a>
+              <a id="btnDownloadJpg" href="#" download class="inline-flex items-center gap-1 rounded-md bg-[#0052ff] px-2.5 py-1 text-xs font-medium text-white shadow hover:bg-[#0045d8]">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Download JPG
+              </a>
+            </div>
+          </div>
+
+          <!-- Document Canvas Wrap (Starts at TOP, scrollable, no vertical centering clip) -->
+          <div class="bg-[#f1f3f6] p-4 sm:p-6 overflow-y-auto max-h-[820px] flex flex-col items-center justify-start overscroll-contain" id="stageCanvasWrap">
+            <!-- Dynamic Document Image or Omission Notice -->
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TAB 2: 14-POINT STATUTORY MATRIX -->
+    <div id="view-matrix" class="main-view-panel hidden space-y-4">
+      <div class="rounded-xl border border-[#dee1e6] bg-white shadow-sm overflow-hidden">
+        <div class="border-b border-[#dee1e6] bg-[#f7f7f7] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-semibold text-[#0a0b0d]">14-Point Statutory Compliance Matrix</h2>
+            <p class="text-[11px] text-[#5b616e]">SIH 2026 Problem Statement 26100 Mandatory Automated Checkpoints</p>
+          </div>
+          <span class="inline-flex items-center rounded-md bg-white px-2 py-0.5 text-xs font-medium text-[#0a0b0d] border border-[#dee1e6]" id="matrixScoreSummary">
+            14 Points Enforced
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#dee1e6] bg-[#f7f7f7] text-[11px] font-semibold text-[#5b616e] uppercase tracking-wider">
+                <th class="py-2.5 px-3 w-10">#</th>
+                <th class="py-2.5 px-3 w-48">Statutory Category</th>
+                <th class="py-2.5 px-3">Enforced Verification Rule</th>
+                <th class="py-2.5 px-3 w-64">Claimed / Extracted Value</th>
+                <th class="py-2.5 px-3 w-28 text-right">Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="matrixTableBody" class="divide-y divide-[#dee1e6]">
+              <!-- Injected via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: JSON SCHEMAS & TEST ORACLE -->
+    <div id="view-schemas" class="main-view-panel hidden space-y-3">
+      
+      <!-- Sub-tabs bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="schemaButtons">
+          <button onclick="switchSchemaTab('oracle', this)" class="schema-btn inline-flex items-center rounded-md border border-[#0052ff] bg-[#0052ff] px-2.5 py-1 text-xs font-medium text-white shadow-sm">
+            Ground Truth Test Oracle
+          </button>
+          <button onclick="switchSchemaTab('format1', this)" class="schema-btn inline-flex items-center rounded-md border border-[#dee1e6] bg-white px-2.5 py-1 text-xs font-medium text-[#5b616e] shadow-sm hover:bg-[#f7f7f7]">
+            Format 1: Raw OCR
+          </button>
+          <button onclick="switchSchemaTab('format2', this)" class="schema-btn inline-flex items-center rounded-md border border-[#dee1e6] bg-white px-2.5 py-1 text-xs font-medium text-[#5b616e] shadow-sm hover:bg-[#f7f7f7]">
+            Format 2: Tender Criteria
+          </button>
+          <button onclick="switchSchemaTab('format3', this)" class="schema-btn inline-flex items-center rounded-md border border-[#dee1e6] bg-white px-2.5 py-1 text-xs font-medium text-[#5b616e] shadow-sm hover:bg-[#f7f7f7]">
+            Format 3: Portal APIs
+          </button>
+          <button onclick="switchSchemaTab('evaluation', this)" class="schema-btn inline-flex items-center rounded-md border border-[#dee1e6] bg-white px-2.5 py-1 text-xs font-medium text-[#5b616e] shadow-sm hover:bg-[#f7f7f7]">
+            Full Evaluation Ledger
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="copyActiveJson()" class="inline-flex items-center gap-1 rounded-md border border-[#dee1e6] bg-white px-2.5 py-1 text-xs font-medium text-[#0a0b0d] shadow-sm hover:bg-[#f7f7f7]">
+            <svg class="w-3.5 h-3.5 text-[#5b616e]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+            Copy JSON
+          </button>
+          <button onclick="downloadActiveJson()" class="inline-flex items-center gap-1 rounded-md bg-[#0052ff] px-2.5 py-1 text-xs font-medium text-white shadow hover:bg-[#0045d8]">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Download JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- JSON Code Viewer -->
+      <div class="rounded-xl border border-[#dee1e6] bg-[#0a0b0d] p-4 text-[#f7f7f7] shadow-sm overflow-hidden">
+        <pre id="jsonViewerBox" class="text-xs font-mono overflow-auto max-h-[560px] leading-relaxed text-[#eef0f3]">Loading JSON payload...</pre>
+      </div>
+
+    </div>
+
+    <!-- TAB 4: SHA-256 AUDIT TRAIL -->
+    <div id="view-audit" class="main-view-panel hidden space-y-4">
+      <div class="rounded-xl border border-[#dee1e6] bg-white shadow-sm overflow-hidden">
+        <div class="border-b border-[#dee1e6] bg-[#f7f7f7] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-semibold text-[#0a0b0d]">Cryptographic SHA-256 Document Ledger</h2>
+            <p class="text-[11px] text-[#5b616e]">Tamper-Proof Ingestion Hashes for Automated Benchmark Validation</p>
+          </div>
+          <span class="inline-flex items-center rounded-md bg-white px-2 py-0.5 text-xs font-medium text-[#0a0b0d] border border-[#dee1e6]">
+            Immutable Hashes
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#dee1e6] bg-[#f7f7f7] text-[11px] font-semibold text-[#5b616e] uppercase tracking-wider">
+                <th class="py-2.5 px-3">Document</th>
+                <th class="py-2.5 px-3">SHA-256 Fingerprint Checksum</th>
+                <th class="py-2.5 px-3">Gateway Verification Source</th>
+                <th class="py-2.5 px-3 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody" class="divide-y divide-[#dee1e6]">
+              <!-- Injected via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- UNIFIED SHADCN MODAL / DIALOG -->
+  <div id="createModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm p-4 overflow-y-auto flex items-center justify-center">
+    <div class="relative w-full max-w-2xl rounded-xl border border-[#dee1e6] bg-white shadow-2xl overflow-hidden my-6 flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Header -->
+      <div class="border-b border-[#dee1e6] bg-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold text-[#0a0b0d]">Test Case & Bidder Studio</h2>
+          <p class="text-xs text-[#5b616e]">Inject specific flaws or generate realistic synthetic input documents.</p>
+        </div>
+        <button onclick="closeCreateModal()" class="rounded-md p-1 text-[#5b616e] hover:bg-[#f7f7f7] hover:text-[#0a0b0d]">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Tabs Header (Shadcn Tabs) -->
+      <div class="border-b border-[#dee1e6] bg-[#f7f7f7] px-5 py-2">
+        <div class="inline-flex h-8 items-center justify-center rounded-lg bg-[#dee1e6] p-0.5 text-[#5b616e]">
+          <button id="modalTabBtn-fault" onclick="switchModalTab('modal-fault', this)" class="modal-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium bg-white text-[#0a0b0d] shadow-sm">
+            Fault Injection Studio
+          </button>
+          <button id="modalTabBtn-form" onclick="switchModalTab('modal-form', this)" class="modal-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium text-[#5b616e] hover:text-[#0a0b0d]">
+            Standard Bidder Form
+          </button>
+          <button id="modalTabBtn-csv" onclick="switchModalTab('modal-csv', this)" class="modal-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium text-[#5b616e] hover:text-[#0a0b0d]">
+            Bulk CSV Upload
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        
+        <!-- SUB-TAB 1: FAULT INJECTION STUDIO -->
+        <div id="modal-fault" class="modal-tab-panel space-y-3">
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Test Case ID</label>
+              <input type="text" id="fiBidderId" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs font-mono text-[#0a0b0d] focus:border-[#0052ff] focus:outline-none focus:ring-1 focus:ring-[#0052ff]" value="BID-2026-00801" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Entity Name</label>
+              <input type="text" id="fiCompanyName" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs text-[#0a0b0d] focus:border-[#0052ff] focus:outline-none focus:ring-1 focus:ring-[#0052ff]" value="Zenith Precision Valves Pvt Ltd" />
+            </div>
+          </div>
+
+          <!-- Quick Presets -->
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1.5">
+              1-Click Predefined Flaw Packages
+            </label>
+            <div class="flex flex-wrap gap-1.5" id="modalPresetPills"></div>
+          </div>
+
+          <!-- Section 1: Missing Documents -->
+          <div class="space-y-1.5 pt-1">
+            <span class="text-[11px] font-bold text-[#5b616e] uppercase tracking-wider block">1. Withheld / Missing Documents</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="omit_bis" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Omit BIS Product License</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">Withhold BIS certificate (IS 15392) from PDF folder.</span>
+                </div>
+              </label>
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="omit_oem" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Omit OEM Authorization</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">Withhold Manufacturer Authorization Form (MAF).</span>
+                </div>
+              </label>
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="omit_mii" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Omit Make in India Declaration</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">Withhold Class-I Local Content certificate.</span>
+                </div>
+              </label>
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="omit_bank_cheque" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Omit Cancelled Cheque</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">Withhold cheque for bank mandate validation.</span>
+                </div>
+              </label>
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="omit_epfo" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Omit EPFO Statement</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">Withhold statutory establishment statement.</span>
+                </div>
+              </label>
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="omit_itr" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Omit ITR Acknowledgement</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">Withhold financial return ITR-V acknowledgement.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Section 2: Data Mismatches -->
+          <div class="space-y-1.5 pt-1">
+            <span class="text-[11px] font-bold text-[#5b616e] uppercase tracking-wider block">2. Identity & Cross-Document Mismatches</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="mismatch_signatory_name" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Signatory Name Mismatch</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">PAN: "Mr Claude Fernandes" vs GST: "Sir Claude Fernandes".</span>
+                </div>
+              </label>
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="mismatch_company_name" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Legal Name Mismatch</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">Bidder: "... Pvt Ltd" vs MCA21: "... Limited".</span>
+                </div>
+              </label>
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="mismatch_pan_gstin" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">PAN Mismatch in GSTIN</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">Embedded 10 characters in GSTIN differ from PAN.</span>
+                </div>
+              </label>
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="mismatch_bank_account" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Bank Account Mismatch</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">Cheque account # differs from tender portal mandate.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Section 3: Debarment & Expiry -->
+          <div class="space-y-1.5 pt-1">
+            <span class="text-[11px] font-bold text-[#5b616e] uppercase tracking-wider block">3. Expirations & Statutory Debarment</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="expired_bis_license" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Expired BIS License</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">CM/L validity ended 2024-03-31 (Before tender close).</span>
+                </div>
+              </label>
+              <label class="fault-item flex items-start gap-2.5 rounded-lg border border-[#dee1e6] p-2.5 hover:bg-[#f7f7f7] cursor-pointer transition-colors">
+                <input type="checkbox" name="fault_key" value="active_debarment" onchange="updateOraclePreview()" class="mt-0.5 h-3.5 w-3.5 rounded border-[#dee1e6] text-[#0052ff] focus:ring-[#0052ff]">
+                <div>
+                  <span class="text-xs font-semibold text-[#0a0b0d] block">Active Debarment / Blacklist</span>
+                  <span class="text-[11px] text-[#5b616e] block leading-tight">24-month ban listed on Central Vigilance portal.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Live Oracle Forecast Box -->
+          <div class="rounded-lg border border-[#dee1e6] bg-[#f7f7f7] p-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">Predicted Verdict</span>
+              <span class="text-xs font-bold text-[#05b169]" id="oracleLiveVerdict">RECOMMEND_QUALIFICATION</span>
+            </div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">Predicted Score</span>
+              <span class="text-xs font-bold text-[#0a0b0d]" id="oracleLiveScore">100 / 100</span>
+            </div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">Planted Flaws</span>
+              <span class="text-xs font-bold text-[#0a0b0d]" id="oracleLiveCount">0 Injected</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- SUB-TAB 2: STANDARD FORM -->
+        <div id="modal-form" class="modal-tab-panel hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Bidder ID</label>
+              <input type="text" id="stdBidderId" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs font-mono text-[#0a0b0d]" value="BID-2026-00701" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Legal Entity Name</label>
+              <input type="text" id="stdCompanyName" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs text-[#0a0b0d]" value="Mahanadi Petro Equipment Pvt Ltd" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">PAN Number</label>
+              <input type="text" id="stdPan" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs font-mono text-[#0a0b0d]" value="AAECM7819R" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">GSTIN</label>
+              <input type="text" id="stdGstin" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs font-mono text-[#0a0b0d]" value="27AAECM7819R1Z4" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Turnover (INR)</label>
+              <input type="number" id="stdTurnover" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs text-[#0a0b0d]" value="18500000" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Local Content (%)</label>
+              <input type="number" id="stdMii" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs text-[#0a0b0d]" value="72" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Experience (Years)</label>
+              <input type="number" id="stdExp" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs text-[#0a0b0d]" value="7" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">MSME Category</label>
+              <select id="stdUdyamType" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2 text-xs text-[#0a0b0d]">
+                <option value="Micro Enterprise">Micro Enterprise</option>
+                <option value="Small Enterprise">Small Enterprise</option>
+                <option value="Medium Enterprise">Medium Enterprise</option>
+                <option value="Non-MSME">Non-MSME Large</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 3: BATCH CSV -->
+        <div id="modal-csv" class="modal-tab-panel hidden space-y-3">
+          <div class="rounded-lg border border-dashed border-[#dee1e6] p-4 text-center bg-[#f7f7f7]">
+            <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleCsvFile(event)" />
+            <label for="csvFileInput" class="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-1.5 text-xs font-medium text-[#0a0b0d] shadow-sm hover:bg-[#f7f7f7]">
+              <svg class="w-3.5 h-3.5 text-[#0052ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Select CSV File from Computer
+            </label>
+            <p class="text-[11px] text-[#5b616e] mt-1.5">or paste raw CSV text below</p>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Raw CSV Text</label>
+            <textarea id="csvPasteText" class="w-full h-32 rounded-md border border-[#dee1e6] bg-white p-2.5 font-mono text-xs text-[#0a0b0d] focus:border-[#0052ff] focus:outline-none" placeholder="bidder_id,name,constitution,signatory_name,pan,gstin..."></textarea>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="border-t border-[#dee1e6] bg-white px-5 py-3 flex items-center justify-between">
+        <button onclick="closeCreateModal()" class="rounded-md border border-[#dee1e6] bg-white px-3 py-1.5 text-xs font-medium text-[#0a0b0d] hover:bg-[#f7f7f7]">
+          Cancel
+        </button>
+        <button id="btnModalSubmit" onclick="submitActiveModal()" class="inline-flex items-center gap-1.5 rounded-md bg-[#0052ff] px-4 py-1.5 text-xs font-medium text-white shadow hover:bg-[#0045d8]">
+          Generate Package & Test Oracle
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 rounded-md bg-[#0a0b0d] text-white px-3.5 py-2 text-xs font-medium shadow-xl opacity-0 transform translate-y-2 pointer-events-none transition-all duration-200">
+    Notification
+  </div>
+
+  <!-- JAVASCRIPT APPLICATION CORE -->
+  <script>
+    let appState = {
+      bidders: [],
+      activeBidderIndex: 0,
+      activeBidderData: null,
+      activeDocIndex: 0,
+      activeSchemaKey: "oracle",
+      activeModalTab: "modal-fault",
+      faultPresets: [],
+      defectCatalog: {},
+      zoomPercent: 100
+    };
+
+    const STANDARD_DOC_NAMES = {
+      "pan_card.pdf": "PAN Card",
+      "gst_certificate.pdf": "GST Registration (3 Pages)",
+      "udyam_certificate.pdf": "Udyam MSME (2 Pages)",
+      "bis_license.pdf": "BIS CM/L Product License",
+      "esic_certificate.pdf": "ESIC Identity Card",
+      "epfo_form.pdf": "EPFO Member Statement",
+      "bank_cheque.pdf": "Cancelled Cheque & Mandate",
+      "itr_acknowledgement.pdf": "ITR-V Acknowledgement",
+      "mii_declaration.pdf": "Make in India Declaration",
+      "oem_authorization.pdf": "OEM Authorization (MAF)",
+      "mca_certificate.pdf": "MCA21 Incorporation"
+    };
+
+    const STANDARD_DOC_KEYS = Object.keys(STANDARD_DOC_NAMES);
+
+    async function init() {
+      try {
+        const presetRes = await fetch("/api/fault-presets");
+        if (presetRes.ok) {
+          const data = await presetRes.json();
+          appState.faultPresets = data.presets || [];
+          appState.defectCatalog = data.defects || {};
+          renderModalPresets();
+        }
+
+        const biddersRes = await fetch("/api/bidders");
+        if (biddersRes.ok) {
+          appState.bidders = await biddersRes.json();
+          populateBidderSelector();
+          renderQuickPills();
+          if (appState.bidders.length > 0) {
+            await loadBidder(0);
+          }
+        }
+      } catch (err) {
+        console.error("Initialization error:", err);
+      }
+    }
+
+    function toggleMobileNav() {
+      const menu = document.getElementById("mobileNavMenu");
+      menu.classList.toggle("hidden");
+    }
+
+    function populateBidderSelector() {
+      const select = document.getElementById("bidderSelect");
+      select.innerHTML = "";
+      appState.bidders.forEach((b, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        const tag = b.expected_score < 40 ? "[Disqualified]" : (b.expected_score < 85 ? "[Scrutiny]" : "[Clean]");
+        opt.innerText = `${tag} ${b.bidder_id} — ${b.name}`;
+        select.appendChild(opt);
+      });
+      document.getElementById("bidderTotalCount").innerText = `${appState.bidders.length} Test Cases`;
+    }
+
+    function renderQuickPills() {
+      const container = document.getElementById("quickPillContainer");
+      container.innerHTML = "";
+      
+      appState.bidders.slice(0, 5).forEach((b, idx) => {
+        const btn = document.createElement("button");
+        const isActive = (idx === appState.activeBidderIndex);
+        
+        let label = b.name.split(" ")[0];
+        let colorClasses = "bg-white text-[#5b616e] border-[#dee1e6] hover:bg-[#f7f7f7]";
+        
+        if (isActive) {
+          colorClasses = "bg-[#0052ff] text-white border-[#0052ff] shadow-sm";
+        }
+        
+        btn.className = `inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${colorClasses}`;
+        btn.innerText = `${b.bidder_id} (${label})`;
+        btn.onclick = () => {
+          document.getElementById("bidderSelect").value = idx;
+          loadBidder(idx);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function handleBidderSelectChange(indexVal) {
+      loadBidder(parseInt(indexVal, 10));
+    }
+
+    async function loadBidder(index) {
+      appState.activeBidderIndex = index;
+      document.getElementById("bidderSelect").value = index;
+      renderQuickPills();
+
+      const b = appState.bidders[index];
+      if (!b) return;
+
+      try {
+        const res = await fetch(`/api/bidder/${b.bidder_id}`);
+        if (res.ok) {
+          const detail = await res.json();
+          appState.activeBidderData = detail;
+          renderBidderDetails(detail);
+        }
+      } catch (err) {
+        console.error("Error loading bidder:", err);
+      }
+    }
+
+    function renderBidderDetails(detail) {
+      const ev = detail.evaluation || {};
+      const gt = detail.ground_truth || {};
+      const oracle = detail.test_oracle || {};
+
+      const score = ev.compliance_score !== undefined ? ev.compliance_score : 100;
+      document.getElementById("heroScoreVal").innerText = score;
+      
+      const defects = (oracle.planted_defects || []).length + (oracle.submission_manifest?.documents_deliberately_omitted || []).length;
+      const defectsEl = document.getElementById("heroDefectsCount");
+      defectsEl.innerText = defects;
+      if (defects > 0) {
+        defectsEl.className = "text-xl sm:text-2xl font-bold tracking-tight text-[#cf202f]";
+      } else {
+        defectsEl.className = "text-xl sm:text-2xl font-bold tracking-tight text-[#05b169]";
+      }
+
+      const verdictBadge = document.getElementById("heroVerdictBadge");
+      const riskTag = document.getElementById("heroRiskTag");
+
+      if (score >= 85) {
+        verdictBadge.className = "inline-flex items-center rounded-md border border-[#05b169]/30 bg-[#05b169]/10 text-[#05b169] px-2 py-0.5 text-[11px] font-semibold";
+        verdictBadge.innerText = "QUALIFIED";
+        riskTag.className = "inline-flex items-center rounded-md border border-[#05b169]/30 bg-[#05b169]/10 text-[#05b169] px-2 py-0.5 text-[11px] font-semibold";
+        riskTag.innerText = "LOW RISK";
+      } else if (score >= 40) {
+        verdictBadge.className = "inline-flex items-center rounded-md border border-[#f4b000]/30 bg-[#f4b000]/10 text-[#f4b000] px-2 py-0.5 text-[11px] font-semibold";
+        verdictBadge.innerText = "MANUAL SCRUTINY";
+        riskTag.className = "inline-flex items-center rounded-md border border-[#f4b000]/30 bg-[#f4b000]/10 text-[#f4b000] px-2 py-0.5 text-[11px] font-semibold";
+        riskTag.innerText = "MEDIUM RISK";
+      } else {
+        verdictBadge.className = "inline-flex items-center rounded-md border border-[#cf202f]/30 bg-[#cf202f]/10 text-[#cf202f] px-2 py-0.5 text-[11px] font-semibold";
+        verdictBadge.innerText = "DISQUALIFIED";
+        riskTag.className = "inline-flex items-center rounded-md border border-[#cf202f]/30 bg-[#cf202f]/10 text-[#cf202f] px-2 py-0.5 text-[11px] font-semibold";
+        riskTag.innerText = "HIGH RISK";
+      }
+
+      document.getElementById("heroCompanyName").innerText = gt.name || detail.bidder_id;
+      document.getElementById("heroProfileSummary").innerText = gt.profile_summary || "Synthetic Procurement Bidder for GeM verification benchmark.";
+      document.getElementById("valConstitution").innerText = gt.constitution || "Private Limited";
+      document.getElementById("valSignatory").innerText = gt.signatory_name || "Authorized Person";
+      document.getElementById("valPan").innerText = gt.pan || "-";
+      document.getElementById("valGstin").innerText = gt.gstin || "-";
+
+      const zipUrl = `/download/${detail.bidder_id}`;
+      document.getElementById("downloadZipBtn").href = zipUrl;
+      const mobZip = document.getElementById("downloadZipBtnMobile");
+      if (mobZip) mobZip.href = zipUrl;
+
+      // Oracle Banner
+      const oracleBanner = document.getElementById("groundTruthBanner");
+      const flawsList = document.getElementById("oracleFlawsList");
+      const bannerTitle = document.getElementById("oracleBannerTitle");
+
+      const planted = oracle.planted_defects || [];
+      const omitted = oracle.submission_manifest?.documents_deliberately_omitted || [];
+
+      if (planted.length === 0 && omitted.length === 0) {
+        oracleBanner.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-lg border border-[#05b169]/30 bg-[#05b169]/5 p-3";
+        bannerTitle.innerText = "Verified Ground Truth: 100% Compliant Baseline";
+        bannerTitle.className = "text-xs font-bold text-[#05b169]";
+        flawsList.innerHTML = `<span class="text-xs text-[#05b169]">Zero planted defects. Clean oracle verifies your downstream model parses full statutory compliance.</span>`;
+      } else {
+        oracleBanner.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-lg border border-[#cf202f]/30 bg-[#cf202f]/5 p-3";
+        bannerTitle.innerText = `Ground Truth Test Oracle: ${planted.length + omitted.length} Planted Flaw(s)`;
+        bannerTitle.className = "text-xs font-bold text-[#cf202f]";
+        
+        let tagsHtml = "";
+        planted.forEach(d => {
+          tagsHtml += `<span class="inline-flex items-center rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[#cf202f] border border-[#cf202f]/30">[${d.severity || "FLAW"}] ${d.title}</span>`;
+        });
+        omitted.forEach(doc => {
+          tagsHtml += `<span class="inline-flex items-center rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[#cf202f] border border-[#cf202f]/30">[OMISSION] Missing: ${STANDARD_DOC_NAMES[doc] || doc}</span>`;
+        });
+        flawsList.innerHTML = tagsHtml;
+      }
+
+      renderDocList(omitted);
+      renderMatrixTable(ev.statutory_verification_matrix || []);
+      renderAuditTable(ev.audit_trail || []);
+      renderActiveJson();
+    }
+
+    function renderDocList(omittedDocs = []) {
+      const container = document.getElementById("docListContainer");
+      const mobileSelect = document.getElementById("docSelectMobile");
+      container.innerHTML = "";
+      mobileSelect.innerHTML = "";
+
+      STANDARD_DOC_KEYS.forEach((filename, idx) => {
+        const isOmitted = omittedDocs.includes(filename);
+        
+        // Desktop Item
+        const div = document.createElement("div");
+        const isActive = (idx === appState.activeDocIndex);
+        div.className = `p-3 cursor-pointer transition-colors ${isActive ? 'bg-[#0052ff]/5 border-l-2 border-[#0052ff]' : 'hover:bg-[#f7f7f7]'}`;
+        div.onclick = () => selectDocument(idx);
+
+        let badgeHtml = isOmitted 
+          ? `<span class="inline-flex items-center rounded-md bg-[#cf202f]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#cf202f]">Omitted</span>`
+          : `<span class="inline-flex items-center rounded-md bg-[#05b169]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#05b169]">Verified</span>`;
+
+        div.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold text-[#0a0b0d] truncate">${STANDARD_DOC_NAMES[filename]}</span>
+            ${badgeHtml}
+          </div>
+          <span class="text-[10px] font-mono text-[#5b616e]">${filename}</span>
+        `;
+        container.appendChild(div);
+
+        // Mobile Select Option
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.innerText = `${isOmitted ? '[Omitted] ' : ''}${STANDARD_DOC_NAMES[filename]}`;
+        mobileSelect.appendChild(opt);
+      });
+
+      mobileSelect.value = appState.activeDocIndex;
+      selectDocument(appState.activeDocIndex);
+    }
+
+    function selectDocument(docIndex) {
+      appState.activeDocIndex = docIndex;
+      const filename = STANDARD_DOC_KEYS[docIndex];
+      const docName = STANDARD_DOC_NAMES[filename];
+      const detail = appState.activeBidderData;
+      if (!detail) return;
+
+      const mobileSelect = document.getElementById("docSelectMobile");
+      if (mobileSelect) mobileSelect.value = docIndex;
+
+      // Update active list styling
+      const desktopItems = document.getElementById("docListContainer").children;
+      for (let i = 0; i < desktopItems.length; i++) {
+        if (i === docIndex) {
+          desktopItems[i].className = "p-3 cursor-pointer transition-colors bg-[#0052ff]/5 border-l-2 border-[#0052ff]";
+        } else {
+          desktopItems[i].className = "p-3 cursor-pointer transition-colors hover:bg-[#f7f7f7]";
+        }
+      }
+
+      document.getElementById("stageDocTitle").innerText = docName;
+      document.getElementById("stageDocMeta").innerText = `${filename} • High-Fidelity 200 DPI Scan`;
+
+      const omitted = detail.test_oracle?.submission_manifest?.documents_deliberately_omitted || [];
+      const isOmitted = omitted.includes(filename);
+
+      const canvasWrap = document.getElementById("stageCanvasWrap");
+      const btnPdf = document.getElementById("btnViewPdf");
+      const btnJpg = document.getElementById("btnDownloadJpg");
+
+      // Always reset canvas scroll to top so the header and upper half of document is visible
+      canvasWrap.scrollTop = 0;
+
+      if (isOmitted) {
+        canvasWrap.innerHTML = `
+          <div class="rounded-xl border border-dashed border-[#cf202f] bg-white p-8 text-center max-w-md shadow-sm my-8">
+            <div class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#cf202f]/10 text-[#cf202f] mb-3">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <h3 class="text-sm font-bold text-[#cf202f]">Document Deliberately Omitted</h3>
+            <p class="text-xs text-[#5b616e] mt-2 leading-relaxed">
+              <strong>${filename}</strong> was deliberately withheld from this synthetic submission folder.
+            </p>
+            <div class="mt-4 rounded-md bg-[#f7f7f7] p-2.5 border border-[#dee1e6] text-[11px] text-left">
+              <span class="font-semibold text-[#0a0b0d] block">Test Oracle Assertion:</span>
+              <span class="text-[#5b616e]">Downstream AI verification pipeline must report <code>MISSING_FROM_BUNDLE</code> for this mandatory statutory checkpoint.</span>
+            </div>
+          </div>
+        `;
+        btnPdf.style.display = "none";
+        btnJpg.style.display = "none";
+      } else {
+        const jpgFilename = filename.replace(".pdf", ".jpg").replace("udyam_certificate.jpg", "udyam_certificate_page_1.jpg");
+        const jpgUrl = `/file/${detail.bidder_id}/jpg/${jpgFilename}`;
+        const pdfUrl = `/file/${detail.bidder_id}/pdf/${filename}`;
+
+        const widthStyle = (appState.zoomPercent && appState.zoomPercent !== 100)
+          ? `style="width: ${appState.zoomPercent}%; max-width: none;"`
+          : `style="max-width: 100%; width: auto;"`;
+
+        canvasWrap.innerHTML = `
+          <div class="w-full flex justify-center py-2">
+            <img id="stageDocImg" class="rounded shadow-md border border-[#dee1e6] bg-white transition-all duration-150 h-auto" ${widthStyle} src="${jpgUrl}" alt="${docName}" />
+          </div>
+        `;
+        
+        btnPdf.style.display = "inline-flex";
+        btnPdf.href = pdfUrl;
+        
+        btnJpg.style.display = "inline-flex";
+        btnJpg.href = jpgUrl;
+      }
+    }
+
+    function changeDocZoom(delta) {
+      if (!appState.zoomPercent) appState.zoomPercent = 100;
+      appState.zoomPercent = Math.min(220, Math.max(50, appState.zoomPercent + delta));
+      applyDocZoom();
+    }
+
+    function resetDocZoom() {
+      appState.zoomPercent = 100;
+      applyDocZoom();
+    }
+
+    function applyDocZoom() {
+      const img = document.getElementById("stageDocImg");
+      const text = document.getElementById("zoomPercentText");
+      if (text) text.innerText = `${appState.zoomPercent}%`;
+      if (img) {
+        if (appState.zoomPercent === 100) {
+          img.style.width = "auto";
+          img.style.maxWidth = "100%";
+        } else {
+          img.style.width = `${appState.zoomPercent}%`;
+          img.style.maxWidth = "none";
+        }
+      }
+    }
+
+    function renderMatrixTable(matrixList) {
+      const tbody = document.getElementById("matrixTableBody");
+      tbody.innerHTML = "";
+      
+      matrixList.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-[#f7f7f7] transition-colors";
+
+        let statusBadge = `<span class="inline-flex items-center rounded-md bg-[#05b169]/10 px-2 py-0.5 text-[10px] font-semibold text-[#05b169]">PASS</span>`;
+        if (item.status === "FAIL" || item.status === "CRITICAL_FAIL") {
+          statusBadge = `<span class="inline-flex items-center rounded-md bg-[#cf202f]/10 px-2 py-0.5 text-[10px] font-semibold text-[#cf202f]">${item.status}</span>`;
+        }
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-mono font-semibold text-[#5b616e]">${item.ps_point}</td>
+          <td class="py-2.5 px-3 font-medium text-[#0a0b0d]">${item.category}</td>
+          <td class="py-2.5 px-3 text-[#5b616e]">${item.rule}</td>
+          <td class="py-2.5 px-3"><code class="text-[11px] font-mono bg-[#f7f7f7] px-1.5 py-0.5 rounded border border-[#dee1e6]">${item.actual}</code></td>
+          <td class="py-2.5 px-3 text-right">${statusBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("matrixScoreSummary").innerText = `${matrixList.length} Statutory Points Audited`;
+    }
+
+    function renderAuditTable(auditList) {
+      const tbody = document.getElementById("auditTableBody");
+      tbody.innerHTML = "";
+
+      auditList.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-[#f7f7f7] transition-colors";
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-medium text-[#0a0b0d]">${item.document}</td>
+          <td class="py-2.5 px-3"><code class="text-[10.5px] font-mono text-[#0a0b0d] bg-[#f7f7f7] px-1.5 py-0.5 rounded border border-[#dee1e6] select-all">${item.sha256 || "N/A"}</code></td>
+          <td class="py-2.5 px-3 text-[#5b616e]">${item.verification_gateway}</td>
+          <td class="py-2.5 px-3 text-right"><span class="inline-flex items-center rounded-md bg-[#05b169]/10 px-2 py-0.5 text-[10px] font-semibold text-[#05b169]">RECORDED</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function switchMainTab(tabId, btn) {
+      document.querySelectorAll(".main-tab-btn").forEach(b => {
+        b.className = "main-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-all text-[#5b616e] hover:text-[#0a0b0d]";
+      });
+      document.querySelectorAll(".main-view-panel").forEach(p => p.classList.add("hidden"));
+      
+      btn.className = "main-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-all bg-white text-[#0a0b0d] shadow-sm";
+      document.getElementById(tabId).classList.remove("hidden");
+    }
+
+    function switchSchemaTab(schemaKey, btn) {
+      appState.activeSchemaKey = schemaKey;
+      document.querySelectorAll(".schema-btn").forEach(b => {
+        b.className = "schema-btn inline-flex items-center rounded-md border border-[#dee1e6] bg-white px-2.5 py-1 text-xs font-medium text-[#5b616e] shadow-sm hover:bg-[#f7f7f7]";
+      });
+      btn.className = "schema-btn inline-flex items-center rounded-md border border-[#0052ff] bg-[#0052ff] px-2.5 py-1 text-xs font-medium text-white shadow-sm";
+      renderActiveJson();
+    }
+
+    function renderActiveJson() {
+      const box = document.getElementById("jsonViewerBox");
+      const detail = appState.activeBidderData;
+      if (!detail) {
+        box.innerText = "No active bidder loaded.";
+        return;
+      }
+
+      let payload = {};
+      if (appState.activeSchemaKey === "oracle") payload = detail.test_oracle || {};
+      else if (appState.activeSchemaKey === "format1") payload = detail.ocr || {};
+      else if (appState.activeSchemaKey === "format2") payload = detail.tender || {};
+      else if (appState.activeSchemaKey === "format3") payload = detail.portal || {};
+      else if (appState.activeSchemaKey === "evaluation") payload = detail.evaluation || {};
+
+      box.innerText = JSON.stringify(payload, null, 2);
+    }
+
+    function copyActiveJson() {
+      const text = document.getElementById("jsonViewerBox").innerText;
+      navigator.clipboard.writeText(text);
+      showToast("JSON payload copied to clipboard");
+    }
+
+    function downloadActiveJson() {
+      const detail = appState.activeBidderData;
+      const key = appState.activeSchemaKey;
+      const text = document.getElementById("jsonViewerBox").innerText;
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${detail.bidder_id}_${key}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadActiveOracle() {
+      const detail = appState.activeBidderData;
+      if (!detail) return;
+      window.location.href = `/download/${detail.bidder_id}/test-oracle`;
+    }
+
+    function openCreateModal(tab = "fault") {
+      document.getElementById("createModal").classList.remove("hidden");
+      if (tab === "fault") {
+        switchModalTab("modal-fault", document.getElementById("modalTabBtn-fault"));
+      } else if (tab === "form") {
+        switchModalTab("modal-form", document.getElementById("modalTabBtn-form"));
+      } else if (tab === "csv") {
+        switchModalTab("modal-csv", document.getElementById("modalTabBtn-csv"));
+      }
+      updateOraclePreview();
+    }
+
+    function closeCreateModal() {
+      document.getElementById("createModal").classList.add("hidden");
+    }
+
+    function switchModalTab(tabId, btn) {
+      appState.activeModalTab = tabId;
+      document.querySelectorAll(".modal-tab-btn").forEach(b => {
+        b.className = "modal-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium text-[#5b616e] hover:text-[#0a0b0d]";
+      });
+      btn.className = "modal-tab-btn inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium bg-white text-[#0a0b0d] shadow-sm";
+      
+      document.querySelectorAll(".modal-tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+    }
+
+    function renderModalPresets() {
+      const container = document.getElementById("modalPresetPills");
+      container.innerHTML = "";
+
+      appState.faultPresets.forEach(preset => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "inline-flex items-center rounded-full border border-[#dee1e6] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#0a0b0d] shadow-sm hover:bg-[#f7f7f7] transition-colors";
+        pill.innerText = preset.name;
+        pill.onclick = () => applyPresetInModal(preset);
+        container.appendChild(pill);
+      });
+    }
+
+    function applyPresetInModal(preset) {
+      const checkboxes = document.querySelectorAll("input[name='fault_key']");
+      checkboxes.forEach(cb => {
+        cb.checked = preset.fault_keys.includes(cb.value);
+      });
+      updateOraclePreview();
+    }
+
+    function updateOraclePreview() {
+      const checkboxes = document.querySelectorAll("input[name='fault_key']:checked");
+      const selectedKeys = Array.from(checkboxes).map(c => c.value);
+
+      let score = 100;
+      let hasDebarment = selectedKeys.includes("active_debarment");
+
+      selectedKeys.forEach(k => {
+        const item = appState.defectCatalog[k];
+        if (item) score -= (item.score_impact || 20);
+      });
+      score = Math.max(0, Math.min(100, score));
+
+      const verdictEl = document.getElementById("oracleLiveVerdict");
+      const scoreEl = document.getElementById("oracleLiveScore");
+      const countEl = document.getElementById("oracleLiveCount");
+
+      scoreEl.innerText = `${score} / 100`;
+      countEl.innerText = `${selectedKeys.length} Planted Flaw(s)`;
+
+      if (hasDebarment || score < 40) {
+        verdictEl.innerText = "RECOMMEND_DISQUALIFICATION";
+        verdictEl.className = "text-xs font-bold text-[#cf202f]";
+      } else if (score < 85) {
+        verdictEl.innerText = "REQUIRES_MANUAL_SCRUTINY";
+        verdictEl.className = "text-xs font-bold text-[#f4b000]";
+      } else {
+        verdictEl.innerText = "RECOMMEND_QUALIFICATION";
+        verdictEl.className = "text-xs font-bold text-[#05b169]";
+      }
+    }
+
+    async function submitActiveModal() {
+      const submitBtn = document.getElementById("btnModalSubmit");
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Generating Package & Oracle...";
+
+      try {
+        if (appState.activeModalTab === "modal-fault") {
+          const bidderId = document.getElementById("fiBidderId").value.trim() || `BID-2026-${Math.floor(Math.random()*90000+10000)}`;
+          const companyName = document.getElementById("fiCompanyName").value.trim() || "Custom Test Entity";
+          const checkboxes = document.querySelectorAll("input[name='fault_key']:checked");
+          const faultKeys = Array.from(checkboxes).map(c => c.value);
+
+          const payload = {
+            entity: { bidder_id: bidderId, name: companyName },
+            fault_keys: faultKeys
+          };
+
+          const res = await fetch("/api/bidder/create-test-case", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const result = await res.json();
+          if (result.success) {
+            showToast(result.message);
+            closeCreateModal();
+            await reloadBiddersAndSelectNew(result.bidder.bidder_id);
+          } else {
+            alert("Error: " + (result.error || "Failed to create test case"));
+          }
+        } else if (appState.activeModalTab === "modal-form") {
+          const bidderId = document.getElementById("stdBidderId").value.trim();
+          const name = document.getElementById("stdCompanyName").value.trim();
+          const pan = document.getElementById("stdPan").value.trim();
+          const gstin = document.getElementById("stdGstin").value.trim();
+          const turnover = document.getElementById("stdTurnover").value.trim();
+          const mii = document.getElementById("stdMii").value.trim();
+          const exp = document.getElementById("stdExp").value.trim();
+          const udyamType = document.getElementById("stdUdyamType").value;
+
+          const payload = {
+            bidder_id: bidderId,
+            name: name,
+            pan: pan,
+            gstin: gstin,
+            annual_turnover_inr: turnover,
+            local_content_percent: mii,
+            similar_work_experience_years: exp,
+            udyam_type: udyamType
+          };
+
+          const res = await fetch("/api/bidder/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const result = await res.json();
+          if (result.success) {
+            showToast(result.message);
+            closeCreateModal();
+            await reloadBiddersAndSelectNew(result.bidder.bidder_id);
+          } else {
+            alert("Error: " + (result.error || "Failed to create bidder"));
+          }
+        } else if (appState.activeModalTab === "modal-csv") {
+          const text = document.getElementById("csvPasteText").value.trim();
+          if (!text) {
+            alert("Please choose a CSV file or paste CSV content.");
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Generate Package & Test Oracle";
+            return;
+          }
+
+          const res = await fetch("/api/bidder/upload-csv", {
+            method: "POST",
+            headers: { "Content-Type": "text/csv" },
+            body: text
+          });
+          const result = await res.json();
+          if (result.success) {
+            showToast(result.message);
+            closeCreateModal();
+            await reloadBiddersAndSelectNew(result.bidders[result.bidders.length - 1].bidder_id);
+          } else {
+            alert("CSV Error: " + (result.error || "Failed to import CSV"));
+          }
+        }
+      } catch (err) {
+        alert("Server error: " + err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Generate Package & Test Oracle";
+      }
+    }
+
+    async function reloadBiddersAndSelectNew(newBidderId) {
+      const res = await fetch("/api/bidders");
+      if (res.ok) {
+        appState.bidders = await res.json();
+        populateBidderSelector();
+        renderQuickPills();
+
+        let targetIdx = appState.bidders.findIndex(b => b.bidder_id === newBidderId);
+        if (targetIdx === -1) targetIdx = appState.bidders.length - 1;
+        await loadBidder(targetIdx);
+      }
+    }
+
+    function handleCsvFile(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          document.getElementById("csvPasteText").value = evt.target.result;
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastBox");
+      toast.innerText = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

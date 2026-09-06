@@ -1,0 +1,18 @@
+# =============================================================================
+# GeM SynthDoc Studio — Python Dependencies
+# SIH 2026 Problem Statement 26100 (Ministry of Petroleum & Natural Gas / CPCL)
+# =============================================================================
+
+# PDF Generation Engine & Statutory Templates
+# Provides ReportLab canvas, Platypus flowables (Table, Paragraph), TableStyle,
+# TTFont TrueType font registration (Bilingual Mukta font), 1D/2D Barcodes & QR codes
+reportlab>=3.6.0
+
+# PDF to High-Resolution JPG/PNG Rasterizer
+# Provides the 'fitz' module for high-fidelity 200 DPI scan generation
+PyMuPDF>=1.23.0
+
+# Image Processing & Asset Manipulation
+# Provides PIL/Pillow for RGBA alpha channels, transparency masks, and scan realism
+Pillow>=9.0.0
+

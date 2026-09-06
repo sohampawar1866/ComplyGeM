@@ -1,32 +1,38 @@
-import express from "express";
-import cors from "cors";
-import cookieParser from "cookie-parser";
-import passport from "./config/passport.js";
+import express from "express"
+import cors from "cors"
+import cookieParser from "cookie-parser"
 
+import tenderRouter from "./routes/tender.routes.js"
+import bidRouter from "./routes/bid.routes.js"
+import documentRouter from "./routes/document.routes.js"
+import complianceRouter from "./routes/compliance.routes.js"
+import adminRouter from "./routes/admin.routes.js"
+import dashboardRouter from "./routes/dashboard.routes.js"
 
-const app = express();
+const app = express()
 
 app.use(
     cors({
         origin: process.env.CORS_ORIGIN || "http://localhost:5173",
-        credentials: true,
+        credentials: true
     })
-);
+)
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+app.use(cookieParser())
 
-import authRoutes from "./routes/auth.routes.js";
-
-app.use(passport.initialize());
-
-app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/tenders", tenderRouter)
+app.use("/api/v1/bids", bidRouter)
+app.use("/api/v1/documents", documentRouter)
+app.use("/api/v1/compliance", complianceRouter)
+app.use("/api/v1/admin", adminRouter)
+app.use("/api/v1/dashboard", dashboardRouter)
 
 app.get("/", (req, res) => {
     res.status(200).json({
-        message: "ComplyGeM Backend is running",
-    });
-});
+        message: "ComplyGeM Backend is running"
+    })
+})
 
-export { app };
+export { app }

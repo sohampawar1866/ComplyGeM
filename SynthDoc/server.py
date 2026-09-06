@@ -14,12 +14,197 @@ import os
 import sys
 import json
 import mimetypes
+import time
+import secrets
+import hmac
+import hashlib
+import threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse, unquote
+from urllib.parse import urlparse, unquote, parse_qs
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 WEB_DIR = os.path.join(BASE_DIR, "web")
+
+def load_env_file():
+    """Loads environment variables from .env if present."""
+    env_path = os.path.join(BASE_DIR, ".env")
+    if os.path.exists(env_path):
+        try:
+            with open(env_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        k, v = line.split("=", 1)
+                        k = k.strip()
+                        v = v.strip().strip("'\"")
+                        os.environ.setdefault(k, v)
+        except Exception:
+            pass
+
+load_env_file()
+VALID_PASSKEY = os.environ.get("SYNTHDOC_PASSKEY", "TeamForSIH2026")
+VALID_PASSKEY_HASH = hashlib.sha256(VALID_PASSKEY.encode("utf-8")).digest()
+
+# -----------------------------------------------------------------------------
+# Brute-Force Rate Limiter (Locks out IP after 5 failed attempts in 5 mins)
+# -----------------------------------------------------------------------------
+FAILED_LOGIN_ATTEMPTS = {}
+RATE_LIMIT_LOCK = threading.Lock()
+
+def check_login_rate_limit(ip):
+    now = time.time()
+    with RATE_LIMIT_LOCK:
+        attempts = FAILED_LOGIN_ATTEMPTS.get(ip, [])
+        attempts = [t for t in attempts if now - t < 300]
+        FAILED_LOGIN_ATTEMPTS[ip] = attempts
+        if len(attempts) >= 5:
+            remaining = int(300 - (now - attempts[0]))
+            return False, max(1, remaining)
+        return True, 0
+
+def record_failed_login(ip):
+    now = time.time()
+    with RATE_LIMIT_LOCK:
+        attempts = FAILED_LOGIN_ATTEMPTS.get(ip, [])
+        attempts.append(now)
+        FAILED_LOGIN_ATTEMPTS[ip] = attempts
+
+def reset_login_rate_limit(ip):
+    with RATE_LIMIT_LOCK:
+        if ip in FAILED_LOGIN_ATTEMPTS:
+            del FAILED_LOGIN_ATTEMPTS[ip]
+
+# -----------------------------------------------------------------------------
+# Cryptographically Secure Session Tokens (Opaque 64-char Hex)
+# -----------------------------------------------------------------------------
+ACTIVE_SESSIONS = {}
+SESSION_LOCK = threading.Lock()
+
+def create_session(member_name, ip):
+    token = secrets.token_hex(32)
+    now = time.time()
+    with SESSION_LOCK:
+        ACTIVE_SESSIONS[token] = {
+            "token": token,
+            "member_name": member_name or "Team Member",
+            "ip": ip,
+            "created_at": now,
+            "last_active": now
+        }
+    return token
+
+def validate_session(token):
+    if not token:
+        return None
+    now = time.time()
+    with SESSION_LOCK:
+        sess = ACTIVE_SESSIONS.get(token)
+        if sess:
+            if now - sess["created_at"] < 30 * 86400: # 30 days
+                sess["last_active"] = now
+                return sess
+            else:
+                del ACTIVE_SESSIONS[token]
+    return None
+
+def destroy_session(token):
+    with SESSION_LOCK:
+        if token in ACTIVE_SESSIONS:
+            del ACTIVE_SESSIONS[token]
+
+# -----------------------------------------------------------------------------
+# 6-Member Team Presence & Activity Tracker
+# -----------------------------------------------------------------------------
+TEAM_PRESENCE = {}
+PRESENCE_LOCK = threading.Lock()
+
+def track_team_activity(member_name, ip, action=None):
+    name = (member_name or "Team Member").strip()
+    now = time.time()
+    with PRESENCE_LOCK:
+        rec = TEAM_PRESENCE.get(name)
+        if not rec:
+            rec = {
+                "name": name,
+                "ip": ip,
+                "first_seen": now,
+                "last_seen": now,
+                "action_count": 0,
+                "recent_actions": []
+            }
+            TEAM_PRESENCE[name] = rec
+        rec["last_seen"] = now
+        rec["ip"] = ip
+        if action:
+            rec["action_count"] += 1
+            rec["recent_actions"].insert(0, {
+                "action": action,
+                "time": time.strftime("%H:%M:%S", time.localtime(now)),
+                "epoch": now
+            })
+            rec["recent_actions"] = rec["recent_actions"][:12]
+
+# -----------------------------------------------------------------------------
+# Resilient Asynchronous Task Engine (Crash-Proof Background Worker)
+# -----------------------------------------------------------------------------
+BACKGROUND_TASKS = {}
+TASK_LOCK = threading.Lock()
+
+def create_background_task(task_id, description, bidder_id=None):
+    with TASK_LOCK:
+        BACKGROUND_TASKS[task_id] = {
+            "task_id": task_id,
+            "description": description,
+            "bidder_id": bidder_id,
+            "status": "running",
+            "percent": 0,
+            "current_step": "Initializing generator...",
+            "current_doc": "",
+            "completed_docs": [],
+            "total_docs": 11,
+            "logs": [f"[{time.strftime('%H:%M:%S')}] Started task: {description}"],
+            "error": None,
+            "result": None,
+            "started_at": time.time(),
+            "finished_at": None
+        }
+
+def update_task_progress(task_id, percent=None, step=None, current_doc=None, completed_doc=None, log_msg=None):
+    with TASK_LOCK:
+        t = BACKGROUND_TASKS.get(task_id)
+        if not t:
+            return
+        if percent is not None:
+            t["percent"] = max(t["percent"], min(99, percent))
+        if step is not None:
+            t["current_step"] = step
+        if current_doc is not None:
+            t["current_doc"] = current_doc
+        if completed_doc and completed_doc not in t["completed_docs"]:
+            t["completed_docs"].append(completed_doc)
+        if log_msg:
+            t["logs"].append(f"[{time.strftime('%H:%M:%S')}] {log_msg}")
+
+def complete_background_task(task_id, result=None):
+    with TASK_LOCK:
+        t = BACKGROUND_TASKS.get(task_id)
+        if t:
+            t["status"] = "completed"
+            t["percent"] = 100
+            t["current_step"] = "Generation finished successfully!"
+            t["finished_at"] = time.time()
+            t["result"] = result
+            t["logs"].append(f"[{time.strftime('%H:%M:%S')}] Completed successfully.")
+
+def fail_background_task(task_id, error_msg):
+    with TASK_LOCK:
+        t = BACKGROUND_TASKS.get(task_id)
+        if t:
+            t["status"] = "failed"
+            t["error"] = error_msg
+            t["finished_at"] = time.time()
+            t["logs"].append(f"[{time.strftime('%H:%M:%S')}] FAILED: {error_msg}")
 
 sys.path.insert(0, BASE_DIR)
 from config.personas import BIDDERS, DEFAULT_TENDERS
@@ -32,26 +217,52 @@ from core.importer import (
 )
 from core.fault_injector import DEFECT_CATALOG, FAULT_PRESETS
 
-VALID_PASSKEY = "TeamForSIH2026"
-
 class SynthDocHandler(BaseHTTPRequestHandler):
-    """HTTP Request Handler for GeM SynthDoc Studio with Passkey Protection."""
+    """HTTP Request Handler for GeM SynthDoc Studio with Hardened Passkey & Async Tasks."""
     
+    def get_client_ip(self):
+        forwarded = self.headers.get("X-Forwarded-For")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+        return self.client_address[0] if self.client_address else "127.0.0.1"
+
     def is_authenticated(self):
-        """Validates team passkey from Cookie, X-Passkey header, Authorization header, or URL query."""
+        """Validates team session via Cookie, Session Header, or timing-safe Passkey comparison."""
+        ip = self.get_client_ip()
+        
+        # 1. Session Token Cookie check
         cookie_header = self.headers.get("Cookie", "")
-        if f"synthdoc_auth={VALID_PASSKEY}" in cookie_header:
+        for part in cookie_header.split(";"):
+            part = part.strip()
+            if part.startswith("synthdoc_token="):
+                token = part.split("=", 1)[1].strip()
+                sess = validate_session(token)
+                if sess:
+                    track_team_activity(sess["member_name"], ip)
+                    return True
+
+        # 2. X-Session-Token or Authorization Bearer header check
+        auth_hdr = self.headers.get("X-Session-Token") or self.headers.get("Authorization", "")
+        token = auth_hdr.replace("Bearer ", "").strip()
+        sess = validate_session(token)
+        if sess:
+            track_team_activity(sess["member_name"], ip)
             return True
-        if self.headers.get("X-Passkey") == VALID_PASSKEY:
-            return True
-        auth_header = self.headers.get("Authorization", "")
-        if auth_header in [f"Bearer {VALID_PASSKEY}", VALID_PASSKEY]:
-            return True
-        parsed = urlparse(self.path)
-        from urllib.parse import parse_qs
-        params = parse_qs(parsed.query)
-        if params.get("passkey", [""])[0] == VALID_PASSKEY:
-            return True
+
+        # 3. Direct Passkey fallback with timing-safe SHA-256 comparison
+        raw_passkey = self.headers.get("X-Passkey")
+        if not raw_passkey:
+            parsed = urlparse(self.path)
+            params = parse_qs(parsed.query)
+            raw_passkey = params.get("passkey", [""])[0]
+
+        if raw_passkey:
+            entered_hash = hashlib.sha256(raw_passkey.encode("utf-8")).digest()
+            if hmac.compare_digest(entered_hash, VALID_PASSKEY_HASH):
+                member_name = self.headers.get("X-Member-Name", "Team Member")
+                track_team_activity(member_name, ip)
+                return True
+
         return False
 
     def send_json(self, data, status=200, headers=None):
@@ -138,6 +349,56 @@ class SynthDocHandler(BaseHTTPRequestHandler):
         # 2b. Fault Presets & Defect Catalog API
         if path == "/api/fault-presets":
             return self.send_json({"presets": FAULT_PRESETS, "defects": DEFECT_CATALOG})
+
+        # 2c. Background Task Progress Polling
+        if path.startswith("/api/tasks/"):
+            task_id = path.replace("/api/tasks/", "").strip()
+            with TASK_LOCK:
+                task = BACKGROUND_TASKS.get(task_id)
+                if task:
+                    return self.send_json(task)
+            return self.send_json({"error": "Task not found"}, 404)
+
+        # 2d. Check for Any Active Running Generation Task
+        if path == "/api/task-active":
+            with TASK_LOCK:
+                for t in reversed(list(BACKGROUND_TASKS.values())):
+                    if t["status"] == "running":
+                        return self.send_json({"active_task": t})
+            return self.send_json({"active_task": None})
+
+        # 2e. 6-Member Team Presence & Activity Log
+        if path == "/api/team/presence":
+            now = time.time()
+            with PRESENCE_LOCK:
+                members_list = []
+                online_count = 0
+                for name, info in sorted(TEAM_PRESENCE.items(), key=lambda x: x[1]["last_seen"], reverse=True):
+                    is_online = (now - info["last_seen"]) < 300 # active within 5 minutes
+                    if is_online:
+                        online_count += 1
+                    diff = int(now - info["last_seen"])
+                    if diff < 60:
+                        rel_time = "Active now"
+                    elif diff < 3600:
+                        rel_time = f"{diff // 60}m ago"
+                    elif diff < 86400:
+                        rel_time = f"{diff // 3600}h ago"
+                    else:
+                        rel_time = f"{diff // 86400}d ago"
+                        
+                    members_list.append({
+                        "name": info["name"],
+                        "is_online": is_online,
+                        "last_seen_str": rel_time,
+                        "action_count": info.get("action_count", 0),
+                        "recent_actions": info.get("recent_actions", [])
+                    })
+            return self.send_json({
+                "online_count": online_count,
+                "total_members": len(members_list),
+                "members": members_list
+            })
 
         # 3. List all bidders API (Dynamic + Built-in)
         if path == "/api/bidders":
@@ -273,31 +534,64 @@ class SynthDocHandler(BaseHTTPRequestHandler):
         content_len = int(self.headers.get("Content-Length", 0))
         raw_body = self.rfile.read(content_len).decode("utf-8", errors="ignore")
 
-        # 0. Passkey Verification & Session Handling
+        # 0. Passkey Verification with Rate Limiting & Session Tokens
         if path == "/api/verify-passkey":
+            ip = self.get_client_ip()
+            allowed, time_left = check_login_rate_limit(ip)
+            if not allowed:
+                return self.send_json({
+                    "success": False,
+                    "error": f"Security Lockout: Too many failed passkey attempts from this IP. Please wait {time_left} seconds before trying again.",
+                    "rate_limited": True,
+                    "retry_after": time_left
+                }, 429)
+
             try:
                 data = json.loads(raw_body) if raw_body else {}
                 passkey = data.get("passkey", "").strip()
-                if passkey == VALID_PASSKEY:
+                member_name = data.get("member_name", "").strip() or "Team Member"
+
+                entered_hash = hashlib.sha256(passkey.encode("utf-8")).digest()
+                if hmac.compare_digest(entered_hash, VALID_PASSKEY_HASH):
+                    reset_login_rate_limit(ip)
+                    token = create_session(member_name, ip)
+                    track_team_activity(member_name, ip, action="Unlocked Studio")
+
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json; charset=utf-8")
-                    self.send_header("Set-Cookie", f"synthdoc_auth={VALID_PASSKEY}; Path=/; Max-Age=2592000; SameSite=Lax")
+                    self.send_header("Set-Cookie", f"synthdoc_token={token}; Path=/; Max-Age=2592000; SameSite=Lax")
                     self.send_header("Access-Control-Allow-Origin", "*")
                     self.send_header("Access-Control-Allow-Credentials", "true")
-                    body = json.dumps({"success": True, "message": "Authenticated successfully"}).encode("utf-8")
+                    body = json.dumps({
+                        "success": True,
+                        "token": token,
+                        "member_name": member_name,
+                        "message": f"Welcome {member_name}! Studio unlocked."
+                    }).encode("utf-8")
                     self.send_header("Content-Length", str(len(body)))
                     self.end_headers()
                     self.wfile.write(body)
                     return
                 else:
-                    return self.send_json({"success": False, "error": "Invalid team passkey"}, 401)
+                    record_failed_login(ip)
+                    _, time_left = check_login_rate_limit(ip)
+                    return self.send_json({
+                        "success": False,
+                        "error": "Invalid team passkey. Access denied."
+                    }, 401)
             except Exception as e:
                 return self.send_json({"error": str(e)}, 400)
 
         if path == "/api/logout":
+            cookie_header = self.headers.get("Cookie", "")
+            for part in cookie_header.split(";"):
+                part = part.strip()
+                if part.startswith("synthdoc_token="):
+                    token = part.split("=", 1)[1].strip()
+                    destroy_session(token)
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Set-Cookie", "synthdoc_auth=; Path=/; Max-Age=0; SameSite=Lax")
+            self.send_header("Set-Cookie", "synthdoc_token=; Path=/; Max-Age=0; SameSite=Lax")
             self.send_header("Access-Control-Allow-Origin", "*")
             body = json.dumps({"success": True, "message": "Logged out"}).encode("utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -305,44 +599,120 @@ class SynthDocHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
 
+        # 0b. Team Member Identity Update
+        if path == "/api/team/identify":
+            try:
+                data = json.loads(raw_body) if raw_body else {}
+                name = data.get("name", "").strip()
+                if name:
+                    ip = self.get_client_ip()
+                    track_team_activity(name, ip, action="Joined Studio Session")
+                    # Update session if available
+                    cookie_header = self.headers.get("Cookie", "")
+                    for part in cookie_header.split(";"):
+                        if "synthdoc_token=" in part:
+                            token = part.split("=")[1].strip()
+                            sess = validate_session(token)
+                            if sess:
+                                sess["member_name"] = name
+                    return self.send_json({"success": True, "member_name": name})
+                return self.send_json({"error": "Name required"}, 400)
+            except Exception as e:
+                return self.send_json({"error": str(e)}, 400)
+
         # Check authentication for all other POST actions
         if not self.is_authenticated():
             return self.send_json({"error": "Unauthorized. Team passkey required.", "auth_required": True}, 401)
 
-        # 1. Create Bidder via Form Modal
+        # 1. Create Bidder via Form Modal (Background Worker)
         if path == "/api/bidder/create":
             try:
                 data = json.loads(raw_body)
                 normalized = normalize_bidder_dict(data)
-                results = import_and_generate_bidders([normalized], OUTPUT_DIR)
+                task_id = f"task_{int(time.time())}_{secrets.token_hex(4)}"
+                bidder_name = normalized.get("name", "Custom Bidder")
+                member_name = self.headers.get("X-Member-Name", "Team Member")
+                
+                create_background_task(task_id, f"Manual Form: {bidder_name}", bidder_id=normalized.get("bidder_id"))
+                track_team_activity(member_name, self.get_client_ip(), action=f"Generating {bidder_name}")
+
+                def worker():
+                    def cb(step, doc_key, doc_name, current, total, message, percent):
+                        update_task_progress(
+                            task_id,
+                            percent=percent,
+                            step=message,
+                            current_doc=doc_name,
+                            completed_doc=doc_key if step == "completed_doc" else None,
+                            log_msg=message
+                        )
+                    try:
+                        results = import_and_generate_bidders([normalized], OUTPUT_DIR, progress_callback=cb)
+                        complete_background_task(task_id, result=results[0])
+                        track_team_activity(member_name, self.get_client_ip(), action=f"Generated {normalized['bidder_id']}")
+                    except Exception as e:
+                        fail_background_task(task_id, str(e))
+
+                thread = threading.Thread(target=worker, daemon=True)
+                thread.start()
+
                 return self.send_json({
                     "success": True,
-                    "message": f"Bidder {normalized['bidder_id']} generated successfully!",
-                    "bidder": results[0]
+                    "async": True,
+                    "task_id": task_id,
+                    "bidder_id": normalized["bidder_id"],
+                    "message": "Generation started in background on server."
                 })
             except Exception as e:
-                return self.send_json({"error": f"Failed to generate bidder: {str(e)}"}, 500)
+                return self.send_json({"error": f"Failed to initialize bidder generation: {str(e)}"}, 500)
 
-        # 1b. Create Custom Test Case via Fault Injection Studio
+        # 1b. Create Custom Test Case via Fault Injection Studio (Background Worker)
         if path == "/api/bidder/create-test-case":
             try:
                 data = json.loads(raw_body)
                 fault_keys = data.get("fault_keys", [])
                 entity_info = data.get("entity", data)
-                res = create_test_case_bidder(entity_info, fault_keys, OUTPUT_DIR)
+                task_id = f"task_{int(time.time())}_{secrets.token_hex(4)}"
+                bidder_name = entity_info.get("name", "Custom Bidder")
+                member_name = self.headers.get("X-Member-Name", "Team Member")
+                
+                create_background_task(task_id, f"Fault Injection: {bidder_name}", bidder_id=entity_info.get("bidder_id"))
+                track_team_activity(member_name, self.get_client_ip(), action=f"Fault Injection: {bidder_name}")
+
+                def worker():
+                    def cb(step, doc_key, doc_name, current, total, message, percent):
+                        update_task_progress(
+                            task_id,
+                            percent=percent,
+                            step=message,
+                            current_doc=doc_name,
+                            completed_doc=doc_key if step == "completed_doc" else None,
+                            log_msg=message
+                        )
+                    try:
+                        res = create_test_case_bidder(entity_info, fault_keys, OUTPUT_DIR, progress_callback=cb)
+                        complete_background_task(task_id, result=res)
+                        track_team_activity(member_name, self.get_client_ip(), action=f"Generated {res['bidder_id']}")
+                    except Exception as e:
+                        fail_background_task(task_id, str(e))
+
+                thread = threading.Thread(target=worker, daemon=True)
+                thread.start()
+
                 return self.send_json({
                     "success": True,
-                    "message": f"Test Case {res['bidder_id']} generated with {len(res.get('planted_defects', []))} planted flaws!",
-                    "bidder": res
+                    "async": True,
+                    "task_id": task_id,
+                    "bidder_id": entity_info.get("bidder_id"),
+                    "message": "Generation started in background on server."
                 })
             except Exception as e:
-                return self.send_json({"error": f"Failed to create test case: {str(e)}"}, 500)
+                return self.send_json({"error": f"Failed to initialize test case task: {str(e)}"}, 500)
 
-        # 2. Upload CSV Data (File or pasted raw CSV)
+        # 2. Upload CSV Data (Background Worker)
         if path == "/api/bidder/upload-csv":
             try:
                 csv_text = raw_body
-                # Check if wrapped in JSON { "csv_text": "..." }
                 if raw_body.strip().startswith("{"):
                     try:
                         obj = json.loads(raw_body)
@@ -357,12 +727,37 @@ class SynthDocHandler(BaseHTTPRequestHandler):
                         "error": "No valid bidder rows found in CSV. Please verify column headers against the sample CSV."
                     }, 400)
                     
-                results = import_and_generate_bidders(bidders, OUTPUT_DIR)
+                task_id = f"task_{int(time.time())}_{secrets.token_hex(4)}"
+                member_name = self.headers.get("X-Member-Name", "Team Member")
+                create_background_task(task_id, f"Batch CSV Import ({len(bidders)} bidders)")
+                track_team_activity(member_name, self.get_client_ip(), action=f"CSV Import ({len(bidders)} bidders)")
+
+                def worker():
+                    def cb(step, doc_key, doc_name, current, total, message, percent):
+                        update_task_progress(
+                            task_id,
+                            percent=percent,
+                            step=message,
+                            current_doc=doc_name,
+                            completed_doc=doc_key if step == "completed_doc" else None,
+                            log_msg=message
+                        )
+                    try:
+                        results = import_and_generate_bidders(bidders, OUTPUT_DIR, progress_callback=cb)
+                        complete_background_task(task_id, result=results)
+                        track_team_activity(member_name, self.get_client_ip(), action=f"Imported {len(results)} bidders")
+                    except Exception as e:
+                        fail_background_task(task_id, str(e))
+
+                thread = threading.Thread(target=worker, daemon=True)
+                thread.start()
+
                 return self.send_json({
                     "success": True,
-                    "message": f"Successfully imported and generated {len(results)} bidder packages!",
-                    "count": len(results),
-                    "bidders": results
+                    "async": True,
+                    "task_id": task_id,
+                    "count": len(bidders),
+                    "message": f"Batch generation for {len(bidders)} bidders started in background."
                 })
             except Exception as e:
                 return self.send_json({"error": f"CSV import error: {str(e)}"}, 500)

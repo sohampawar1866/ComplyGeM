@@ -54,8 +54,8 @@ DOCUMENT_GENERATORS = [
     ("mca_certificate.pdf", generate_mca_certificate),
 ]
 
-def generate_single_bidder(bidder, tender, output_base, create_zip=True, dpi=200, scan_realism=True):
-    """Generates all documents and datasets for a single bidder persona."""
+def generate_single_bidder(bidder, tender, output_base, create_zip=True, dpi=200, scan_realism=True, progress_callback=None):
+    """Generates all documents and datasets for a single bidder persona with optional progress tracking."""
     folder_name = f"{bidder['bidder_id']}_{bidder['name'].replace(' ', '_').replace('.', '')}"
     bidder_dir = os.path.join(output_base, folder_name)
     pdf_dir = os.path.join(bidder_dir, "documents_pdf")
@@ -69,17 +69,63 @@ def generate_single_bidder(bidder, tender, output_base, create_zip=True, dpi=200
     
     # 1. Generate PDFs & Rasterize to JPGs
     omitted = bidder.get("omitted_documents", [])
-    for filename, gen_fn in DOCUMENT_GENERATORS:
+    total_docs = len(DOCUMENT_GENERATORS)
+    for idx, (filename, gen_fn) in enumerate(DOCUMENT_GENERATORS, start=1):
+        friendly_name = filename.replace(".pdf", "").replace("_", " ").title()
         if filename in omitted:
             print(f"    [OMITTED] {filename} (Deliberately withheld as a test flaw)")
+            if progress_callback:
+                progress_callback(
+                    step="omitted",
+                    doc_key=filename,
+                    doc_name=friendly_name,
+                    current=idx,
+                    total=total_docs,
+                    message=f"Document Omitted: {friendly_name} (Planted Defect)",
+                    percent=int((idx / (total_docs + 3)) * 85)
+                )
             continue
+            
+        if progress_callback:
+            progress_callback(
+                step="rendering",
+                doc_key=filename,
+                doc_name=friendly_name,
+                current=idx,
+                total=total_docs,
+                message=f"Rendering {friendly_name} (PDF & 200 DPI scan)...",
+                percent=int((idx / (total_docs + 3)) * 85)
+            )
+            
         pdf_path = os.path.join(pdf_dir, filename)
         gen_fn(pdf_path, bidder)
         # Rasterize to JPG
         pdf_to_images(pdf_path, jpg_dir, dpi=dpi, add_scan_realism=scan_realism, format="jpg")
         print(f"    [OK] Generated {filename} & JPG scan")
         
+        if progress_callback:
+            progress_callback(
+                step="completed_doc",
+                doc_key=filename,
+                doc_name=friendly_name,
+                current=idx,
+                total=total_docs,
+                message=f"Completed {friendly_name}",
+                percent=int((idx / (total_docs + 3)) * 85)
+            )
+        
     # 2. Generate Format 1: Raw OCR Extracted JSON
+    if progress_callback:
+        progress_callback(
+            step="datasets",
+            doc_key="json_datasets",
+            doc_name="JSON Datasets & Oracle",
+            current=total_docs + 1,
+            total=total_docs + 3,
+            message="Generating JSON feeds & Ground Truth Test Oracle...",
+            percent=90
+        )
+        
     ocr_data = generate_raw_ocr_json(bidder)
     with open(os.path.join(bidder_dir, "raw_ocr_extracted.json"), "w", encoding="utf-8") as f:
         json.dump(ocr_data, f, indent=2, ensure_ascii=False)
@@ -120,9 +166,30 @@ def generate_single_bidder(bidder, tender, output_base, create_zip=True, dpi=200
     # 6. Create ZIP archive
     zip_path = None
     if create_zip:
+        if progress_callback:
+            progress_callback(
+                step="zip",
+                doc_key="zip_package",
+                doc_name="Master ZIP Package",
+                current=total_docs + 2,
+                total=total_docs + 3,
+                message="Compressing ZIP package with SHA-256 integrity hashes...",
+                percent=96
+            )
         zip_path = os.path.join(output_base, f"{folder_name}.zip")
         zip_directory(bidder_dir, zip_path)
         print(f"    [ZIP] Created ZIP package: {os.path.basename(zip_path)}")
+        
+    if progress_callback:
+        progress_callback(
+            step="done",
+            doc_key="done",
+            doc_name="Complete",
+            current=total_docs + 3,
+            total=total_docs + 3,
+            message="Generation Finished Successfully!",
+            percent=100
+        )
         
     return {
         "bidder_id": bidder["bidder_id"],

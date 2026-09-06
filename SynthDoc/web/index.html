@@ -139,6 +139,13 @@
           <svg class="w-3.5 h-3.5 text-[#0052ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
           ZIP Package
         </a>
+        <button id="teamPresenceBtn" onclick="toggleTeamDrawer()" class="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0a0b0d] shadow-sm hover:bg-[#f7f7f7] transition-colors">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#05b169] opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-[#05b169]"></span>
+          </span>
+          <span id="teamOnlineCountText">Team (1 Online)</span>
+        </button>
         <button id="lockStudioBtn" onclick="lockStudio()" title="Lock Studio" class="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-2.5 py-1.5 text-xs font-medium text-[#5b616e] shadow-sm hover:bg-[#f7f7f7] hover:text-[#cf202f] transition-colors">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
           Lock
@@ -165,6 +172,13 @@
         </button>
         <button onclick="openCreateModal('csv'); toggleMobileNav();" class="w-full flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-2 text-xs font-medium text-[#0a0b0d]">
           Batch CSV Upload
+        </button>
+        <button onclick="toggleTeamDrawer(); toggleMobileNav();" class="w-full flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-2 text-xs font-medium text-[#0a0b0d]">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#05b169] opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-[#05b169]"></span>
+          </span>
+          <span id="mobileTeamOnlineCountText">Team Presence (Roster)</span>
         </button>
         <button onclick="lockStudio(); toggleMobileNav();" class="w-full flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-2 text-xs font-medium text-[#cf202f]">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
@@ -778,9 +792,19 @@
         Access to synthetic document generators, statutory templates, and ground-truth test oracles is restricted to authorized team members. Enter the team passkey to continue.
       </p>
 
-      <form id="passkeyForm" onsubmit="handlePasskeySubmit(event)" class="space-y-4">
+      <form id="passkeyForm" onsubmit="handlePasskeySubmit(event)" class="space-y-3">
         <div>
-          <label for="passkeyInput" class="block text-xs font-medium text-[#0a0b0d] mb-1.5">Team Passkey</label>
+          <label for="memberNameInput" class="block text-xs font-medium text-[#0a0b0d] mb-1">Your Name / Team Handle</label>
+          <input 
+            type="text" 
+            id="memberNameInput" 
+            placeholder="e.g. Soham (Lead), Teammate 2, Mentor" 
+            class="w-full rounded-md border border-[#dee1e6] bg-[#f7f7f7] px-3 py-2 text-sm text-[#0a0b0d] placeholder:text-[#8a919e] focus:border-[#0052ff] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0052ff]"
+          />
+        </div>
+
+        <div>
+          <label for="passkeyInput" class="block text-xs font-medium text-[#0a0b0d] mb-1">Team Passkey</label>
           <input 
             type="password" 
             id="passkeyInput" 
@@ -795,11 +819,105 @@
         <button 
           type="submit" 
           id="passkeyBtn"
-          class="w-full rounded-md bg-[#0052ff] py-2 text-sm font-semibold text-white shadow hover:bg-[#0045d8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0052ff] focus:ring-offset-1"
+          class="w-full rounded-md bg-[#0052ff] py-2 text-sm font-semibold text-white shadow hover:bg-[#0045d8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0052ff] focus:ring-offset-1 mt-2"
         >
           Unlock Studio
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- LIVE BACKGROUND GENERATION PROGRESS MODAL -->
+  <div id="genProgressModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 hidden">
+    <div class="w-full max-w-lg rounded-xl border border-[#dee1e6] bg-white p-6 shadow-2xl transition-all">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0052ff]/10 text-[#0052ff]">
+            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-[#0a0b0d]">Background Document Generator</h3>
+            <p id="genTaskDesc" class="text-xs text-[#5b616e]">Compiling statutory PDFs & 200 DPI realistic scans...</p>
+          </div>
+        </div>
+        <button onclick="hideGenProgressModal()" class="text-[#8a919e] hover:text-[#0a0b0d] p-1 rounded-md" title="Minimize to background">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Resilient Cloud Notice -->
+      <div class="mb-4 rounded-md bg-[#0052ff]/5 border border-[#0052ff]/15 px-3 py-2 text-[11px] text-[#0052ff] flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Running safely as a daemon on the cloud VM. Closing this browser tab will NOT cancel or interrupt generation.</span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mb-4">
+        <div class="flex justify-between text-xs font-medium text-[#0a0b0d] mb-1.5">
+          <span id="genProgressStepText">Rendering statutory templates...</span>
+          <span id="genProgressPercentText" class="font-mono text-[#0052ff]">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[#eef0f3] overflow-hidden">
+          <div id="genProgressBar" class="h-full bg-[#0052ff] transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Document Generation Checklist -->
+      <div class="mb-4 max-h-48 overflow-y-auto rounded-lg border border-[#dee1e6] bg-[#f7f7f7] p-2 space-y-1 text-xs" id="genDocsList">
+        <!-- populated dynamically -->
+      </div>
+
+      <!-- Action Footer -->
+      <div class="flex items-center justify-between pt-2 border-t border-[#dee1e6]">
+        <span class="text-[11px] text-[#8a919e]">Task ID: <code id="genTaskIdText" class="font-mono">--</code></span>
+        <button onclick="hideGenProgressModal()" class="rounded-md border border-[#dee1e6] bg-white px-3 py-1.5 text-xs font-medium text-[#0a0b0d] hover:bg-[#f7f7f7]">
+          Minimize (Keep Running)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAM PRESENCE SLIDE-OVER DRAWER -->
+  <div id="teamPresenceDrawer" class="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs transition-opacity hidden">
+    <div class="w-full max-w-sm h-full bg-white border-l border-[#dee1e6] shadow-2xl flex flex-col p-5 overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-[#dee1e6] mb-4">
+        <div class="flex items-center gap-2">
+          <div class="flex h-7 w-7 items-center justify-center rounded-md bg-[#0052ff] text-white text-xs font-bold">
+            SIH
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-[#0a0b0d]">Team Presence</h3>
+            <p id="drawerOnlineSummary" class="text-[11px] text-[#5b616e]">SIH 2026 PS 26100 • 6 Members</p>
+          </div>
+        </div>
+        <button onclick="toggleTeamDrawer()" class="p-1 rounded-md text-[#8a919e] hover:text-[#0a0b0d]">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Member Identification Form -->
+      <div class="mb-5 rounded-lg border border-[#dee1e6] bg-[#f7f7f7] p-3">
+        <label class="block text-xs font-medium text-[#0a0b0d] mb-1">Your Display Handle</label>
+        <div class="flex gap-2">
+          <input id="drawerNameInput" type="text" placeholder="Your Name (e.g. Soham)" class="flex-1 rounded-md border border-[#dee1e6] bg-white px-2.5 py-1.5 text-xs text-[#0a0b0d] focus:outline-none focus:border-[#0052ff]" />
+          <button onclick="saveMemberHandle()" class="rounded-md bg-[#0052ff] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0045d8]">Save</button>
+        </div>
+      </div>
+
+      <!-- Active Team Members List -->
+      <h4 class="text-xs font-semibold text-[#5b616e] uppercase tracking-wider mb-2">Team Activity Roster</h4>
+      <div id="teamMemberList" class="space-y-2 mb-6">
+        <!-- populated dynamically -->
+      </div>
+
+      <!-- Recent Team Audit Log -->
+      <h4 class="text-xs font-semibold text-[#5b616e] uppercase tracking-wider mb-2">Recent Generation Activity</h4>
+      <div id="teamActivityLog" class="space-y-2 text-xs">
+        <!-- populated dynamically -->
+      </div>
     </div>
   </div>
 
@@ -852,6 +970,13 @@
             await loadBidder(0);
           }
         }
+
+        // Initialize Team Presence and background task resumption
+        await fetchTeamPresence();
+        if (!window.teamPresenceTimer) {
+          window.teamPresenceTimer = setInterval(fetchTeamPresence, 10000);
+        }
+        await checkActiveTask();
       } catch (err) {
         console.error("Initialization error:", err);
       }
@@ -1335,7 +1460,7 @@
     async function submitActiveModal() {
       const submitBtn = document.getElementById("btnModalSubmit");
       submitBtn.disabled = true;
-      submitBtn.innerText = "Generating Package & Oracle...";
+      submitBtn.innerText = "Dispatching to background daemon...";
 
       try {
         if (appState.activeModalTab === "modal-fault") {
@@ -1355,7 +1480,10 @@
             body: JSON.stringify(payload)
           });
           const result = await res.json();
-          if (result.success) {
+          if (result.async && result.task_id) {
+            closeCreateModal();
+            showGenProgressModal(result.task_id, result.bidder_id || bidderId);
+          } else if (result.success && result.bidder) {
             showToast(result.message);
             closeCreateModal();
             await reloadBiddersAndSelectNew(result.bidder.bidder_id);
@@ -1389,7 +1517,10 @@
             body: JSON.stringify(payload)
           });
           const result = await res.json();
-          if (result.success) {
+          if (result.async && result.task_id) {
+            closeCreateModal();
+            showGenProgressModal(result.task_id, result.bidder_id || bidderId);
+          } else if (result.success && result.bidder) {
             showToast(result.message);
             closeCreateModal();
             await reloadBiddersAndSelectNew(result.bidder.bidder_id);
@@ -1411,7 +1542,10 @@
             body: text
           });
           const result = await res.json();
-          if (result.success) {
+          if (result.async && result.task_id) {
+            closeCreateModal();
+            showGenProgressModal(result.task_id);
+          } else if (result.success && result.bidders) {
             showToast(result.message);
             closeCreateModal();
             await reloadBiddersAndSelectNew(result.bidders[result.bidders.length - 1].bidder_id);
@@ -1455,7 +1589,278 @@
       const toast = document.getElementById("toastBox");
       toast.innerText = msg;
       toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 3000);
+      setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    // =========================================================================
+    // Resilient Background Task Progress Tracker
+    // =========================================================================
+    let activeTaskId = null;
+    let taskPollTimer = null;
+
+    function showGenProgressModal(taskId, targetBidderId = null) {
+      activeTaskId = taskId;
+      const taskIdEl = document.getElementById("genTaskIdText");
+      if (taskIdEl) taskIdEl.innerText = taskId;
+      
+      const barEl = document.getElementById("genProgressBar");
+      barEl.style.width = "0%";
+      barEl.className = "h-full bg-[#0052ff] transition-all duration-300 rounded-full";
+
+      document.getElementById("genProgressPercentText").innerText = "0%";
+      const stepText = document.getElementById("genProgressStepText");
+      stepText.innerText = "Connecting to background generator daemon...";
+      stepText.className = "font-medium text-[#0a0b0d]";
+
+      // Render initial checklist
+      const listContainer = document.getElementById("genDocsList");
+      listContainer.innerHTML = "";
+      STANDARD_DOC_KEYS.forEach(key => {
+        const row = document.createElement("div");
+        row.id = `checklist-doc-${key.replace(/[^a-zA-Z0-9]/g, '_')}`;
+        row.className = "flex items-center justify-between py-1 px-1.5 rounded hover:bg-white/60 transition-colors";
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="status-icon flex h-4 w-4 items-center justify-center rounded-full bg-[#dee1e6] text-[#5b616e] text-[9px] font-bold">·</span>
+            <span class="font-medium text-[#0a0b0d]">${STANDARD_DOC_NAMES[key]}</span>
+          </div>
+          <span class="status-badge text-[10px] text-[#8a919e] font-mono">Pending</span>
+        `;
+        listContainer.appendChild(row);
+      });
+
+      document.getElementById("genProgressModal").classList.remove("hidden");
+
+      if (taskPollTimer) clearInterval(taskPollTimer);
+      pollTaskProgress(targetBidderId);
+      taskPollTimer = setInterval(() => pollTaskProgress(targetBidderId), 1000);
+    }
+
+    async function pollTaskProgress(targetBidderId) {
+      if (!activeTaskId) return;
+      try {
+        const res = await fetch(`/api/tasks/${activeTaskId}`);
+        if (!res.ok) return;
+        const task = await res.json();
+
+        const pct = Math.min(100, Math.max(0, task.percent || 0));
+        document.getElementById("genProgressBar").style.width = `${pct}%`;
+        document.getElementById("genProgressPercentText").innerText = `${pct}%`;
+        document.getElementById("genProgressStepText").innerText = task.current_step || "Generating...";
+
+        // Update document checklist items
+        STANDARD_DOC_KEYS.forEach(key => {
+          const rowId = `checklist-doc-${key.replace(/[^a-zA-Z0-9]/g, '_')}`;
+          const row = document.getElementById(rowId);
+          if (!row) return;
+
+          const isCompleted = (task.completed_docs || []).includes(key) || (task.status === "completed");
+          const isCurrent = !isCompleted && task.current_doc && (task.current_doc.includes(STANDARD_DOC_NAMES[key]) || task.current_doc.includes(key));
+
+          const iconEl = row.querySelector(".status-icon");
+          const badgeEl = row.querySelector(".status-badge");
+
+          if (isCompleted) {
+            iconEl.className = "status-icon flex h-4 w-4 items-center justify-center rounded-full bg-[#05b169]/15 text-[#05b169] text-[9px] font-bold";
+            iconEl.innerHTML = `<svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+            badgeEl.className = "status-badge text-[10px] text-[#05b169] font-medium";
+            badgeEl.innerText = "Generated (200 DPI)";
+          } else if (isCurrent) {
+            iconEl.className = "status-icon flex h-4 w-4 items-center justify-center rounded-full bg-[#0052ff]/15 text-[#0052ff] text-[9px] font-bold animate-spin";
+            iconEl.innerHTML = `<svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>`;
+            badgeEl.className = "status-badge text-[10px] text-[#0052ff] font-medium";
+            badgeEl.innerText = "Rendering...";
+          } else {
+            iconEl.className = "status-icon flex h-4 w-4 items-center justify-center rounded-full bg-[#dee1e6] text-[#5b616e] text-[9px] font-bold";
+            iconEl.innerText = "·";
+            badgeEl.className = "status-badge text-[10px] text-[#8a919e] font-mono";
+            badgeEl.innerText = "Pending";
+          }
+        });
+
+        if (task.status === "completed") {
+          if (taskPollTimer) {
+            clearInterval(taskPollTimer);
+            taskPollTimer = null;
+          }
+          document.getElementById("genProgressBar").style.width = "100%";
+          document.getElementById("genProgressPercentText").innerText = "100%";
+          document.getElementById("genProgressStepText").innerText = "Completed successfully! Ground truth verified.";
+
+          showToast("Document package & test oracle generated successfully!");
+          fetchTeamPresence();
+
+          setTimeout(async () => {
+            hideGenProgressModal();
+            const newBidderId = targetBidderId || task.bidder_id || (task.result && task.result.bidder_id);
+            if (newBidderId) {
+              await reloadBiddersAndSelectNew(newBidderId);
+            }
+          }, 1200);
+        } else if (task.status === "failed") {
+          if (taskPollTimer) {
+            clearInterval(taskPollTimer);
+            taskPollTimer = null;
+          }
+          document.getElementById("genProgressBar").className = "h-full bg-[#cf202f] transition-all duration-300 rounded-full";
+          document.getElementById("genProgressStepText").className = "font-medium text-[#cf202f]";
+          document.getElementById("genProgressStepText").innerText = "Generation failed: " + (task.error || "Unknown error");
+          showToast("Generation failed: " + (task.error || "Unknown error"));
+        }
+      } catch (err) {
+        console.error("Task progress poll error:", err);
+      }
+    }
+
+    function hideGenProgressModal() {
+      document.getElementById("genProgressModal").classList.add("hidden");
+    }
+
+    async function checkActiveTask() {
+      try {
+        const res = await fetch("/api/task-active");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.active_task && data.active_task.status === "running") {
+            showGenProgressModal(data.active_task.task_id, data.active_task.bidder_id);
+          }
+        }
+      } catch (err) {
+        console.error("Error checking active task:", err);
+      }
+    }
+
+    // =========================================================================
+    // Team Presence & Audit Roster
+    // =========================================================================
+    let currentMemberName = localStorage.getItem("synthdoc_member_name") || "Soham";
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function toggleTeamDrawer() {
+      const drawer = document.getElementById("teamPresenceDrawer");
+      drawer.classList.toggle("hidden");
+      if (!drawer.classList.contains("hidden")) {
+        const nameInput = document.getElementById("drawerNameInput");
+        if (nameInput) nameInput.value = currentMemberName;
+        fetchTeamPresence();
+      }
+    }
+
+    async function saveMemberHandle() {
+      const input = document.getElementById("drawerNameInput");
+      const newName = input.value.trim();
+      if (!newName) return;
+      currentMemberName = newName;
+      localStorage.setItem("synthdoc_member_name", newName);
+
+      try {
+        await fetch("/api/team/identify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: newName })
+        });
+        showToast(`Display handle set to ${newName}`);
+        fetchTeamPresence();
+      } catch (err) {
+        console.error("Error updating member handle:", err);
+      }
+    }
+
+    async function fetchTeamPresence() {
+      try {
+        const res = await fetch("/api/team/presence");
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // Update nav buttons
+        const countText = `${data.online_count || 1} Online`;
+        const navBtnText = document.getElementById("teamOnlineCountText");
+        if (navBtnText) navBtnText.innerText = `Team (${countText})`;
+        const mobNavText = document.getElementById("mobileTeamOnlineCountText");
+        if (mobNavText) mobNavText.innerText = `Team Presence (${countText})`;
+
+        const summaryEl = document.getElementById("drawerOnlineSummary");
+        if (summaryEl) {
+          summaryEl.innerText = `SIH 2026 PS 26100 • ${data.online_count || 1} Online / ${data.total_members || 1} Members`;
+        }
+
+        // Render members
+        const memberContainer = document.getElementById("teamMemberList");
+        if (memberContainer && data.members) {
+          memberContainer.innerHTML = "";
+          data.members.forEach(m => {
+            const isMe = (m.name.toLowerCase() === currentMemberName.toLowerCase());
+            const card = document.createElement("div");
+            card.className = "flex items-center justify-between rounded-lg border border-[#dee1e6] p-2.5 bg-white shadow-xs";
+            card.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="relative flex h-2.5 w-2.5 shrink-0">
+                  ${m.is_online 
+                    ? '<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#05b169] opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#05b169]"></span>' 
+                    : '<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#8a919e]"></span>'}
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-semibold text-[#0a0b0d] truncate">${escapeHtml(m.name)}</span>
+                    ${isMe ? '<span class="rounded bg-[#0052ff]/10 px-1 py-0.2 text-[9px] font-bold text-[#0052ff]">YOU</span>' : ''}
+                  </div>
+                  <span class="text-[10.5px] text-[#5b616e] block">${m.last_seen_str} • ${m.action_count || 0} action(s)</span>
+                </div>
+              </div>
+              <span class="shrink-0 text-[10px] font-medium px-2 py-0.5 rounded ${m.is_online ? 'bg-[#05b169]/10 text-[#05b169] border border-[#05b169]/20' : 'bg-[#f7f7f7] text-[#5b616e] border border-[#dee1e6]'}">
+                ${m.is_online ? 'Online' : 'Offline'}
+              </span>
+            `;
+            memberContainer.appendChild(card);
+          });
+        }
+
+        // Render audit timeline
+        const activityContainer = document.getElementById("teamActivityLog");
+        if (activityContainer && data.members) {
+          activityContainer.innerHTML = "";
+          const allActions = [];
+          data.members.forEach(m => {
+            (m.recent_actions || []).forEach(act => {
+              allActions.push({
+                member: m.name,
+                action: act.action,
+                time: act.time,
+                epoch: act.epoch || 0
+              });
+            });
+          });
+          allActions.sort((a, b) => b.epoch - a.epoch);
+
+          if (allActions.length === 0) {
+            activityContainer.innerHTML = `<div class="text-xs text-[#5b616e] p-2 bg-[#f7f7f7] rounded border border-[#dee1e6]">No recent generation actions recorded yet.</div>`;
+          } else {
+            allActions.slice(0, 10).forEach(act => {
+              const item = document.createElement("div");
+              item.className = "rounded border border-[#dee1e6] p-2 bg-[#f7f7f7] text-xs space-y-0.5";
+              item.innerHTML = `
+                <div class="flex justify-between items-center text-[10.5px] text-[#5b616e]">
+                  <span class="font-semibold text-[#0a0b0d]">${escapeHtml(act.member)}</span>
+                  <span class="font-mono text-[10px]">${act.time}</span>
+                </div>
+                <div class="text-[#0a0b0d] text-[11px]">${escapeHtml(act.action)}</div>
+              `;
+              activityContainer.appendChild(item);
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching team presence:", err);
+      }
     }
 
     // =========================================================================
@@ -1463,18 +1868,27 @@
     // =========================================================================
     let currentPasskey = localStorage.getItem("synthdoc_passkey") || "";
 
-    // Intercept fetch to automatically attach X-Passkey header and catch 401s
+    // Intercept fetch to automatically attach X-Passkey & X-Member-Name headers and catch 401s
     const originalFetch = window.fetch;
     window.fetch = async function(...args) {
-      if (currentPasskey) {
-        if (!args[1]) args[1] = {};
-        if (!args[1].headers) args[1].headers = {};
+      if (!args[1]) args[1] = {};
+      if (!args[1].headers) args[1].headers = {};
+
+      const setHeader = (key, val) => {
         if (args[1].headers instanceof Headers) {
-          args[1].headers.set("X-Passkey", currentPasskey);
+          args[1].headers.set(key, val);
         } else {
-          args[1].headers["X-Passkey"] = currentPasskey;
+          args[1].headers[key] = val;
         }
+      };
+
+      if (currentPasskey) {
+        setHeader("X-Passkey", currentPasskey);
       }
+      if (currentMemberName) {
+        setHeader("X-Member-Name", currentMemberName);
+      }
+
       const response = await originalFetch.apply(this, args);
       const url = typeof args[0] === "string" ? args[0] : (args[0]?.url || "");
       if (response.status === 401 && !url.includes("/api/verify-passkey")) {
@@ -1484,12 +1898,19 @@
     };
 
     async function checkAuth() {
+      const savedName = localStorage.getItem("synthdoc_member_name");
+      if (savedName) {
+        currentMemberName = savedName;
+        const nameInput = document.getElementById("memberNameInput");
+        if (nameInput) nameInput.value = savedName;
+      }
+
       if (currentPasskey) {
         try {
           const res = await originalFetch("/api/verify-passkey", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ passkey: currentPasskey })
+            body: JSON.stringify({ passkey: currentPasskey, member_name: currentMemberName })
           });
           if (res.ok) {
             document.getElementById("passkeyModal").classList.add("hidden");
@@ -1510,9 +1931,12 @@
     async function handlePasskeySubmit(e) {
       e.preventDefault();
       const input = document.getElementById("passkeyInput");
+      const nameInput = document.getElementById("memberNameInput");
       const errEl = document.getElementById("passkeyError");
       const btn = document.getElementById("passkeyBtn");
+
       const entered = input.value.trim();
+      const enteredName = (nameInput?.value.trim()) || currentMemberName || "Team Member";
 
       errEl.classList.add("hidden");
       btn.disabled = true;
@@ -1522,15 +1946,17 @@
         const res = await originalFetch("/api/verify-passkey", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ passkey: entered })
+          body: JSON.stringify({ passkey: entered, member_name: enteredName })
         });
         const data = await res.json();
         if (res.ok && data.success) {
           currentPasskey = entered;
+          currentMemberName = enteredName;
           localStorage.setItem("synthdoc_passkey", entered);
+          localStorage.setItem("synthdoc_member_name", enteredName);
           document.getElementById("passkeyModal").classList.add("hidden");
           document.getElementById("lockStudioBtn")?.classList.remove("hidden");
-          showToast("Studio Unlocked — Welcome Team");
+          showToast(`Studio Unlocked — Welcome ${enteredName}`);
           await init();
         } else {
           errEl.innerText = data.error || "Incorrect passkey. Access denied.";

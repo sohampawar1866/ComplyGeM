@@ -384,12 +384,25 @@ def parse_csv_bidders(csv_text):
         bidders.append(normalized)
     return bidders
 
-def import_and_generate_bidders(bidder_dicts, output_base):
-    """Generates full document packages for a list of bidder dictionaries."""
+def import_and_generate_bidders(bidder_dicts, output_base, progress_callback=None):
+    """Generates full document packages for a list of bidder dictionaries with progress tracking."""
     results = []
     tender = DEFAULT_TENDERS[0]
-    for b in bidder_dicts:
-        res = generate_single_bidder(b, tender, output_base, create_zip=True)
+    total_bidders = len(bidder_dicts)
+    for b_idx, b in enumerate(bidder_dicts):
+        def sub_cb(step, doc_key, doc_name, current, total, message, percent):
+            if progress_callback:
+                overall_percent = int(((b_idx * 100) + percent) / total_bidders)
+                progress_callback(
+                    step=step,
+                    doc_key=doc_key,
+                    doc_name=doc_name,
+                    current=current,
+                    total=total,
+                    message=f"[{b_idx+1}/{total_bidders}] {b['name']}: {message}",
+                    percent=overall_percent
+                )
+        res = generate_single_bidder(b, tender, output_base, create_zip=True, progress_callback=sub_cb if progress_callback else None)
         results.append({
             "bidder_id": b["bidder_id"],
             "name": b["name"],
@@ -404,7 +417,7 @@ def import_and_generate_bidders(bidder_dicts, output_base):
         })
     return results
 
-def create_test_case_bidder(raw_data, fault_keys, output_base):
+def create_test_case_bidder(raw_data, fault_keys, output_base, progress_callback=None):
     """
     Creates a new custom bidder persona with specified injected flaws,
     generates all PDFs, JPGs, ground_truth_test_oracle.json, and ZIP archive.
@@ -412,7 +425,7 @@ def create_test_case_bidder(raw_data, fault_keys, output_base):
     normalized = normalize_bidder_dict(raw_data)
     with_faults = apply_faults_to_bidder(normalized, fault_keys)
     tender = DEFAULT_TENDERS[0]
-    res = generate_single_bidder(with_faults, tender, output_base, create_zip=True)
+    res = generate_single_bidder(with_faults, tender, output_base, create_zip=True, progress_callback=progress_callback)
     return {
         "bidder_id": with_faults["bidder_id"],
         "name": with_faults["name"],

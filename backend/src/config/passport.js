@@ -12,7 +12,6 @@ const configurePassport = () => {
 
             async (accessToken, refreshToken, profile, done) => {
                 try {
-                    // Google ne successfully authenticate kar diya
                     return done(null, profile);
                 } catch (error) {
                     return done(error, null);

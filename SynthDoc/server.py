@@ -491,6 +491,11 @@ class SynthDocHandler(BaseHTTPRequestHandler):
                 if bidder_folder:
                     sub_dir = "documents_pdf" if doc_type == "pdf" else "documents_jpg"
                     file_path = os.path.join(bidder_folder, sub_dir, filename)
+                    if not os.path.exists(file_path) and doc_type == "jpg":
+                        base, ext = os.path.splitext(filename)
+                        fallback = os.path.join(bidder_folder, sub_dir, f"{base}_page_1{ext}")
+                        if os.path.exists(fallback):
+                            file_path = fallback
                     return self.send_file_response(file_path)
             return self.send_json({"error": "File not found"}, 404)
             

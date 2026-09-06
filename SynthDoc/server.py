@@ -32,16 +32,39 @@ from core.importer import (
 )
 from core.fault_injector import DEFECT_CATALOG, FAULT_PRESETS
 
+VALID_PASSKEY = "TeamForSIH2026"
+
 class SynthDocHandler(BaseHTTPRequestHandler):
-    """HTTP Request Handler for GeM SynthDoc Studio."""
-    def send_json(self, data, status=200):
+    """HTTP Request Handler for GeM SynthDoc Studio with Passkey Protection."""
+    
+    def is_authenticated(self):
+        """Validates team passkey from Cookie, X-Passkey header, Authorization header, or URL query."""
+        cookie_header = self.headers.get("Cookie", "")
+        if f"synthdoc_auth={VALID_PASSKEY}" in cookie_header:
+            return True
+        if self.headers.get("X-Passkey") == VALID_PASSKEY:
+            return True
+        auth_header = self.headers.get("Authorization", "")
+        if auth_header in [f"Bearer {VALID_PASSKEY}", VALID_PASSKEY]:
+            return True
+        parsed = urlparse(self.path)
+        from urllib.parse import parse_qs
+        params = parse_qs(parsed.query)
+        if params.get("passkey", [""])[0] == VALID_PASSKEY:
+            return True
+        return False
+
+    def send_json(self, data, status=200, headers=None):
         body = json.dumps(data, indent=2, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, HEAD")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, ngrok-skip-browser-warning")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Passkey, Authorization, ngrok-skip-browser-warning")
+        if headers:
+            for k, v in headers.items():
+                self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
@@ -74,7 +97,7 @@ class SynthDocHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, HEAD")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, ngrok-skip-browser-warning")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Passkey, Authorization, ngrok-skip-browser-warning")
         self.end_headers()
 
     def do_HEAD(self):
@@ -87,10 +110,18 @@ class SynthDocHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
         
-        # 1. Root dashboard UI
+        # 1. Root dashboard UI (Publicly accessible so lock screen can render)
         if path in ["/", "/index.html"]:
             index_path = os.path.join(WEB_DIR, "index.html")
             return self.send_file_response(index_path)
+
+        # 1b. Check authentication status
+        if path == "/api/auth-status":
+            return self.send_json({"authenticated": self.is_authenticated()})
+
+        # Protected endpoints require valid team passkey
+        if not self.is_authenticated():
+            return self.send_json({"error": "Unauthorized. Team passkey required.", "auth_required": True}, 401)
             
         # 2. Download Sample CSV
         if path in ["/download/sample-csv", "/api/sample-csv"]:
@@ -241,6 +272,42 @@ class SynthDocHandler(BaseHTTPRequestHandler):
         path = unquote(parsed.path)
         content_len = int(self.headers.get("Content-Length", 0))
         raw_body = self.rfile.read(content_len).decode("utf-8", errors="ignore")
+
+        # 0. Passkey Verification & Session Handling
+        if path == "/api/verify-passkey":
+            try:
+                data = json.loads(raw_body) if raw_body else {}
+                passkey = data.get("passkey", "").strip()
+                if passkey == VALID_PASSKEY:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.send_header("Set-Cookie", f"synthdoc_auth={VALID_PASSKEY}; Path=/; Max-Age=2592000; SameSite=Lax")
+                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self.send_header("Access-Control-Allow-Credentials", "true")
+                    body = json.dumps({"success": True, "message": "Authenticated successfully"}).encode("utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                else:
+                    return self.send_json({"success": False, "error": "Invalid team passkey"}, 401)
+            except Exception as e:
+                return self.send_json({"error": str(e)}, 400)
+
+        if path == "/api/logout":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Set-Cookie", "synthdoc_auth=; Path=/; Max-Age=0; SameSite=Lax")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            body = json.dumps({"success": True, "message": "Logged out"}).encode("utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        # Check authentication for all other POST actions
+        if not self.is_authenticated():
+            return self.send_json({"error": "Unauthorized. Team passkey required.", "auth_required": True}, 401)
 
         # 1. Create Bidder via Form Modal
         if path == "/api/bidder/create":

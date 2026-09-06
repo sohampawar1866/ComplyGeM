@@ -139,6 +139,10 @@
           <svg class="w-3.5 h-3.5 text-[#0052ff]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
           ZIP Package
         </a>
+        <button id="lockStudioBtn" onclick="lockStudio()" title="Lock Studio" class="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-2.5 py-1.5 text-xs font-medium text-[#5b616e] shadow-sm hover:bg-[#f7f7f7] hover:text-[#cf202f] transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          Lock
+        </button>
       </div>
 
       <!-- Mobile Hamburger Button -->
@@ -161,6 +165,10 @@
         </button>
         <button onclick="openCreateModal('csv'); toggleMobileNav();" class="w-full flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-2 text-xs font-medium text-[#0a0b0d]">
           Batch CSV Upload
+        </button>
+        <button onclick="lockStudio(); toggleMobileNav();" class="w-full flex items-center justify-center gap-1.5 rounded-md border border-[#dee1e6] bg-white px-3 py-2 text-xs font-medium text-[#cf202f]">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          Lock Studio
         </button>
         <div class="flex items-center gap-2 pt-1">
           <a href="/download/sample-csv" download="sample_bidders_template.csv" class="flex-1 flex items-center justify-center gap-1 rounded-md border border-[#dee1e6] bg-white py-1.5 text-xs text-[#5b616e]">
@@ -749,6 +757,50 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toastBox" class="fixed bottom-5 right-5 z-50 rounded-md bg-[#0a0b0d] text-white px-3.5 py-2 text-xs font-medium shadow-xl opacity-0 transform translate-y-2 pointer-events-none transition-all duration-200">
     Notification
+  </div>
+
+  <!-- TEAM PASSKEY AUTHENTICATION MODAL -->
+  <div id="passkeyModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 hidden">
+    <div class="w-full max-w-md rounded-xl border border-[#dee1e6] bg-white p-6 shadow-2xl transition-all">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0052ff] text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-semibold text-[#0a0b0d]">GeM SynthDoc Studio</h2>
+          <p class="text-xs text-[#5b616e]">SIH 2026 Restricted Team Access</p>
+        </div>
+      </div>
+      
+      <p class="text-xs text-[#5b616e] mb-4 leading-relaxed">
+        Access to synthetic document generators, statutory templates, and ground-truth test oracles is restricted to authorized team members. Enter the team passkey to continue.
+      </p>
+
+      <form id="passkeyForm" onsubmit="handlePasskeySubmit(event)" class="space-y-4">
+        <div>
+          <label for="passkeyInput" class="block text-xs font-medium text-[#0a0b0d] mb-1.5">Team Passkey</label>
+          <input 
+            type="password" 
+            id="passkeyInput" 
+            placeholder="Enter passkey" 
+            required 
+            autocomplete="current-password"
+            class="w-full rounded-md border border-[#dee1e6] bg-[#f7f7f7] px-3 py-2 text-sm text-[#0a0b0d] placeholder:text-[#8a919e] focus:border-[#0052ff] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0052ff]"
+          />
+          <p id="passkeyError" class="mt-1.5 text-xs text-[#cf202f] hidden font-medium"></p>
+        </div>
+
+        <button 
+          type="submit" 
+          id="passkeyBtn"
+          class="w-full rounded-md bg-[#0052ff] py-2 text-sm font-semibold text-white shadow hover:bg-[#0045d8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0052ff] focus:ring-offset-1"
+        >
+          Unlock Studio
+        </button>
+      </form>
+    </div>
   </div>
 
   <!-- JAVASCRIPT APPLICATION CORE -->
@@ -1406,7 +1458,109 @@
       setTimeout(() => toast.classList.remove("show"), 3000);
     }
 
-    window.addEventListener("DOMContentLoaded", init);
+    // =========================================================================
+    // Team Passkey Authentication
+    // =========================================================================
+    let currentPasskey = localStorage.getItem("synthdoc_passkey") || "";
+
+    // Intercept fetch to automatically attach X-Passkey header and catch 401s
+    const originalFetch = window.fetch;
+    window.fetch = async function(...args) {
+      if (currentPasskey) {
+        if (!args[1]) args[1] = {};
+        if (!args[1].headers) args[1].headers = {};
+        if (args[1].headers instanceof Headers) {
+          args[1].headers.set("X-Passkey", currentPasskey);
+        } else {
+          args[1].headers["X-Passkey"] = currentPasskey;
+        }
+      }
+      const response = await originalFetch.apply(this, args);
+      const url = typeof args[0] === "string" ? args[0] : (args[0]?.url || "");
+      if (response.status === 401 && !url.includes("/api/verify-passkey")) {
+        lockStudio();
+      }
+      return response;
+    };
+
+    async function checkAuth() {
+      if (currentPasskey) {
+        try {
+          const res = await originalFetch("/api/verify-passkey", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ passkey: currentPasskey })
+          });
+          if (res.ok) {
+            document.getElementById("passkeyModal").classList.add("hidden");
+            document.getElementById("lockStudioBtn")?.classList.remove("hidden");
+            await init();
+            return;
+          }
+        } catch (err) {
+          console.error("Auth check error:", err);
+        }
+      }
+      // Not authenticated: reveal passkey modal
+      document.getElementById("passkeyModal").classList.remove("hidden");
+      document.getElementById("lockStudioBtn")?.classList.add("hidden");
+      setTimeout(() => document.getElementById("passkeyInput")?.focus(), 150);
+    }
+
+    async function handlePasskeySubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("passkeyInput");
+      const errEl = document.getElementById("passkeyError");
+      const btn = document.getElementById("passkeyBtn");
+      const entered = input.value.trim();
+
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.innerText = "Verifying...";
+
+      try {
+        const res = await originalFetch("/api/verify-passkey", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ passkey: entered })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          currentPasskey = entered;
+          localStorage.setItem("synthdoc_passkey", entered);
+          document.getElementById("passkeyModal").classList.add("hidden");
+          document.getElementById("lockStudioBtn")?.classList.remove("hidden");
+          showToast("Studio Unlocked — Welcome Team");
+          await init();
+        } else {
+          errEl.innerText = data.error || "Incorrect passkey. Access denied.";
+          errEl.classList.remove("hidden");
+          input.focus();
+          input.select();
+        }
+      } catch (err) {
+        errEl.innerText = "Connection error. Please try again.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Unlock Studio";
+      }
+    }
+
+    async function lockStudio() {
+      localStorage.removeItem("synthdoc_passkey");
+      currentPasskey = "";
+      try {
+        await originalFetch("/api/logout", { method: "POST" });
+      } catch (e) {}
+      document.getElementById("passkeyInput").value = "";
+      document.getElementById("passkeyError").classList.add("hidden");
+      document.getElementById("passkeyModal").classList.remove("hidden");
+      document.getElementById("lockStudioBtn")?.classList.add("hidden");
+      showToast("Studio Locked");
+    }
+
+    window.addEventListener("DOMContentLoaded", checkAuth);
   </script>
 </body>
 </html>

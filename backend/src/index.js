@@ -1,10 +1,13 @@
 import dotenv from "dotenv";
-import connectDB from './db/index.js'
+import connectDB from "./db/index.js";
 import { app } from "./app.js";
+import { configurePassport } from "./config/passport.js";
 
 dotenv.config({
     path: "./.env",
 });
+
+configurePassport();
 
 connectDB()
     .then(() => {

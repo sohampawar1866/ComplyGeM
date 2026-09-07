@@ -7,6 +7,7 @@ import {
     loginBidder,
     registerOfficer,
     loginOfficer,
+    setOfficerPassword,
     logoutUser,
     getCurrentUser,
     refreshAccessToken,
@@ -40,6 +41,12 @@ router.get(
         session: false,
     }),
     googleOfficerAuth
+);
+
+router.post(
+    "/officer/set-password",
+    verifyJWT,
+    setOfficerPassword
 );
 
 router.post("/logout", verifyJWT, logoutUser);

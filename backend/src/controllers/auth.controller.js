@@ -363,7 +363,7 @@ const loginOfficer = asyncHandler(async (req, res) => {
     }
 
     // Officer normal login must use local authentication
-    if (user.authProvider !== "local") {
+    if (!user.password) {
         throw new ApiError(
             401,
             "Invalid email or password"
@@ -416,6 +416,75 @@ const loginOfficer = asyncHandler(async (req, res) => {
                 "Officer logged in successfully"
             )
         );
+});
+
+const setOfficerPassword = asyncHandler(async (req, res) => {
+    const passwordSchema = z
+        .object({
+            password: z
+                .string()
+                .min(6, "Password must be at least 6 characters"),
+
+            confirmPassword: z
+                .string()
+                .min(1, "Confirm password is required"),
+        })
+        .refine(
+            (data) => data.password === data.confirmPassword,
+            {
+                message: "Passwords do not match",
+                path: ["confirmPassword"],
+            }
+        );
+
+    const validatedData = passwordSchema.safeParse(req.body);
+
+    if (!validatedData.success) {
+        throw new ApiError(
+            400,
+            "Validation failed",
+            validatedData.error.issues
+        );
+    }
+
+    const { password } = validatedData.data;
+
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    // Only Google authenticated officers can use this endpoint
+    if (
+        user.role !== "PROCUREMENT_OFFICER" ||
+        user.authProvider !== "google"
+    ) {
+        throw new ApiError(
+            403,
+            "Password setup is available only for Google authenticated officers"
+        );
+    }
+
+    // Password should only be set once during Google registration
+    if (user.password) {
+        throw new ApiError(
+            400,
+            "Password has already been set"
+        );
+    }
+
+    user.password = password;
+
+    await user.save();
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            null,
+            "Password set successfully"
+        )
+    );
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
@@ -503,6 +572,7 @@ export {
     loginBidder,
     registerOfficer,
     loginOfficer,
+    setOfficerPassword,
     logoutUser,
     getCurrentUser,
     refreshAccessToken,

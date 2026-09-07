@@ -122,11 +122,23 @@ const googleOfficerAuth = asyncHandler(async (req, res) => {
     };
 
     // 6. Send cookies and redirect frontend
+    if (!user.password) {
     return res
         .status(200)
         .cookie("accessToken", accessToken, cookieOptions)
         .cookie("refreshToken", refreshToken, cookieOptions)
-        .redirect(`${process.env.CORS_ORIGIN}/officer/dashboard`);
+        .redirect(
+            `${process.env.CORS_ORIGIN}/officer/set-password`
+        );
+    }
+
+    return res
+        .status(200)
+        .cookie("accessToken", accessToken, cookieOptions)
+        .cookie("refreshToken", refreshToken, cookieOptions)
+        .redirect(
+            `${process.env.CORS_ORIGIN}/officer/dashboard`
+        );
 });
 
 export {

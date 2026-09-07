@@ -8,6 +8,9 @@ import documentRouter from "./routes/document.routes.js"
 import complianceRouter from "./routes/compliance.routes.js"
 import adminRouter from "./routes/admin.routes.js"
 import dashboardRouter from "./routes/dashboard.routes.js"
+import govMockRouter from "./routes/govMock.routes.js"
+
+import { errorHandler } from "./middlewares/error.middleware.js"
 
 const app = express()
 
@@ -28,11 +31,14 @@ app.use("/api/v1/documents", documentRouter)
 app.use("/api/v1/compliance", complianceRouter)
 app.use("/api/v1/admin", adminRouter)
 app.use("/api/v1/dashboard", dashboardRouter)
+app.use("/api/v1/gov", govMockRouter)
 
 app.get("/", (req, res) => {
     res.status(200).json({
         message: "ComplyGeM Backend is running"
     })
 })
+
+app.use(errorHandler)
 
 export { app }

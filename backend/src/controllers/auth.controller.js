@@ -4,6 +4,11 @@ import User from "../models/user.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/apiError.js";
 import { ApiResponse } from "../utils/apiResponse.js";
+import crypto from "crypto";
+import {
+    sendVerificationEmail,
+    sendPasswordResetEmail,
+} from "../services/email.service.js";
 
 
 const generateAccessAndRefreshToken = async (userId) => {
@@ -55,7 +60,8 @@ const registerBidder = asyncHandler(async (req, res) => {
             email: z
                 .string()
                 .trim()
-                .email("Invalid email address"),
+                .email("Invalid email address")
+                .transform((value) => value.toLowerCase()),
 
             password: z
                 .string()
@@ -91,12 +97,23 @@ const registerBidder = asyncHandler(async (req, res) => {
         );
     }
 
+    // Generate secure email verification token
+    const verificationCode = crypto.randomBytes(32).toString("hex");
+
+    // Token valid for 15 minutes
+    const verificationCodeExpiry = new Date(
+        Date.now() + 15 * 60 * 1000
+    );
+
     const user = await User.create({
         companyName,
         email,
         password,
         role: "BIDDER",
         authProvider: "local",
+        isVerified: false,
+        verificationCode,
+        verificationCodeExpiry,
     });
 
     const createdUser = await User.findById(user._id).select(
@@ -110,13 +127,250 @@ const registerBidder = asyncHandler(async (req, res) => {
         );
     }
 
+    // Verification link handled by backend
+    const verificationUrl =
+        `${process.env.BACKEND_URL}/api/v1/auth/bidder/verify-email` +
+        `?token=${verificationCode}&email=${encodeURIComponent(email)}`;
+
+    try {
+        await sendVerificationEmail({
+            email,
+            name: companyName,
+            verificationUrl,
+        });
+    } catch (error) {
+        // Remove user if verification email could not be sent
+        await User.findByIdAndDelete(user._id);
+
+        throw new ApiError(
+            500,
+            "Account could not be created because verification email could not be sent"
+        );
+    }
+
     return res.status(201).json(
         new ApiResponse(
             201,
             {
                 user: createdUser,
             },
-            "Bidder registered successfully"
+            "Bidder registered successfully. Please verify your email."
+        )
+    );
+});
+
+const verifyBidderEmail = asyncHandler(async (req, res) => {
+    const { token, email } = req.query;
+
+    if (!token || !email) {
+        throw new ApiError(
+            400,
+            "Verification token and email are required"
+        );
+    }
+
+    const user = await User.findOne({
+        email: email.toLowerCase(),
+        verificationCode: token,
+    });
+
+    if (!user) {
+        throw new ApiError(
+            400,
+            "Invalid or expired verification link"
+        );
+    }
+
+    if (
+        !user.verificationCodeExpiry ||
+        user.verificationCodeExpiry < new Date()
+    ) {
+        throw new ApiError(
+            400,
+            "Verification link has expired"
+        );
+    }
+
+    if (user.isVerified) {
+        return res.redirect(
+            `${process.env.CORS_ORIGIN}/bidder/login?verified=already`
+        );
+    }
+
+    user.isVerified = true;
+    user.verificationCode = undefined;
+    user.verificationCodeExpiry = undefined;
+
+    await user.save({
+        validateBeforeSave: false,
+    });
+
+    return res.redirect(
+        `${process.env.CORS_ORIGIN}/bidder/login?verified=true`
+    );
+});
+
+const forgotPassword = asyncHandler(async (req, res) => {
+    const forgotPasswordSchema = z.object({
+        email: z
+            .string()
+            .trim()
+            .email("Invalid email address")
+            .transform((value) => value.toLowerCase()),
+    });
+
+    const validatedData = forgotPasswordSchema.safeParse(req.body);
+
+    if (!validatedData.success) {
+        throw new ApiError(
+            400,
+            "Validation failed",
+            validatedData.error.issues
+        );
+    }
+
+    const { email } = validatedData.data;
+
+    const user = await User.findOne({ email });
+
+    // Security: don't reveal whether account exists
+    if (!user) {
+        return res.status(200).json(
+            new ApiResponse(
+                200,
+                null,
+                "If an account exists with this email, a password reset link has been sent."
+            )
+        );
+    }
+
+    // Generate secure reset token
+    const resetToken = crypto.randomBytes(32).toString("hex");
+
+    // Valid for 15 minutes
+    const resetTokenExpiry = new Date(
+        Date.now() + 15 * 60 * 1000
+    );
+
+    user.forgotPasswordToken = resetToken;
+    user.forgotPasswordExpiry = resetTokenExpiry;
+
+    await user.save({
+        validateBeforeSave: false,
+    });
+
+    const resetUrl =
+        `${process.env.BACKEND_URL}/api/v1/auth/reset-password` +
+        `?token=${resetToken}&email=${encodeURIComponent(email)}`;
+
+    try {
+        await sendPasswordResetEmail({
+            email,
+            name: user.name || user.companyName,
+            resetUrl,
+        });
+    } catch (error) {
+        // Clean up token if email could not be sent
+        user.forgotPasswordToken = undefined;
+        user.forgotPasswordExpiry = undefined;
+
+        await user.save({
+            validateBeforeSave: false,
+        });
+
+        throw new ApiError(
+            500,
+            "Password reset email could not be sent"
+        );
+    }
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            null,
+            "If an account exists with this email, a password reset link has been sent."
+        )
+    );
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+    const resetPasswordSchema = z
+        .object({
+            token: z.string().min(1, "Reset token is required"),
+
+            email: z
+                .string()
+                .trim()
+                .email("Invalid email address")
+                .transform((value) => value.toLowerCase()),
+
+            password: z
+                .string()
+                .min(6, "Password must be at least 6 characters"),
+
+            confirmPassword: z
+                .string()
+                .min(1, "Confirm password is required"),
+        })
+        .refine(
+            (data) => data.password === data.confirmPassword,
+            {
+                message: "Passwords do not match",
+                path: ["confirmPassword"],
+            }
+        );
+
+    const validatedData = resetPasswordSchema.safeParse(req.body);
+
+    if (!validatedData.success) {
+        throw new ApiError(
+            400,
+            "Validation failed",
+            validatedData.error.issues
+        );
+    }
+
+    const {
+        token,
+        email,
+        password,
+    } = validatedData.data;
+
+    const user = await User.findOne({
+        email,
+        forgotPasswordToken: token,
+    });
+
+    if (!user) {
+        throw new ApiError(
+            400,
+            "Invalid or expired password reset link"
+        );
+    }
+
+    if (
+        !user.forgotPasswordExpiry ||
+        user.forgotPasswordExpiry < new Date()
+    ) {
+        throw new ApiError(
+            400,
+            "Password reset link has expired"
+        );
+    }
+
+    user.password = password;
+
+    // Token becomes unusable after successful reset
+    user.forgotPasswordToken = undefined;
+    user.forgotPasswordExpiry = undefined;
+
+    await user.save();
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            null,
+            "Password reset successfully"
         )
     );
 });
@@ -255,7 +509,8 @@ const registerOfficer = asyncHandler(async (req, res) => {
             email: z
                 .string()
                 .trim()
-                .email("Invalid email address"),
+                .email("Invalid email address")
+                .transform((value) => value.toLowerCase()),
 
             password: z
                 .string()
@@ -291,12 +546,23 @@ const registerOfficer = asyncHandler(async (req, res) => {
         );
     }
 
+    // Generate secure email verification token
+    const verificationCode = crypto.randomBytes(32).toString("hex");
+
+    // Token valid for 15 minutes
+    const verificationCodeExpiry = new Date(
+        Date.now() + 15 * 60 * 1000
+    );
+
     const user = await User.create({
         name,
         email,
         password,
         role: "PROCUREMENT_OFFICER",
         authProvider: "local",
+        isVerified: false,
+        verificationCode,
+        verificationCodeExpiry,
     });
 
     const createdUser = await User.findById(user._id).select(
@@ -310,14 +576,86 @@ const registerOfficer = asyncHandler(async (req, res) => {
         );
     }
 
+    const verificationUrl =
+        `${process.env.BACKEND_URL}/api/v1/auth/officer/verify-email` +
+        `?token=${verificationCode}&email=${encodeURIComponent(email)}`;
+
+    try {
+        await sendVerificationEmail({
+            email,
+            name,
+            verificationUrl,
+        });
+    } catch (error) {
+        await User.findByIdAndDelete(user._id);
+
+        throw new ApiError(
+            500,
+            "Account could not be created because verification email could not be sent"
+        );
+    }
+
     return res.status(201).json(
         new ApiResponse(
             201,
             {
                 user: createdUser,
             },
-            "Officer registered successfully"
+            "Officer registered successfully. Please verify your email."
         )
+    );
+});
+
+const verifyOfficerEmail = asyncHandler(async (req, res) => {
+    const { token, email } = req.query;
+
+    if (!token || !email) {
+        throw new ApiError(
+            400,
+            "Verification token and email are required"
+        );
+    }
+
+    const user = await User.findOne({
+        email: email.toLowerCase(),
+        verificationCode: token,
+        role: "PROCUREMENT_OFFICER",
+        authProvider: "local",
+    });
+
+    if (!user) {
+        throw new ApiError(
+            400,
+            "Invalid or expired verification link"
+        );
+    }
+
+    if (
+        !user.verificationCodeExpiry ||
+        user.verificationCodeExpiry < new Date()
+    ) {
+        throw new ApiError(
+            400,
+            "Verification link has expired"
+        );
+    }
+
+    if (user.isVerified) {
+        return res.redirect(
+            `${process.env.CORS_ORIGIN}/officer/login?verified=already`
+        );
+    }
+
+    user.isVerified = true;
+    user.verificationCode = undefined;
+    user.verificationCodeExpiry = undefined;
+
+    await user.save({
+        validateBeforeSave: false,
+    });
+
+    return res.redirect(
+        `${process.env.CORS_ORIGIN}/officer/login?verified=true`
     );
 });
 
@@ -363,7 +701,7 @@ const loginOfficer = asyncHandler(async (req, res) => {
     }
 
     // Officer normal login must use local authentication
-    if (user.authProvider !== "local") {
+    if (!user.password) {
         throw new ApiError(
             401,
             "Invalid email or password"
@@ -416,6 +754,75 @@ const loginOfficer = asyncHandler(async (req, res) => {
                 "Officer logged in successfully"
             )
         );
+});
+
+const setOfficerPassword = asyncHandler(async (req, res) => {
+    const passwordSchema = z
+        .object({
+            password: z
+                .string()
+                .min(6, "Password must be at least 6 characters"),
+
+            confirmPassword: z
+                .string()
+                .min(1, "Confirm password is required"),
+        })
+        .refine(
+            (data) => data.password === data.confirmPassword,
+            {
+                message: "Passwords do not match",
+                path: ["confirmPassword"],
+            }
+        );
+
+    const validatedData = passwordSchema.safeParse(req.body);
+
+    if (!validatedData.success) {
+        throw new ApiError(
+            400,
+            "Validation failed",
+            validatedData.error.issues
+        );
+    }
+
+    const { password } = validatedData.data;
+
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    // Only Google authenticated officers can use this endpoint
+    if (
+        user.role !== "PROCUREMENT_OFFICER" ||
+        user.authProvider !== "google"
+    ) {
+        throw new ApiError(
+            403,
+            "Password setup is available only for Google authenticated officers"
+        );
+    }
+
+    // Password should only be set once during Google registration
+    if (user.password) {
+        throw new ApiError(
+            400,
+            "Password has already been set"
+        );
+    }
+
+    user.password = password;
+
+    await user.save();
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            null,
+            "Password set successfully"
+        )
+    );
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
@@ -503,7 +910,12 @@ export {
     loginBidder,
     registerOfficer,
     loginOfficer,
+    setOfficerPassword,
+    verifyBidderEmail,
+    verifyOfficerEmail,
     logoutUser,
     getCurrentUser,
     refreshAccessToken,
+    resetPassword,
+    forgotPassword,
 };

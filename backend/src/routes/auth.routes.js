@@ -1,12 +1,16 @@
 import { Router } from "express";
 import passport from "../config/passport.js";
 
-
 import {
     registerBidder,
     loginBidder,
     registerOfficer,
     loginOfficer,
+    setOfficerPassword,
+    verifyBidderEmail,
+    verifyOfficerEmail,
+    forgotPassword,
+    resetPassword,
     logoutUser,
     getCurrentUser,
     refreshAccessToken,
@@ -22,10 +26,24 @@ router.post("/bidder/register", registerBidder);
 
 router.post("/bidder/login", loginBidder);
 
+router.get(
+    "/bidder/verify-email",
+    verifyBidderEmail
+);
+
+router.post(
+    "/forgot-password",
+    forgotPassword
+);
+
+router.post(
+    "/reset-password",
+    resetPassword
+);
+
 router.post("/officer/register", registerOfficer);
 
 router.post("/officer/login", loginOfficer);
-
 
 router.get(
     "/officer/google",
@@ -42,11 +60,32 @@ router.get(
     googleOfficerAuth
 );
 
-router.post("/logout", verifyJWT, logoutUser);
+router.post(
+    "/officer/set-password",
+    verifyJWT,
+    setOfficerPassword
+);
 
-router.get("/me", verifyJWT, getCurrentUser);
+router.post(
+    "/logout",
+    verifyJWT,
+    logoutUser
+);
 
-router.post("/refresh-token", refreshAccessToken);
+router.get(
+    "/me",
+    verifyJWT,
+    getCurrentUser
+);
 
+router.post(
+    "/refresh-token",
+    refreshAccessToken
+);
+
+router.get(
+    "/officer/verify-email",
+    verifyOfficerEmail
+);
 
 export default router;

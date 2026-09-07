@@ -291,7 +291,7 @@
           <span class="text-xs font-medium text-[#0a0b0d] truncate block" id="valConstitution">-</span>
         </div>
         <div class="rounded-md bg-[#f7f7f7] p-2 border border-[#dee1e6]">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">Signatory</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5b616e] block">Owner / Signatory</span>
           <span class="text-xs font-medium text-[#0a0b0d] truncate block" id="valSignatory">-</span>
         </div>
         <div class="rounded-md bg-[#f7f7f7] p-2 border border-[#dee1e6]">
@@ -548,14 +548,18 @@
         <!-- SUB-TAB 1: FAULT INJECTION STUDIO -->
         <div id="modal-fault" class="modal-tab-panel space-y-3">
           
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Test Case ID</label>
               <input type="text" id="fiBidderId" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs font-mono text-[#0a0b0d] focus:border-[#0052ff] focus:outline-none focus:ring-1 focus:ring-[#0052ff]" value="BID-2026-00801" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Entity Name</label>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Company / Entity Name</label>
               <input type="text" id="fiCompanyName" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs text-[#0a0b0d] focus:border-[#0052ff] focus:outline-none focus:ring-1 focus:ring-[#0052ff]" value="Zenith Precision Valves Pvt Ltd" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Owner / Signatory Name</label>
+              <input type="text" id="fiOwnerName" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs text-[#0a0b0d] focus:border-[#0052ff] focus:outline-none focus:ring-1 focus:ring-[#0052ff]" value="Rajesh Deshmukh" placeholder="e.g. Rajesh Deshmukh" />
             </div>
           </div>
 
@@ -692,14 +696,18 @@
 
         <!-- SUB-TAB 2: STANDARD FORM -->
         <div id="modal-form" class="modal-tab-panel hidden space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Bidder ID</label>
               <input type="text" id="stdBidderId" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs font-mono text-[#0a0b0d]" value="BID-2026-00701" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Legal Entity Name</label>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Company / Entity Name</label>
               <input type="text" id="stdCompanyName" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs text-[#0a0b0d]" value="Mahanadi Petro Equipment Pvt Ltd" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#5b616e] mb-1">Owner / Signatory Name</label>
+              <input type="text" id="stdOwnerName" class="h-8 w-full rounded-md border border-[#dee1e6] bg-white px-2.5 text-xs text-[#0a0b0d]" value="Rajesh Deshmukh" placeholder="e.g. Rajesh Deshmukh" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1089,7 +1097,7 @@
       document.getElementById("heroCompanyName").innerText = gt.name || detail.bidder_id;
       document.getElementById("heroProfileSummary").innerText = gt.profile_summary || "Synthetic Procurement Bidder for GeM verification benchmark.";
       document.getElementById("valConstitution").innerText = gt.constitution || "Private Limited";
-      document.getElementById("valSignatory").innerText = gt.signatory_name || "Authorized Person";
+      document.getElementById("valSignatory").innerText = gt.signatory_name || gt.owner_name || "Authorized Person";
       document.getElementById("valPan").innerText = gt.pan || "-";
       document.getElementById("valGstin").innerText = gt.gstin || "-";
 
@@ -1505,11 +1513,17 @@
         if (appState.activeModalTab === "modal-fault") {
           const bidderId = document.getElementById("fiBidderId").value.trim() || `BID-2026-${Math.floor(Math.random()*90000+10000)}`;
           const companyName = document.getElementById("fiCompanyName").value.trim() || "Custom Test Entity";
+          const ownerName = document.getElementById("fiOwnerName").value.trim() || "Rajesh Deshmukh";
           const checkboxes = document.querySelectorAll("input[name='fault_key']:checked");
           const faultKeys = Array.from(checkboxes).map(c => c.value);
 
           const payload = {
-            entity: { bidder_id: bidderId, name: companyName },
+            entity: {
+              bidder_id: bidderId,
+              name: companyName,
+              signatory_name: ownerName,
+              owner_name: ownerName
+            },
             fault_keys: faultKeys
           };
 
@@ -1532,6 +1546,7 @@
         } else if (appState.activeModalTab === "modal-form") {
           const bidderId = document.getElementById("stdBidderId").value.trim();
           const name = document.getElementById("stdCompanyName").value.trim();
+          const ownerName = document.getElementById("stdOwnerName").value.trim() || "Rajesh Deshmukh";
           const pan = document.getElementById("stdPan").value.trim();
           const gstin = document.getElementById("stdGstin").value.trim();
           const turnover = document.getElementById("stdTurnover").value.trim();
@@ -1542,6 +1557,8 @@
           const payload = {
             bidder_id: bidderId,
             name: name,
+            signatory_name: ownerName,
+            owner_name: ownerName,
             pan: pan,
             gstin: gstin,
             annual_turnover_inr: turnover,

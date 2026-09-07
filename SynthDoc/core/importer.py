@@ -192,8 +192,10 @@ def normalize_bidder_dict(raw, index=0):
         trade_name = company_name.replace("Pvt Ltd", "").replace("LLP", "").strip()
         
     constitution = str(raw.get("constitution") or "Private Limited Company").strip()
-    signatory_name = str(raw.get("signatory_name") or "Authorized Signatory").strip()
+    signatory_name = str(raw.get("signatory_name") or raw.get("owner_name") or raw.get("owner") or "Rajesh Deshmukh").strip()
     signatory_title = str(raw.get("signatory_title") or ("Managing Director" if "Limited" in constitution else "Proprietor")).strip()
+    sig_parts = signatory_name.split()
+    father_name = str(raw.get("father_name") or (f"Vasant {sig_parts[-1]}" if sig_parts else "Vasant Deshmukh")).strip()
     
     pan = str(raw.get("pan") or "").strip().upper()
     if len(pan) != 10:
@@ -273,8 +275,9 @@ def normalize_bidder_dict(raw, index=0):
         
         # Signatory
         "signatory_name": signatory_name,
+        "owner_name": signatory_name,
         "signatory_title": signatory_title,
-        "father_name": f"Vasant {signatory_name.split()[-1]}",
+        "father_name": father_name,
         "dob": "14/08/1982",
         "gender": "M",
         "marital_status": "Married",
@@ -407,6 +410,8 @@ def import_and_generate_bidders(bidder_dicts, output_base, progress_callback=Non
             "bidder_id": b["bidder_id"],
             "name": b["name"],
             "constitution": b["constitution"],
+            "signatory_name": b.get("signatory_name", ""),
+            "owner_name": b.get("owner_name", b.get("signatory_name", "")),
             "profile_summary": b["profile_summary"],
             "expected_risk": res["evaluation"]["risk_level"],
             "expected_score": res["evaluation"]["compliance_score"],
@@ -430,6 +435,8 @@ def create_test_case_bidder(raw_data, fault_keys, output_base, progress_callback
         "bidder_id": with_faults["bidder_id"],
         "name": with_faults["name"],
         "constitution": with_faults["constitution"],
+        "signatory_name": with_faults.get("signatory_name", ""),
+        "owner_name": with_faults.get("owner_name", with_faults.get("signatory_name", "")),
         "profile_summary": with_faults["profile_summary"],
         "expected_risk": res["evaluation"]["risk_level"],
         "expected_score": res["evaluation"]["compliance_score"],

@@ -7,5 +7,6 @@ so GROQ_API_KEY is available for the skip condition check.
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Load .env from the project root (one level up from tests/)
-load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
+# Load .env from the project root (ComplyGeM/.env)
+_ROOT_ENV = Path(__file__).resolve().parent.parent.parent / ".env"
+load_dotenv(dotenv_path=_ROOT_ENV)

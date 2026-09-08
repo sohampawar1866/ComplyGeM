@@ -161,13 +161,13 @@ AI_MSG=""
 if [ -f "$PYTHON_VENV" ]; then
   "$PYTHON_VENV" -c "import langgraph, langchain_groq, pydantic; exit(0)" 2>/dev/null
   if [ $? -eq 0 ]; then
-    # Check GROQ API Key
-    if [ -f "$PROJECT_ROOT/ai-engine/.env" ] && grep -q "GROQ_API_KEY=gsk_" "$PROJECT_ROOT/ai-engine/.env" 2>/dev/null; then
+    # Check GROQ API Key in root .env
+    if [ -f "$PROJECT_ROOT/.env" ] && grep -q "GROQ_API_KEY=gsk_" "$PROJECT_ROOT/.env" 2>/dev/null; then
       AI_READY=2
       AI_MSG="LangGraph 1.2+ & Groq API configured"
     else
       AI_READY=1
-      AI_MSG="LangGraph ready (add GROQ_API_KEY in ai-engine/.env)"
+      AI_MSG="LangGraph ready (add GROQ_API_KEY in .env)"
     fi
   else
     AI_MSG="Python deps missing; run: bash scripts/setup.sh"

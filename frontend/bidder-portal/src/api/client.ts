@@ -126,34 +126,9 @@ function mapBackendReport(r: any): ComplianceReport {
 // -------------------------------------------------------------
 
 export const apiClient = {
-  // Authentication (Google OAuth ONLY)
+  // Authentication (Google OAuth 2.0 ONLY)
   loginWithGoogle(): void {
     window.location.href = 'http://localhost:8000/api/v1/auth/google'
-  },
-
-  async loginWithGoogleDemo(): Promise<{ user: User; message: string }> {
-    const res = await api.post('/auth/google/demo')
-    const data = res.data?.data
-    if (!data?.user) {
-      throw new Error(res.data?.message || 'Google authentication failed.')
-    }
-    const u = data.user
-    const user: User = {
-      id: u._id || u.id,
-      email: u.email,
-      name: u.name,
-      role: 'bidder',
-      company_name: u.company_name || u.name,
-      pan_number: u.pan_number,
-      gstin: u.gstin,
-      phone: u.phone,
-      is_verified: u.is_verified || u.isEmailVerified || true,
-    }
-    return { user, message: res.data?.message || 'Signed in via Google OAuth successfully' }
-  },
-
-  async login(): Promise<{ user: User; message: string }> {
-    return this.loginWithGoogleDemo()
   },
 
   async getCurrentUser(): Promise<User | null> {

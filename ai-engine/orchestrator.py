@@ -57,7 +57,11 @@ from models.schemas import (
     Section3FinalSummary,
 )
 
-load_dotenv()
+_ROOT_ENV = Path(__file__).resolve().parent.parent / ".env"
+if _ROOT_ENV.exists():
+    load_dotenv(_ROOT_ENV)
+else:
+    load_dotenv()
 
 
 # ---------------------------------------------------------

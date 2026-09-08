@@ -113,9 +113,9 @@ venv_mac/bin/python run_profile.py --profile profile_1_perfect_match
 
 ## 🔐 Environment Configuration
 
-Create `ai-engine/.env` with your Groq API credentials:
+Configure your Groq API credentials in the project root `.env`:
 
 ```ini
 GROQ_API_KEY=gsk_your_groq_api_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_MODEL=openai/gpt-oss-20b
 ```

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Lock, ArrowRight, ShieldCheck, Mail, Sparkles, Building2 } from 'lucide-react'
+import { Lock, ArrowRight, ShieldCheck, Mail, Building2 } from 'lucide-react'
 
 export const OfficerAuth: React.FC = () => {
   const navigate = useNavigate()
@@ -9,9 +9,9 @@ export const OfficerAuth: React.FC = () => {
   const { login } = useAuth()
   const destination = (location.state as any)?.from?.pathname || '/'
 
-  // Login fields
-  const [email, setEmail] = useState('rajesh.kumar@cpcl.co.in')
-  const [password, setPassword] = useState('password')
+  // Official officer login credentials
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
@@ -23,20 +23,7 @@ export const OfficerAuth: React.FC = () => {
       await login('officer', { email, password })
       navigate(destination, { replace: true })
     } catch (err: any) {
-      setErrorMsg(err?.response?.data?.message || err?.message || 'Authentication failed. Please verify your credentials.')
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const handleQuickLogin = async (officerEmail: string) => {
-    setIsLoading(true)
-    setErrorMsg(null)
-    try {
-      await login('officer', { email: officerEmail, password: 'password' })
-      navigate(destination, { replace: true })
-    } catch (err: any) {
-      setErrorMsg(err?.response?.data?.message || err?.message || 'Authentication failed. Ensure backend database is running.')
+      setErrorMsg(err?.response?.data?.message || err?.message || 'Authentication failed. Please verify your official CPCL credentials.')
     } finally {
       setIsLoading(false)
     }
@@ -166,51 +153,7 @@ export const OfficerAuth: React.FC = () => {
             </button>
           </form>
 
-          {/* Quick Demo Pre-Seeded Officer Personas */}
-          <div className="mt-8 pt-6 border-t border-slate-200">
-            <p className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold mb-3">
-              Pre-Seeded Demo Officer Personas:
-            </p>
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => handleQuickLogin('rajesh.kumar@cpcl.co.in')}
-                className="w-full flex items-center justify-between p-3.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-2xl text-left transition-all group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-cpcl-navy text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    RK
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-cpcl-navy">Shri Rajesh Kumar</p>
-                    <p className="text-[11px] text-slate-500 font-mono">DGM (Procurement) &bull; rajesh.kumar@cpcl.co.in</p>
-                  </div>
-                </div>
-                <Sparkles className="w-4 h-4 text-cpcl-saffron group-hover:scale-110 transition-transform" />
-              </button>
-
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => handleQuickLogin('officer@cpcl.co.in')}
-                className="w-full flex items-center justify-between p-3.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-2xl text-left transition-all group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#001428] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    RV
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-cpcl-navy">Shri R. Venkatraman</p>
-                    <p className="text-[11px] text-slate-500 font-mono">Chief Manager &bull; officer@cpcl.co.in</p>
-                  </div>
-                </div>
-                <Sparkles className="w-4 h-4 text-cpcl-saffron group-hover:scale-110 transition-transform" />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-8 pt-4 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+          <div className="mt-10 pt-6 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-400 font-mono">
             <span>CPCL Manali Refinery</span>
             <span>Zero Officer Self-Registration</span>
           </div>

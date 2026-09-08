@@ -163,10 +163,8 @@ else
   log_ok "Root .env is present."
 fi
 
-# Create symlinks in sub-packages so all scripts find .env
-[ -e "$PROJECT_ROOT/backend/.env" ] || ln -sfn ../.env "$PROJECT_ROOT/backend/.env" 2>/dev/null || true
-[ -e "$PROJECT_ROOT/ai-engine/.env" ] || ln -sfn ../.env "$PROJECT_ROOT/ai-engine/.env" 2>/dev/null || true
-log_ok "Linked backend/.env and ai-engine/.env to root .env"
+# All services resolve directly to the single root .env
+log_ok "Root .env is active for all services."
 
 # Validate Groq API key
 GROQ_VAL=$(grep -E "^GROQ_API_KEY=" "$PROJECT_ROOT/.env" | cut -d'=' -f2- | tr -d ' "' || true)

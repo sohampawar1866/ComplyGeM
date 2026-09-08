@@ -18,7 +18,7 @@ import mongoose from "mongoose";
 import connectDB from "./index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, "../../.env") });
+dotenv.config({ path: path.resolve(__dirname, "../../../.env") });
 import {
     User,
     Tender,
@@ -28,8 +28,6 @@ import {
     GovRecord,
     AuditLog,
 } from "../models/index.js";
-
-dotenv.config({ path: "./.env" });
 
 export async function seedDatabase() {
     console.log("[Seed] Connecting to MongoDB...");

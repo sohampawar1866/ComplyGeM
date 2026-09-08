@@ -24,7 +24,6 @@ if str(OCR_DIR) not in sys.path:
 
 from dotenv import load_dotenv
 load_dotenv(PROJECT_ROOT / ".env")
-load_dotenv(AI_DIR / ".env")
 
 
 def run_ocr_cmd(folder_path: str, tender_id: str = "TENDER-MOWR-2025-089", mock_mode: str = "altered") -> dict:

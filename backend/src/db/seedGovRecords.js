@@ -1,8 +1,11 @@
-import dotenv from "dotenv"
-import connectDB from "./index.js"
-import { GovRecord } from "../models/index.js"
+import path from "path";
+import { fileURLToPath } from "url";
+import dotenv from "dotenv";
+import connectDB from "./index.js";
+import { GovRecord } from "../models/index.js";
 
-dotenv.config({ path: "./.env" })
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, "../../../.env") });
 
 const sampleRecords = [
     {

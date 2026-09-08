@@ -10,7 +10,6 @@ import {
 
 import {
     googleBidderAuth,
-    googleBidderDevDemo,
 } from "../controllers/googleAuth.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
@@ -18,7 +17,7 @@ import { verifyJWT } from "../middlewares/auth.middleware.js";
 const router = Router();
 
 // ==============================================================================
-// 1. BIDDER AUTHENTICATION (Google OAuth ONLY)
+// 1. BIDDER AUTHENTICATION (Official Google OAuth 2.0 ONLY)
 // ==============================================================================
 
 // Google OAuth initiate
@@ -26,7 +25,7 @@ router.get(
     "/google",
     (req, res, next) => {
         if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
-            return res.redirect("/api/v1/auth/google/demo");
+            return res.redirect("http://localhost:5173/auth?error=google_not_configured");
         }
         passport.authenticate("google", {
             scope: ["profile", "email"],
@@ -43,13 +42,6 @@ router.get(
     }),
     googleBidderAuth
 );
-
-// Bidder Google OAuth Instant Demo Login
-router.post("/google/demo", googleBidderDevDemo);
-router.get("/google/demo", (req, res) => {
-    // Redirect to bidder frontend dashboard after setting demo session
-    res.redirect("http://localhost:5173/dashboard");
-});
 
 // ==============================================================================
 // 2. PROCUREMENT OFFICER AUTHENTICATION (Email/Password Login ONLY - Pre-seeded)

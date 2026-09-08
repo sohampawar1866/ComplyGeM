@@ -77,9 +77,7 @@ if [ ! -f "$PROJECT_ROOT/.env" ]; then
   fi
 fi
 
-# Ensure sub-packages have symlinks to root .env
-[ -e "$PROJECT_ROOT/backend/.env" ] || ln -sfn ../.env "$PROJECT_ROOT/backend/.env" 2>/dev/null || true
-[ -e "$PROJECT_ROOT/ai-engine/.env" ] || ln -sfn ../.env "$PROJECT_ROOT/ai-engine/.env" 2>/dev/null || true
+# Single root .env is used by all components
 
 GROQ_VAL=$(grep -E "^GROQ_API_KEY=" "$PROJECT_ROOT/.env" | cut -d'=' -f2- | tr -d ' "' || true)
 if [ -z "$GROQ_VAL" ] || [ "$GROQ_VAL" = "your_groq_api_key_here" ]; then

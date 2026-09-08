@@ -1,32 +1,25 @@
 import React, { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { ArrowRight, Sparkles, ShieldCheck } from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
 
 export const Auth: React.FC = () => {
-  const navigate = useNavigate()
   const location = useLocation()
-  const { loginWithGoogle, loginWithGoogleDemo } = useAuth()
-  const destination = (location.state as any)?.from?.pathname || '/dashboard'
+  const { loginWithGoogle } = useAuth()
   
-  const [isLoading, setIsLoading] = useState(false)
-  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [errorMsg, setErrorMsg] = useState<string | null>(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('error') === 'google_not_configured') {
+      return 'Google OAuth credentials are not configured in .env. Please configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.'
+    }
+    if (params.get('error') === 'google_failed') {
+      return 'Google sign-in was cancelled or failed. Please try again.'
+    }
+    return null
+  })
 
   const handleGoogleLogin = () => {
     loginWithGoogle()
-  }
-
-  const handleDemoGoogleLogin = async () => {
-    setIsLoading(true)
-    setErrorMsg(null)
-    try {
-      await loginWithGoogleDemo()
-      navigate(destination, { replace: true })
-    } catch (err: any) {
-      setErrorMsg(err?.response?.data?.message || err?.message || 'Authentication failed. Ensure backend database is running.')
-    } finally {
-      setIsLoading(false)
-    }
   }
 
   return (
@@ -135,29 +128,6 @@ export const Auth: React.FC = () => {
                 />
               </svg>
               <span>Continue with Google</span>
-            </button>
-
-            {/* Quick Demo Google Account Login */}
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={handleDemoGoogleLogin}
-              className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-slate-50 to-slate-100 hover:from-slate-100 hover:to-slate-200 border border-slate-200 rounded-2xl text-left transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-cpcl-navy text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
-                  <Sparkles className="w-4 h-4 text-cpcl-saffron" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-cpcl-navy">
-                    {isLoading ? 'Signing in with Google...' : 'Quick Demo Google Sign-In'}
-                  </p>
-                  <p className="text-[11px] text-slate-500 font-mono mt-0.5">
-                    Anand Sundaram &bull; Apex Valves &amp; Automation
-                  </p>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-cpcl-navy group-hover:translate-x-1 transition-all" />
             </button>
           </div>
 

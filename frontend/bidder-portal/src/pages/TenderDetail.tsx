@@ -6,6 +6,8 @@ import { formatINR, formatDate } from '../lib/utils'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import { ColorBlock } from '../components/common/ColorBlock'
+import { useAuth } from '../context/AuthContext'
+import { Modal } from '../components/common/Modal'
 import {
   ArrowLeft,
   Calendar,
@@ -15,13 +17,31 @@ import {
   Download,
   Send,
   Lock,
+  AlertTriangle,
 } from 'lucide-react'
 
 export const TenderDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
   const [tender, setTender] = useState<Tender | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [showAuthModal, setShowAuthModal] = useState(false)
+
+  const handleSubmitBidClick = () => {
+    if (!tender) return
+    if (!isAuthenticated) {
+      setShowAuthModal(true)
+    } else {
+      navigate(`/submit-bid/${tender.id}`)
+    }
+  }
+
+  const handleProceedToLogin = () => {
+    if (!tender) return
+    const targetUrl = `/submit-bid/${tender.id}`
+    navigate(`/login?redirect=${encodeURIComponent(targetUrl)}&tenderTitle=${encodeURIComponent(tender.title)}`)
+  }
 
   const handleDownloadNIT = () => {
     if (!tender) return
@@ -149,7 +169,7 @@ Contact: procurement@cpcl.co.in | https://cpcl.co.in
               variant="primary"
               size="md"
               className="w-full sm:w-auto"
-              onClick={() => navigate(`/submit-bid/${tender.id}`)}
+              onClick={handleSubmitBidClick}
               rightIcon={<Send className="w-4 h-4" />}
             >
               Submit Bid Proposal
@@ -314,7 +334,7 @@ Contact: procurement@cpcl.co.in | https://cpcl.co.in
                 variant="primary"
                 size="md"
                 className="w-full"
-                onClick={() => navigate(`/submit-bid/${tender.id}`)}
+                onClick={handleSubmitBidClick}
               >
                 Proceed to Bid Submission
               </Button>
@@ -336,6 +356,61 @@ Contact: procurement@cpcl.co.in | https://cpcl.co.in
           </div>
         </div>
       </div>
+
+      {/* Sign In Required Modal */}
+      <Modal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        title="Sign In Required to Submit Bid"
+        eyebrow="Authentication Required"
+        maxWidth="md"
+      >
+        <div className="space-y-4">
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="text-xs">
+              <p className="font-bold text-amber-800 text-sm">
+                You cannot submit a bid proposal without signing in.
+              </p>
+              <p className="text-amber-700 mt-1 leading-relaxed">
+                To guarantee statutory compliance and procurement integrity under GeM Rule 144(xi), every bidder must be authenticated before submitting technical proposals and declarations.
+              </p>
+            </div>
+          </div>
+
+          {tender && (
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+              <span className="font-mono text-[10px] text-slate-400 uppercase tracking-wider block">
+                Target Tender
+              </span>
+              <p className="font-bold text-cpcl-navy mt-0.5">{tender.title}</p>
+              <p className="font-mono text-slate-500 text-[11px] mt-0.5">{tender.tender_number}</p>
+            </div>
+          )}
+
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Please sign in using Google SSO or your contractor credentials. After successful sign-in, you will be automatically returned directly into the bid submission wizard for this tender.
+          </p>
+
+          <div className="pt-2 flex items-center justify-end gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAuthModal(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleProceedToLogin}
+              rightIcon={<Send className="w-3.5 h-3.5" />}
+            >
+              Sign In to Proceed
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }

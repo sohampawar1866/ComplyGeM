@@ -73,6 +73,7 @@ function mapBackendTender(t: any): Tender {
     published_at: t.bidStartDate || t.published_at || t.createdAt || new Date().toISOString(),
     location: t.location || t.organization || 'CPCL Manali Refinery, Chennai',
     refinery_unit: t.refinery_unit || t.department || 'Refinery Complex',
+    total_bids: t.totalBidsReceived ?? t.total_bids ?? 0,
   }
 }
 

@@ -127,10 +127,31 @@ function mapBackendReport(r: any): ComplianceReport {
 // -------------------------------------------------------------
 
 export const apiClient = {
-  // Authentication (Google OAuth 2.0 ONLY)
-  loginWithGoogle(): void {
-    window.location.href = 'http://localhost:8000/api/v1/auth/google'
+  // Authentication (Google OAuth 2.0 & Direct Bidder Login)
+  loginWithGoogle(redirectUrl?: string): void {
+    const url = new URL('http://localhost:8000/api/v1/auth/google')
+    if (redirectUrl) {
+      url.searchParams.set('redirect', redirectUrl)
+    }
+    window.location.href = url.toString()
   },
+
+  async loginBidder(credentials: { email: string; password: string }): Promise<User> {
+    const res = await api.post('/auth/bidder/login', credentials)
+    const u = res.data?.data?.user
+    return {
+      id: u._id || u.id,
+      email: u.email || '',
+      name: u.name || u.companyName || 'Bidder',
+      role: (u.role?.toLowerCase() as any) || 'bidder',
+      company_name: u.companyName || u.name || 'Bidder',
+      pan_number: u.pan_number,
+      gstin: u.gstin,
+      phone: u.phone,
+      is_verified: Boolean(u.isEmailVerified || u.is_verified),
+    }
+  },
+
 
   async getCurrentUser(): Promise<User | null> {
     try {

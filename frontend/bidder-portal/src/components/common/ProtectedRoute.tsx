@@ -20,7 +20,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />
+    const returnUrl = encodeURIComponent(location.pathname + location.search)
+    return <Navigate to={`/login?redirect=${returnUrl}`} state={{ from: location }} replace />
   }
 
   return <>{children}</>

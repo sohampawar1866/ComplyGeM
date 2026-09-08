@@ -31,6 +31,7 @@ export interface Tender {
   published_at: string
   location: string
   refinery_unit: string
+  total_bids?: number
 }
 
 export interface BidDocument {

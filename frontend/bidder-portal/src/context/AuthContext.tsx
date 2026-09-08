@@ -7,8 +7,9 @@ interface AuthContextType {
   role: UserRole | null
   isAuthenticated: boolean
   isLoading: boolean
-  login: () => void
-  loginWithGoogle: () => void
+  login: (redirectUrl?: string) => void
+  loginWithGoogle: (redirectUrl?: string) => void
+  loginBidder: (credentials: { email: string; password: string }) => Promise<User>
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
 }
@@ -33,12 +34,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     initAuth()
   }, [])
 
-  const loginWithGoogle = () => {
-    apiClient.loginWithGoogle()
+  const loginWithGoogle = (redirectUrl?: string) => {
+    apiClient.loginWithGoogle(redirectUrl)
   }
 
-  const login = () => {
-    loginWithGoogle()
+  const login = (redirectUrl?: string) => {
+    loginWithGoogle(redirectUrl)
+  }
+
+  const loginBidder = async (credentials: { email: string; password: string }): Promise<User> => {
+    setIsLoading(true)
+    try {
+      const loggedInUser = await apiClient.loginBidder(credentials)
+      setUser(loggedInUser)
+      return loggedInUser
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const logout = async () => {
@@ -65,6 +77,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         login,
         loginWithGoogle,
+        loginBidder,
         logout,
         refreshUser,
       }}

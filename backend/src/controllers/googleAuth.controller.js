@@ -97,12 +97,16 @@ const googleBidderAuth = asyncHandler(async (req, res) => {
     };
 
     const bidderPortalUrl = process.env.BIDDER_PORTAL_URL || "http://localhost:5173";
+    const rawState = req.query.state || req.authInfo?.state;
+    const targetPath = (rawState && typeof rawState === "string" && rawState.startsWith("/"))
+        ? rawState
+        : "/dashboard";
 
     return res
         .status(200)
         .cookie("accessToken", accessToken, cookieOptions)
         .cookie("refreshToken", refreshToken, cookieOptions)
-        .redirect(`${bidderPortalUrl}/dashboard`);
+        .redirect(`${bidderPortalUrl}${targetPath}`);
 });
 
 export {

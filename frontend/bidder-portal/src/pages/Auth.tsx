@@ -1,16 +1,25 @@
-import React, { useState } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import React, { useState, useEffect } from 'react'
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { ShieldCheck } from 'lucide-react'
+import { ShieldCheck, AlertTriangle, ArrowRight, Building2, KeyRound } from 'lucide-react'
 
 export const Auth: React.FC = () => {
+  const navigate = useNavigate()
   const location = useLocation()
-  const { loginWithGoogle } = useAuth()
+  const [searchParams] = useSearchParams()
+  const { isAuthenticated, loginWithGoogle, loginBidder } = useAuth()
+
+  const redirect = searchParams.get('redirect') || (location.state as any)?.from?.pathname || ''
+  const tenderTitle = searchParams.get('tenderTitle') || ''
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   
   const [errorMsg, setErrorMsg] = useState<string | null>(() => {
     const params = new URLSearchParams(window.location.search)
     if (params.get('error') === 'google_not_configured') {
-      return 'Google OAuth credentials are not configured in .env. Please configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.'
+      return 'Google OAuth credentials are not configured in .env. Please configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET or use contractor sign-in below.'
     }
     if (params.get('error') === 'google_failed') {
       return 'Google sign-in was cancelled or failed. Please try again.'
@@ -18,8 +27,49 @@ export const Auth: React.FC = () => {
     return null
   })
 
+  // If already authenticated, immediately route to destination
+  useEffect(() => {
+    if (isAuthenticated) {
+      const destination = redirect && redirect.startsWith('/') ? redirect : '/dashboard'
+      navigate(destination, { replace: true })
+    }
+  }, [isAuthenticated, redirect, navigate])
+
   const handleGoogleLogin = () => {
-    loginWithGoogle()
+    loginWithGoogle(redirect || undefined)
+  }
+
+  const handleEmailLogin = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
+    if (!email || !password) {
+      setErrorMsg('Please enter both email and password.')
+      return
+    }
+    setIsSubmitting(true)
+    setErrorMsg(null)
+    try {
+      await loginBidder({ email, password })
+      const destination = redirect && redirect.startsWith('/') ? redirect : '/dashboard'
+      navigate(destination, { replace: true })
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.message || 'Invalid bidder credentials. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleDemoLogin = async () => {
+    setIsSubmitting(true)
+    setErrorMsg(null)
+    try {
+      await loginBidder({ email: 'bidder@apexvalves.com', password: 'password' })
+      const destination = redirect && redirect.startsWith('/') ? redirect : '/dashboard'
+      navigate(destination, { replace: true })
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.message || 'Demo sign-in failed. Please verify the backend is running.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -94,19 +144,71 @@ export const Auth: React.FC = () => {
             </p>
           </div>
 
+          {/* Notice Banner when redirecting from bid submission */}
+          {redirect && (
+            <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 shadow-sm animate-fadeIn">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                    Sign In Required to Submit Bid
+                  </h4>
+                  <p className="text-xs text-amber-700 mt-1 leading-relaxed">
+                    You cannot submit a bid proposal without signing in. Please sign in with Google or your contractor credentials. After signing in, you will be automatically redirected directly into the bid submission wizard{tenderTitle ? ` for "${tenderTitle}"` : ''}.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {errorMsg && (
             <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
               {errorMsg}
             </div>
           )}
 
+          {/* 1-Click Demo Contractor Quick Sign-In */}
+          <div className="mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-cpcl-navy" />
+                Seeded Demo Contractor
+              </span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                Ready to Test
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 mb-3">
+              Apex Valves &amp; Automation Ltd. (<code className="text-slate-700">bidder@apexvalves.com</code>)
+            </p>
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={isSubmitting}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-cpcl-navy text-white text-xs font-semibold hover:bg-cpcl-navy-dark transition-all disabled:opacity-50"
+            >
+              {isSubmitting ? 'Signing in...' : '1-Click Contractor Sign In & Continue'}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Divider */}
+          <div className="relative my-6 text-center">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-200" />
+            </div>
+            <span className="relative bg-[#f7f9fb] px-3 text-[11px] uppercase tracking-wider text-slate-400 font-mono">
+              Or Sign In with
+            </span>
+          </div>
+
           {/* Google OAuth Action Area */}
-          <div className="space-y-4">
+          <div className="space-y-4 mb-6">
             {/* Primary Google Button */}
             <button
               type="button"
               onClick={handleGoogleLogin}
-              className="w-full flex items-center justify-center gap-3 px-6 py-3.5 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-all shadow-subtle hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300"
+              className="w-full flex items-center justify-center gap-3 px-6 py-3 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-all shadow-subtle hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300"
             >
               {/* Google G Logo SVG */}
               <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
@@ -130,6 +232,42 @@ export const Auth: React.FC = () => {
               <span>Continue with Google</span>
             </button>
           </div>
+
+          {/* Email & Password Form */}
+          <form onSubmit={handleEmailLogin} className="space-y-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Contractor Email Address
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="e.g. bidder@apexvalves.com"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cpcl-navy focus:border-transparent bg-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Password
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cpcl-navy focus:border-transparent bg-white"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-2.5 px-4 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              {isSubmitting ? 'Verifying...' : 'Sign In with Email & Password'}
+            </button>
+          </form>
 
           {/* Info Card */}
           <div className="mt-8 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">

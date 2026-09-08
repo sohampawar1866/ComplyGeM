@@ -2,6 +2,7 @@ import { Router } from "express";
 import passport from "../config/passport.js";
 
 import {
+    loginBidder,
     loginOfficer,
     logoutUser,
     getCurrentUser,
@@ -17,18 +18,20 @@ import { verifyJWT } from "../middlewares/auth.middleware.js";
 const router = Router();
 
 // ==============================================================================
-// 1. BIDDER AUTHENTICATION (Official Google OAuth 2.0 ONLY)
+// 1. BIDDER AUTHENTICATION (Google OAuth 2.0 & Email/Password)
 // ==============================================================================
 
-// Google OAuth initiate
+// Google OAuth initiate with dynamic redirect state preservation
 router.get(
     ["/google", "/officer/google"],
     (req, res, next) => {
         if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
             return res.redirect("http://localhost:5173/auth?error=google_not_configured");
         }
+        const state = req.query.redirect ? String(req.query.redirect) : "";
         passport.authenticate("google", {
             scope: ["profile", "email"],
+            state,
         })(req, res, next);
     }
 );
@@ -42,6 +45,9 @@ router.get(
     }),
     googleBidderAuth
 );
+
+// Bidder email/password login
+router.post("/bidder/login", loginBidder);
 
 // ==============================================================================
 // 2. PROCUREMENT OFFICER AUTHENTICATION (Email/Password Login ONLY - Pre-seeded)

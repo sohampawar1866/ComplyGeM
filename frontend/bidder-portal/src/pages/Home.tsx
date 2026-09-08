@@ -5,18 +5,38 @@ import { Badge } from '../components/common/Badge'
 import { apiClient } from '../api/client'
 import { Tender } from '../api/types'
 import { formatINR, formatDate } from '../lib/utils'
+import { useAuth } from '../context/AuthContext'
+import { Modal } from '../components/common/Modal'
 import {
   ArrowRight,
   Search,
   Clock,
   ExternalLink,
+  AlertTriangle,
+  Send,
 } from 'lucide-react'
 
 export const Home: React.FC = () => {
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
   const [tenders, setTenders] = useState<Tender[]>([])
   const [activeTab, setActiveTab] = useState<'all' | 'mechanical' | 'chemical'>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [selectedTenderForAuth, setSelectedTenderForAuth] = useState<Tender | null>(null)
+
+  const handleSubmitBidClick = (tender: Tender) => {
+    if (!isAuthenticated) {
+      setSelectedTenderForAuth(tender)
+    } else {
+      navigate(`/submit-bid/${tender.id}`)
+    }
+  }
+
+  const handleProceedToLogin = () => {
+    if (!selectedTenderForAuth) return
+    const targetUrl = `/submit-bid/${selectedTenderForAuth.id}`
+    navigate(`/login?redirect=${encodeURIComponent(targetUrl)}&tenderTitle=${encodeURIComponent(selectedTenderForAuth.title)}`)
+  }
 
   useEffect(() => {
     const fetchTenders = async () => {
@@ -346,7 +366,7 @@ export const Home: React.FC = () => {
                   size="sm"
                   variant="primary"
                   className="w-full sm:w-auto"
-                  onClick={() => navigate(`/submit-bid/${tender.id}`)}
+                  onClick={() => handleSubmitBidClick(tender)}
                 >
                   Submit Bid Proposal
                 </Button>
@@ -412,6 +432,61 @@ export const Home: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Sign In Required Modal */}
+      <Modal
+        isOpen={Boolean(selectedTenderForAuth)}
+        onClose={() => setSelectedTenderForAuth(null)}
+        title="Sign In Required to Submit Bid"
+        eyebrow="Authentication Required"
+        maxWidth="md"
+      >
+        <div className="space-y-4">
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="text-xs">
+              <p className="font-bold text-amber-800 text-sm">
+                You cannot submit a bid proposal without signing in.
+              </p>
+              <p className="text-amber-700 mt-1 leading-relaxed">
+                To guarantee statutory compliance and procurement integrity under GeM Rule 144(xi), every bidder must be authenticated before submitting technical proposals and declarations.
+              </p>
+            </div>
+          </div>
+
+          {selectedTenderForAuth && (
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <span className="font-mono text-[10px] text-slate-400 uppercase tracking-wider block">
+                Target Tender
+              </span>
+              <p className="font-bold text-cpcl-navy mt-0.5">{selectedTenderForAuth.title}</p>
+              <p className="font-mono text-slate-500 text-[11px] mt-0.5">{selectedTenderForAuth.tender_number}</p>
+            </div>
+          )}
+
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Please sign in using Google SSO or your contractor credentials. After signing in, you will be automatically redirected directly into the bid submission wizard.
+          </p>
+
+          <div className="pt-2 flex items-center justify-end gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedTenderForAuth(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleProceedToLogin}
+              rightIcon={<Send className="w-3.5 h-3.5" />}
+            >
+              Sign In to Proceed
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }

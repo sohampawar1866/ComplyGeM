@@ -29,6 +29,7 @@ frontend/.env
 stitch/
 *.stitch
 stitch-downloads/
+frontend/stitch_complygem*/
 
 # Temporary directories and files
 temp/

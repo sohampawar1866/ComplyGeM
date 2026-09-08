@@ -1,21 +1,19 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Button } from '../components/common/Button'
-import { Badge } from '../components/common/Badge'
-import { ShieldCheck, UserCheck, Lock, Mail, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { Lock, ArrowRight, ShieldAlert, Sparkles, UserCheck } from 'lucide-react'
 
 export const Auth: React.FC = () => {
   const navigate = useNavigate()
   const { login, switchDemoRole } = useAuth()
-  const [activeRole, setActiveRole] = useState<'officer' | 'bidder'>('bidder')
+  const [activeTab, setActiveTab] = useState<'bidder' | 'officer'>('bidder')
   const [email, setEmail] = useState('bidder@apexvalves.com')
   const [password, setPassword] = useState('••••••••')
   const [isLoading, setIsLoading] = useState(false)
 
-  const handleRoleChange = (role: 'officer' | 'bidder') => {
-    setActiveRole(role)
-    if (role === 'officer') {
+  const handleTabChange = (tab: 'bidder' | 'officer') => {
+    setActiveTab(tab)
+    if (tab === 'officer') {
       setEmail('rajesh.kumar@cpcl.co.in')
     } else {
       setEmail('bidder@apexvalves.com')
@@ -26,8 +24,8 @@ export const Auth: React.FC = () => {
     e.preventDefault()
     setIsLoading(true)
     try {
-      await login(activeRole, { email, password })
-      navigate(activeRole === 'officer' ? '/officer' : '/my-bids')
+      await login(activeTab, { email, password })
+      navigate(activeTab === 'officer' ? '/officer' : '/my-bids')
     } finally {
       setIsLoading(false)
     }
@@ -39,248 +37,292 @@ export const Auth: React.FC = () => {
   }
 
   return (
-    <div className="min-h-[calc(100vh-140px)] flex flex-col lg:flex-row bg-white">
+    <div className="min-h-[calc(100vh-140px)] flex flex-col md:flex-row antialiased bg-[#f7f9fb] text-slate-900">
       {/* ------------------------------------------------------------- */}
-      {/* LEFT 50%: Split Studio Visual Column */}
+      {/* LEFT PANEL: Brand & Editorial (Split Studio) */}
       {/* ------------------------------------------------------------- */}
-      <div className="lg:w-1/2 relative bg-[#001428] text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between overflow-hidden">
-        {/* CPCL Refinery Image Background with Blend */}
+      <div className="relative w-full md:w-1/2 min-h-[460px] md:min-h-[calc(100vh-140px)] flex flex-col justify-between p-6 sm:p-10 lg:p-16 overflow-hidden bg-cpcl-navy">
+        {/* Authentic Manali Refinery Background Image with Deep Navy Overlay */}
         <div className="absolute inset-0 z-0">
           <img
             src="/assets/banners/cpcl-slider-tanks.jpg"
-            alt="CPCL Refinery Tanks"
-            className="w-full h-full object-cover object-center opacity-30"
+            alt="CPCL Manali Refinery Complex"
+            className="w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#001428] via-[#001428]/80 to-[#001428]/95" />
+          <div className="absolute inset-0 bg-[#0f2942]/85 mix-blend-multiply" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#001428] via-[#0f2942]/70 to-[#001428]/80" />
         </div>
 
-        {/* Top Branding */}
-        <div className="relative z-10 space-y-4">
-          <div className="flex items-center gap-3">
-            <img
-              src="/assets/logos/cpcl-logo.png"
-              alt="CPCL"
-              className="h-10 w-auto bg-white p-1 rounded-lg"
-            />
-            <div className="h-6 w-[1px] bg-white/20" />
-            <img
-              src="/assets/logos/gem-logo.svg"
-              alt="GeM"
-              className="h-8 w-auto bg-white p-1 rounded-lg"
-            />
+        {/* Content Overlay */}
+        <div className="relative z-10 flex flex-col h-full justify-between space-y-12">
+          {/* Top: Brand Lockup */}
+          <div className="flex items-center gap-4 sm:gap-6">
+            <div className="bg-white p-2.5 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-center">
+              <img
+                src="/assets/logos/cpcl-logo.png"
+                alt="CPCL Logo"
+                className="h-10 sm:h-12 w-auto object-contain"
+              />
+            </div>
+            <div className="bg-white p-2 rounded-full border border-slate-200/80 shadow-sm flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 shrink-0">
+              <img
+                src="/assets/logos/ashoka-emblem.svg"
+                alt="Ashoka State Emblem of India"
+                className="h-9 sm:h-10 w-auto object-contain"
+              />
+            </div>
+            <div className="font-mono text-xs uppercase tracking-widest text-white/90 font-semibold hidden sm:block">
+              A Navratna Company
+            </div>
           </div>
 
-          <div className="pt-4">
-            <span className="font-mono text-xs uppercase tracking-widest text-cpcl-saffron font-bold">
-              Secure Single Sign-On (SSO) Portal
-            </span>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-2 leading-tight">
-              Enterprise Authentication for CPCL Manali Procurement
+          {/* Center: Editorial Content */}
+          <div className="max-w-xl my-8 md:my-0">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.15] mb-5">
+              Integrity in Public Procurement.
             </h1>
+            <p className="text-base sm:text-lg text-white/90 font-normal leading-relaxed max-w-lg">
+              Direct statutory cross-verification engine connecting GeM bidders with official registries of the Government of India.
+            </p>
           </div>
-        </div>
 
-        {/* Middle Compliance Manifesto Quote */}
-        <div className="relative z-10 my-10 bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 backdrop-blur-sm">
-          <p className="text-sm sm:text-base text-slate-200 leading-relaxed italic">
-            "Public procurement by CPSEs requires uncompromising vigilance. ComplyGeM unifies statutory verification against Rule 144(xi), MSME Sambandh, and Make in India frameworks into a single tamper-evident platform."
-          </p>
-          <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
-            <span className="font-mono text-cpcl-saffron">General Financial Rules (GFR 2017)</span>
-            <span className="text-slate-400">Govt of India Directive</span>
-          </div>
-        </div>
-
-        {/* Bottom Feature Bullets */}
-        <div className="relative z-10 space-y-2.5 text-xs text-slate-300 font-medium">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Encrypted e-Tendering session with HMAC integrity validation</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Role-Based Access Control (RBAC) for Bidder & Evaluator</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Direct GeM & MCA-21 API Gateway Integration</span>
+          {/* Bottom: Security Badge */}
+          <div>
+            <div className="inline-flex items-center gap-2.5 bg-[#001428]/60 backdrop-blur-md border border-white/20 px-4 py-2.5 rounded-full text-xs text-white">
+              <Lock className="w-3.5 h-3.5 text-white shrink-0" />
+              <span className="font-mono tracking-wide">
+                256-Bit TLS &bull; STQC Certified &bull; Audited Under IT Act 2000
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
       {/* ------------------------------------------------------------- */}
-      {/* RIGHT 50%: Split Studio Interactive Auth Form */}
+      {/* RIGHT PANEL: Authentication Canvas */}
       {/* ------------------------------------------------------------- */}
-      <div className="lg:w-1/2 p-8 sm:p-12 lg:p-16 flex items-center justify-center bg-cpcl-surface">
-        <div className="w-full max-w-md space-y-8">
-          {/* Header */}
-          <div>
-            <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-1">
-              Select Your Access Tier
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cpcl-navy-dark">
-              Sign In to ComplyGeM
-            </h2>
-            <p className="text-sm text-slate-600 mt-1">
-              Authenticate using your official CPCL credentials or registered bidder account.
+      <div className="w-full md:w-1/2 bg-white flex flex-col justify-center items-center p-6 sm:p-10 lg:p-16 min-h-[calc(100vh-140px)] relative border-l border-slate-200">
+        <div className="w-full max-w-md">
+          {/* Segmented Controller (Pill Shape) */}
+          <div className="flex bg-slate-100 rounded-full p-1 border border-slate-200 mb-8">
+            <button
+              type="button"
+              id="btn-bidder"
+              onClick={() => handleTabChange('bidder')}
+              className={`flex-1 text-center py-2.5 px-4 rounded-full font-mono text-xs font-semibold uppercase tracking-wider transition-all ${
+                activeTab === 'bidder'
+                  ? 'bg-cpcl-navy text-white shadow-sm'
+                  : 'text-slate-600 hover:text-cpcl-navy'
+              }`}
+            >
+              Bidder Login
+            </button>
+            <button
+              type="button"
+              id="btn-officer"
+              onClick={() => handleTabChange('officer')}
+              className={`flex-1 text-center py-2.5 px-4 rounded-full font-mono text-xs font-semibold uppercase tracking-wider transition-all ${
+                activeTab === 'officer'
+                  ? 'bg-cpcl-navy text-white shadow-sm'
+                  : 'text-slate-600 hover:text-cpcl-navy'
+              }`}
+            >
+              Procurement Officer Portal
+            </button>
+          </div>
+
+          {/* Form Area Container */}
+          <div className="relative w-full">
+            {/* ========================================================= */}
+            {/* VIEW 1: BIDDER LOGIN */}
+            {/* ========================================================= */}
+            {activeTab === 'bidder' && (
+              <div className="w-full animate-fadeIn">
+                <div className="mb-6">
+                  <h2 className="text-2xl font-bold tracking-tight text-cpcl-navy-dark mb-1.5">
+                    Bidder Console
+                  </h2>
+                  <p className="text-sm text-slate-500">
+                    Sign in to manage your public solicitations and submissions.
+                  </p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div>
+                    <label
+                      htmlFor="email"
+                      className="block font-mono text-xs uppercase tracking-wider font-semibold text-slate-700 mb-2"
+                    >
+                      Business Email
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="authorized.signatory@company.com"
+                      required
+                      className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-cpcl-navy focus:ring-1 focus:ring-cpcl-navy transition-all placeholder:text-slate-400 font-sans"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="password"
+                      className="block font-mono text-xs uppercase tracking-wider font-semibold text-slate-700 mb-2"
+                    >
+                      Password
+                    </label>
+                    <input
+                      id="password"
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      required
+                      className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-cpcl-navy focus:ring-1 focus:ring-cpcl-navy transition-all placeholder:text-slate-400 font-sans"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs pt-1">
+                    <label className="flex items-center gap-2 cursor-pointer select-none text-slate-600">
+                      <input
+                        type="checkbox"
+                        defaultChecked
+                        className="w-4 h-4 rounded border-slate-300 text-cpcl-navy focus:ring-cpcl-navy"
+                      />
+                      <span>Remember this device</span>
+                    </label>
+                    <a
+                      href="#"
+                      onClick={(e) => e.preventDefault()}
+                      className="text-[#de2d26] hover:underline font-medium"
+                    >
+                      Forgot Password?
+                    </a>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="w-full bg-cpcl-navy text-white text-sm font-semibold py-3.5 px-6 rounded-full hover:bg-cpcl-navy-light transition-all flex items-center justify-center gap-2 shadow-sm focus:ring-2 focus:ring-offset-2 focus:ring-cpcl-navy mt-6 disabled:opacity-70"
+                  >
+                    <span>{isLoading ? 'Signing In...' : 'Sign In to Bidder Console'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+
+                  {/* 1-Click Demo Login Pill */}
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => handleQuickLogin('bidder')}
+                      className="w-full py-2.5 px-4 rounded-full border border-slate-200 text-xs font-mono font-medium text-slate-700 hover:bg-slate-50 transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[#de2d26]" />
+                      <span>Demo Persona: Vikram Shenoy (APEX Valves)</span>
+                    </button>
+                  </div>
+
+                  <div className="text-center pt-2">
+                    <a
+                      href="#"
+                      onClick={(e) => e.preventDefault()}
+                      className="text-xs text-cpcl-navy font-medium hover:underline"
+                    >
+                      New vendor on GeM? Register entity
+                    </a>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {/* ========================================================= */}
+            {/* VIEW 2: PROCUREMENT OFFICER PORTAL */}
+            {/* ========================================================= */}
+            {activeTab === 'officer' && (
+              <div className="w-full animate-fadeIn">
+                <div className="mb-6">
+                  <h2 className="text-2xl font-bold tracking-tight text-cpcl-navy-dark mb-1.5">
+                    Officer Portal
+                  </h2>
+                  <p className="text-sm text-slate-500">
+                    Secure access for authorized CPCL and MoPNG personnel.
+                  </p>
+                </div>
+
+                {/* Restricted Access Alert Box */}
+                <div className="bg-[#f0f5fa] border border-blue-100 rounded-2xl p-5 mb-6 flex gap-3.5 items-start">
+                  <ShieldAlert className="w-5 h-5 text-cpcl-navy mt-0.5 shrink-0" />
+                  <p className="text-xs text-slate-700 leading-relaxed font-sans">
+                    <strong className="text-cpcl-navy-dark font-semibold">Restricted Access:</strong>{' '}
+                    This portal is strictly restricted to authorized CPCL &amp; MoPNG procurement personnel. Unauthorized access attempts are monitored and logged under the IT Act 2000.
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  {/* Google Workspace Button */}
+                  <button
+                    type="button"
+                    onClick={() => handleQuickLogin('officer')}
+                    className="w-full bg-white border border-slate-200 text-slate-800 text-sm font-medium py-3.5 px-6 rounded-full hover:bg-slate-50 transition-colors flex items-center justify-center gap-3 shadow-subtle"
+                  >
+                    <svg className="w-5 h-5" viewBox="0 0 24 24">
+                      <path
+                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                        fill="#4285F4"
+                      />
+                      <path
+                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                        fill="#34A853"
+                      />
+                      <path
+                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                        fill="#FBBC05"
+                      />
+                      <path
+                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                        fill="#EA4335"
+                      />
+                    </svg>
+                    <span>Continue with Official Google Workspace</span>
+                  </button>
+
+                  <div className="relative py-2 flex items-center">
+                    <div className="flex-grow border-t border-slate-200" />
+                    <span className="flex-shrink-0 mx-4 font-mono text-[11px] text-slate-400 uppercase tracking-widest">
+                      Or
+                    </span>
+                    <div className="flex-grow border-t border-slate-200" />
+                  </div>
+
+                  {/* 1-Click Quick Fill for Officer */}
+                  <button
+                    type="button"
+                    onClick={() => handleQuickLogin('officer')}
+                    className="w-full bg-cpcl-navy text-white text-sm font-semibold py-3.5 px-6 rounded-full hover:bg-cpcl-navy-light transition-all flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <UserCheck className="w-4 h-4 text-white" />
+                    <span>Demo Officer: Shri Rajesh Kumar (DGM)</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Global Footer Security Note */}
+          <div className="mt-12 text-center">
+            <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+              By logging in, you agree to the{' '}
+              <a href="#" className="underline hover:text-slate-600">
+                Terms of Service
+              </a>{' '}
+              and{' '}
+              <a href="#" className="underline hover:text-slate-600">
+                Privacy Policy
+              </a>
+              . This system is monitored for security and compliance purposes.
             </p>
           </div>
-
-          {/* Role Pill Tabs */}
-          <div className="p-1 bg-slate-200/80 rounded-full flex gap-1 border border-slate-300/80">
-            <button
-              type="button"
-              onClick={() => handleRoleChange('bidder')}
-              className={`flex-1 py-2 rounded-full text-xs font-semibold tracking-wide transition-all duration-200 flex items-center justify-center gap-1.5 ${
-                activeRole === 'bidder'
-                  ? 'bg-white text-cpcl-navy shadow-sm'
-                  : 'text-slate-600 hover:text-cpcl-navy'
-              }`}
-            >
-              <UserCheck className="w-3.5 h-3.5" />
-              <span>Bidder / Vendor</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleRoleChange('officer')}
-              className={`flex-1 py-2 rounded-full text-xs font-semibold tracking-wide transition-all duration-200 flex items-center justify-center gap-1.5 ${
-                activeRole === 'officer'
-                  ? 'bg-white text-cpcl-navy shadow-sm'
-                  : 'text-slate-600 hover:text-cpcl-navy'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Procurement Officer</span>
-            </button>
-          </div>
-
-          {/* Quick Demo Fill Pill Buttons */}
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-slate-500 font-semibold block mb-2">
-              SIH 2026 Instant Demo Access (1-Click)
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('officer')}
-                className="w-full text-left px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs transition-colors flex items-center gap-2 group"
-              >
-                <div className="w-6 h-6 rounded-full bg-cpcl-navy text-white flex items-center justify-center font-bold text-[10px]">
-                  O
-                </div>
-                <div>
-                  <p className="font-bold text-cpcl-navy leading-tight">Officer Cockpit</p>
-                  <p className="text-[10px] text-slate-500">Shri Rajesh Kumar</p>
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('bidder')}
-                className="w-full text-left px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs transition-colors flex items-center gap-2 group"
-              >
-                <div className="w-6 h-6 rounded-full bg-cpcl-saffron text-white flex items-center justify-center font-bold text-[10px]">
-                  B
-                </div>
-                <div>
-                  <p className="font-bold text-cpcl-navy leading-tight">Bidder Portal</p>
-                  <p className="text-[10px] text-slate-500">Vikram Shenoy</p>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Regular Login Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
-                Official Email Address
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={
-                    activeRole === 'officer'
-                      ? 'officer@cpcl.co.in'
-                      : 'authorized.signatory@company.com'
-                  }
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cpcl-navy focus:border-cpcl-navy transition-all"
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-mono uppercase font-semibold text-slate-700">
-                  Password
-                </label>
-                <span className="text-xs text-cpcl-navy hover:underline cursor-pointer">
-                  Forgot Password?
-                </span>
-              </div>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cpcl-navy focus:border-cpcl-navy transition-all"
-                />
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              className="w-full mt-2"
-              isLoading={isLoading}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-            >
-              Authenticate & Continue
-            </Button>
-          </form>
-
-          {/* External Google OAuth Button */}
-          <div className="relative pt-2">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase font-mono">
-              <span className="bg-cpcl-surface px-3 text-slate-500">Or Continue With</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleQuickLogin(activeRole)}
-            className="w-full py-2.5 px-4 bg-white border border-slate-300 rounded-full text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition-all flex items-center justify-center gap-2 shadow-subtle"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.35 24 12 24z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-              />
-            </svg>
-            <span>Sign in with Google Workspace</span>
-          </button>
         </div>
       </div>
     </div>

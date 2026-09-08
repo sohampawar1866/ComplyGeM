@@ -49,7 +49,7 @@ export const Modal: React.FC<ModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-cpcl-navy/40 backdrop-blur-sm transition-opacity"
@@ -60,7 +60,7 @@ export const Modal: React.FC<ModalProps> = ({
       {/* Modal Dialog Body */}
       <div
         className={cn(
-          'relative w-full bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-6 sm:p-8 z-10 my-8 overflow-hidden transition-all transform scale-100',
+          'relative w-full bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-5 sm:p-8 z-10 my-auto max-h-[92vh] overflow-y-auto transition-all transform scale-100',
           maxWidthClasses[maxWidth]
         )}
       >

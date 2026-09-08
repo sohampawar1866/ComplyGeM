@@ -56,10 +56,11 @@ export const OfficerDashboard: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               variant="outline"
               size="sm"
+              className="w-full sm:w-auto"
               onClick={() => navigate('/officer/audit')}
               leftIcon={<History className="w-3.5 h-3.5" />}
             >
@@ -68,6 +69,7 @@ export const OfficerDashboard: React.FC = () => {
             <Button
               variant="primary"
               size="sm"
+              className="w-full sm:w-auto"
               onClick={() => navigate('/officer/create-tender')}
               leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
             >
@@ -150,12 +152,12 @@ export const OfficerDashboard: React.FC = () => {
             </div>
 
             {/* Risk filter tabs */}
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-full text-xs">
+            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-full text-xs overflow-x-auto max-w-full">
               {['ALL', 'HIGH', 'MEDIUM', 'LOW'].map((risk) => (
                 <button
                   key={risk}
                   onClick={() => setFilterRisk(risk)}
-                  className={`px-3.5 py-1.5 rounded-full font-medium transition-all ${
+                  className={`px-3.5 py-1.5 rounded-full font-medium transition-all whitespace-nowrap ${
                     filterRisk === risk
                       ? 'bg-white text-cpcl-navy shadow-sm font-semibold'
                       : 'text-slate-600 hover:text-cpcl-navy'
@@ -169,7 +171,7 @@ export const OfficerDashboard: React.FC = () => {
 
           {/* Table / Cards */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[760px] text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-400 font-mono uppercase text-[10px]">
                   <th className="pb-3 font-semibold">Bidder Entity</th>

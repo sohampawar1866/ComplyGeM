@@ -109,7 +109,7 @@ export const Auth: React.FC = () => {
               type="button"
               id="btn-bidder"
               onClick={() => handleTabChange('bidder')}
-              className={`flex-1 text-center py-2.5 px-4 rounded-full font-mono text-xs font-semibold uppercase tracking-wider transition-all ${
+              className={`flex-1 text-center py-2 px-2 sm:px-4 rounded-full font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all whitespace-nowrap ${
                 activeTab === 'bidder'
                   ? 'bg-cpcl-navy text-white shadow-sm'
                   : 'text-slate-600 hover:text-cpcl-navy'
@@ -121,13 +121,14 @@ export const Auth: React.FC = () => {
               type="button"
               id="btn-officer"
               onClick={() => handleTabChange('officer')}
-              className={`flex-1 text-center py-2.5 px-4 rounded-full font-mono text-xs font-semibold uppercase tracking-wider transition-all ${
+              className={`flex-1 text-center py-2 px-2 sm:px-4 rounded-full font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all whitespace-nowrap ${
                 activeTab === 'officer'
                   ? 'bg-cpcl-navy text-white shadow-sm'
                   : 'text-slate-600 hover:text-cpcl-navy'
               }`}
             >
-              Procurement Officer Portal
+              <span className="sm:hidden">Officer Portal</span>
+              <span className="hidden sm:inline">Procurement Officer Portal</span>
             </button>
           </div>
 

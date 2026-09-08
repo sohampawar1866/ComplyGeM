@@ -296,7 +296,7 @@ export const TenderCreate: React.FC = () => {
             description="Define mandatory certificates for ComplyGeM OCR extraction and verification."
           >
             <div className="space-y-4">
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   placeholder="Add custom certificate or requirement..."
@@ -308,6 +308,7 @@ export const TenderCreate: React.FC = () => {
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="w-full sm:w-auto"
                   onClick={handleAddDoc}
                   leftIcon={<Plus className="w-3.5 h-3.5" />}
                 >
@@ -341,10 +342,11 @@ export const TenderCreate: React.FC = () => {
           </ColorBlock>
 
           {/* Action Row */}
-          <div className="flex justify-end gap-3 pt-4">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4">
             <Button
               type="button"
               variant="outline"
+              className="w-full sm:w-auto"
               onClick={() => navigate('/officer')}
             >
               Discard Draft
@@ -352,6 +354,7 @@ export const TenderCreate: React.FC = () => {
             <Button
               type="submit"
               variant="primary"
+              className="w-full sm:w-auto"
               isLoading={isSubmitting}
               rightIcon={<CheckCircle2 className="w-4 h-4" />}
             >

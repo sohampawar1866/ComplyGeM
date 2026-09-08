@@ -26,7 +26,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     // Hallmark discipline: Strictly rounded-full pill buttons across all variants
     const baseClasses =
-      'inline-flex items-center justify-center font-medium tracking-tight rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]'
+      'inline-flex items-center justify-center font-medium tracking-tight rounded-full whitespace-nowrap transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]'
 
     const variantClasses = {
       primary:

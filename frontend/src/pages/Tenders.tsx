@@ -72,10 +72,11 @@ export const Tenders: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               variant="outline"
               size="sm"
+              className="w-full sm:w-auto"
               onClick={() => {
                 setSearchQuery('')
                 setSelectedCategory('ALL')
@@ -89,6 +90,7 @@ export const Tenders: React.FC = () => {
             <Button
               variant="primary"
               size="sm"
+              className="w-full sm:w-auto"
               onClick={() => navigate('/officer/create-tender')}
               leftIcon={<ShieldCheck className="w-3.5 h-3.5" />}
             >
@@ -229,18 +231,19 @@ export const Tenders: React.FC = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-auto">
                 <Link
                   to={`/tenders/${tender.id}`}
-                  className="text-xs font-semibold text-cpcl-navy hover:underline flex items-center gap-1"
+                  className="text-xs font-semibold text-cpcl-navy hover:underline flex items-center justify-center sm:justify-start gap-1"
                 >
-                  <span>Specs</span>
+                  <span>View Specifications</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
 
                 <Button
                   size="sm"
                   variant="primary"
+                  className="w-full sm:w-auto"
                   onClick={() => navigate(`/submit-bid/${tender.id}`)}
                 >
                   Submit Bid

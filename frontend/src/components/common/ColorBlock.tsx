@@ -37,8 +37,8 @@ export const ColorBlock: React.FC<ColorBlockProps> = ({
   return (
     <div
       className={cn(
-        // Hallmark Rule: Oversized story-block panels (rounded-3xl p-8 lg:p-12)
-        'rounded-3xl p-6 sm:p-8 lg:p-12 relative overflow-hidden transition-all duration-200',
+        // Hallmark Rule: Oversized story-block panels (rounded-3xl p-5 sm:p-8 lg:p-12)
+        'rounded-3xl p-5 sm:p-8 lg:p-12 relative overflow-hidden transition-all duration-200',
         variantStyles[variant],
         accentBars[accentBar],
         className

@@ -84,6 +84,7 @@ export const MyBids: React.FC = () => {
 
           <Button
             variant="primary"
+            className="w-full sm:w-auto"
             onClick={() => navigate('/tenders')}
             leftIcon={<FileText className="w-4 h-4" />}
           >
@@ -154,11 +155,12 @@ export const MyBids: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   {getStatusBadge(bid.status)}
                   <Button
                     size="sm"
                     variant="outline"
+                    className="w-full sm:w-auto"
                     onClick={() => handleOpenReport(bid)}
                     leftIcon={<Eye className="w-3.5 h-3.5" />}
                   >
@@ -172,7 +174,7 @@ export const MyBids: React.FC = () => {
                 <p className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold mb-3">
                   Verification Lifecycle Progression
                 </p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                   <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     <div>

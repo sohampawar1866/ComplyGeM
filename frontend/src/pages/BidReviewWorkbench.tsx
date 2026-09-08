@@ -139,31 +139,33 @@ export const BidReviewWorkbench: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <Button
               variant="outline"
               size="sm"
+              className="flex-1 sm:flex-initial"
               onClick={() => handleTriggerDecisionModal('CLARIFICATION_REQUIRED')}
               leftIcon={<HelpCircle className="w-3.5 h-3.5 text-amber-600" />}
             >
-              Request Clarification
+              Clarification
             </Button>
             <Button
               variant="destructive"
               size="sm"
+              className="flex-1 sm:flex-initial"
               onClick={() => handleTriggerDecisionModal('DISQUALIFIED')}
               leftIcon={<XCircle className="w-3.5 h-3.5" />}
             >
-              Reject / Disqualify
+              Disqualify
             </Button>
             <Button
               variant="primary"
               size="sm"
-              className="bg-emerald-700 hover:bg-emerald-800 border-emerald-700"
+              className="flex-1 sm:flex-initial bg-emerald-700 hover:bg-emerald-800 border-emerald-700"
               onClick={() => handleTriggerDecisionModal('QUALIFIED')}
               leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
             >
-              Qualify Bid
+              Qualify
             </Button>
           </div>
         </div>
@@ -324,8 +326,8 @@ export const BidReviewWorkbench: React.FC = () => {
             )}
 
             {/* Side-by-side Field Comparison Matrix */}
-            <div className="border border-slate-200 rounded-2xl overflow-hidden text-xs">
-              <table className="w-full text-left">
+            <div className="border border-slate-200 rounded-2xl overflow-x-auto text-xs">
+              <table className="w-full min-w-[620px] text-left">
                 <thead className="bg-slate-50 border-b border-slate-200 font-mono text-[10px] uppercase text-slate-500">
                   <tr>
                     <th className="py-2.5 px-3.5 font-semibold">Verification Field</th>

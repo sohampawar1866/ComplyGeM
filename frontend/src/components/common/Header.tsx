@@ -75,25 +75,25 @@ export const Header: React.FC = () => {
             <img
               src="/assets/logos/cpcl-logo.png"
               alt="CPCL Logo"
-              className="h-10 sm:h-11 w-auto object-contain"
+              className="h-9 sm:h-11 w-auto object-contain"
             />
-            <div className="h-7 w-[1px] bg-slate-300" />
+            <div className="h-6 sm:h-7 w-[1px] bg-slate-300" />
             <img
               src="/assets/logos/gem-logo.svg"
               alt="Government e-Marketplace GeM"
-              className="h-8 sm:h-9 w-auto object-contain"
+              className="h-7 sm:h-9 w-auto object-contain"
             />
           </div>
-          <div className="flex flex-col ml-1">
+          <div className="flex flex-col ml-1 min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-xl sm:text-2xl font-black tracking-tight text-cpcl-navy-dark leading-none">
+              <span className="text-lg sm:text-2xl font-black tracking-tight text-cpcl-navy-dark leading-none">
                 Comply<span className="text-cpcl-red">GeM</span>
               </span>
               <Badge variant="class_i_mii" size="sm" className="hidden lg:inline-flex">
                 CPCL Manali
               </Badge>
             </div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mt-0.5">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mt-0.5 truncate max-w-[150px] xs:max-w-[220px] sm:max-w-none">
               AI Integrated Bid Compliance Platform
             </span>
           </div>

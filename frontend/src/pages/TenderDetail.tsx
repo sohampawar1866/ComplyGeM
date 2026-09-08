@@ -93,10 +93,11 @@ export const TenderDetail: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
             <Button
               variant="primary"
               size="md"
+              className="w-full sm:w-auto"
               onClick={() => navigate(`/submit-bid/${tender.id}`)}
               rightIcon={<Send className="w-4 h-4" />}
             >

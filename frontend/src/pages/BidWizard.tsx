@@ -209,7 +209,7 @@ export const BidWizard: React.FC = () => {
               return (
                 <div
                   key={step.number}
-                  className={`p-3 sm:p-4 rounded-2xl border transition-all text-left ${
+                  className={`p-2 sm:p-4 rounded-2xl border transition-all text-center sm:text-left ${
                     isCurrent
                       ? 'bg-white border-cpcl-navy shadow-sm'
                       : isPassed
@@ -217,9 +217,9 @@ export const BidWizard: React.FC = () => {
                       : 'bg-slate-100/70 border-slate-200 text-slate-400'
                   }`}
                 >
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex items-center justify-center sm:justify-start gap-1 sm:gap-2 mb-1">
                     <span
-                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] sm:text-[11px] font-bold shrink-0 ${
                         isPassed
                           ? 'bg-emerald-600 text-white'
                           : isCurrent
@@ -229,7 +229,7 @@ export const BidWizard: React.FC = () => {
                     >
                       {isPassed ? '✓' : step.number}
                     </span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider font-semibold">
+                    <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold hidden min-[360px]:inline">
                       Step {step.number}
                     </span>
                   </div>
@@ -370,6 +370,7 @@ export const BidWizard: React.FC = () => {
               <div className="pt-6 border-t border-slate-100 flex justify-end">
                 <Button
                   variant="primary"
+                  className="w-full sm:w-auto"
                   onClick={() => setCurrentStep(2)}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                 >
@@ -461,9 +462,10 @@ export const BidWizard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-slate-100 flex justify-between">
+              <div className="pt-6 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
                 <Button
                   variant="outline"
+                  className="w-full sm:w-auto"
                   onClick={() => setCurrentStep(1)}
                   leftIcon={<ArrowLeft className="w-4 h-4" />}
                 >
@@ -471,6 +473,7 @@ export const BidWizard: React.FC = () => {
                 </Button>
                 <Button
                   variant="primary"
+                  className="w-full sm:w-auto"
                   onClick={() => setCurrentStep(3)}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                 >
@@ -574,9 +577,10 @@ export const BidWizard: React.FC = () => {
                 })}
               </div>
 
-              <div className="pt-6 border-t border-slate-100 flex justify-between">
+              <div className="pt-6 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
                 <Button
                   variant="outline"
+                  className="w-full sm:w-auto"
                   onClick={() => setCurrentStep(2)}
                   leftIcon={<ArrowLeft className="w-4 h-4" />}
                 >
@@ -584,6 +588,7 @@ export const BidWizard: React.FC = () => {
                 </Button>
                 <Button
                   variant="primary"
+                  className="w-full sm:w-auto"
                   onClick={() => setCurrentStep(4)}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                 >
@@ -696,9 +701,10 @@ export const BidWizard: React.FC = () => {
                 </label>
               </div>
 
-              <div className="pt-6 border-t border-slate-100 flex justify-between">
+              <div className="pt-6 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
                 <Button
                   variant="outline"
+                  className="w-full sm:w-auto"
                   onClick={() => setCurrentStep(3)}
                   leftIcon={<ArrowLeft className="w-4 h-4" />}
                 >
@@ -706,6 +712,7 @@ export const BidWizard: React.FC = () => {
                 </Button>
                 <Button
                   variant="primary"
+                  className="w-full sm:w-auto"
                   disabled={!acceptTerms || documents.length === 0}
                   isLoading={isSubmitting}
                   onClick={handleFinalSubmit}

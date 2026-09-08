@@ -11,7 +11,7 @@ export const Footer: React.FC = () => {
           <p className="text-xs font-mono uppercase tracking-widest text-slate-400 text-center mb-6">
             Integrated Public Procurement & Statutory Compliance Ecosystem
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-12 opacity-85 grayscale hover:grayscale-0 transition-all duration-300">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 opacity-85 grayscale hover:grayscale-0 transition-all duration-300">
             <div className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-2xl border border-white/10">
               <img src="/assets/logos/cpcl-logo.png" alt="CPCL" className="h-8 w-auto bg-white p-1 rounded" />
               <span className="text-xs font-semibold text-white">CPCL Manali</span>
@@ -160,13 +160,13 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Tier 3: Bottom Copyright & SIH Attribution */}
-        <div className="border-t border-slate-800/80 pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <div className="border-t border-slate-800/80 pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 gap-4 text-center md:text-left">
           <div>
             &copy; 2026 Chennai Petroleum Corporation Limited. Developed for Smart India Hackathon (SIH 2026) Problem Statement #26100.
           </div>
-          <div className="flex items-center gap-4 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-2 sm:gap-4 text-[11px] font-mono">
             <span className="text-slate-400">Powered by PaddleOCR + LayoutLM + GeM API Gateway</span>
-            <span className="text-slate-700">|</span>
+            <span className="text-slate-700 hidden sm:inline">|</span>
             <span className="text-emerald-400">System Status: OPERATIONAL</span>
           </div>
         </div>

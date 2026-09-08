@@ -455,13 +455,13 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
   {
     id: 'log-002',
     timestamp: '2026-09-04T11:24:02.109Z',
-    action: 'AI_COMPLIANCE_ANALYSIS_COMPLETED',
-    actor: 'ComplyGeM AI Engine (PaddleOCR + LayoutLM)',
+    action: 'COMPLIANCE_EVALUATION_COMPLETED',
+    actor: 'ComplyGeM Verification System',
     actor_role: 'system',
     entity_type: 'COMPLIANCE_REPORT',
     entity_id: 'rep-003',
     ip_address: '127.0.0.1',
-    details: 'Extracted 5 documents. Detected 2 CRITICAL discrepancies. Composite score: 38/100.',
+    details: 'Verified 5 uploaded certificates. Detected 2 critical discrepancies. Composite score: 38/100.',
   },
   {
     id: 'log-003',
@@ -477,13 +477,13 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
   {
     id: 'log-004',
     timestamp: '2026-09-02T16:15:22.000Z',
-    action: 'BID_SUBMITTED_CRYPTOGRAPHIC_SEAL',
+    action: 'BID_SUBMISSION_DIGITALLY_RECORDED',
     actor: 'Vikram Shenoy (Apex Piping & Valves)',
     actor_role: 'bidder',
     entity_type: 'BID_SUBMISSION',
     entity_id: 'bid-002-apex',
     ip_address: '49.207.182.91',
-    details: 'Bid submitted with 5 documents. SHA-256 Digest: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.',
+    details: 'Bid proposal submitted with 5 certificates and statutory undertakings.',
   },
   {
     id: 'log-005',
@@ -831,7 +831,7 @@ export const apiClient = {
     setStored(STORAGE_KEYS.REPORTS, currentReports)
 
     this.addAuditLog({
-      action: 'BID_SUBMITTED_CRYPTOGRAPHIC_SEAL',
+      action: 'BID_SUBMISSION_RECORDED',
       actor: newBid.contact_person,
       actor_role: 'bidder',
       entity_type: 'BID',

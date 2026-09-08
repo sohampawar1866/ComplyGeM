@@ -26,7 +26,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     {
       id: 'init-notif',
       title: 'CPCL Verification Engine Active',
-      message: 'Rule 144(xi) GFR Screening & Multi-engine OCR pipeline initialized for Manali Refinery.',
+      message: 'Rule 144(xi) GFR Screening & statutory verification active for Manali Refinery.',
       type: 'info',
       timestamp: new Date().toLocaleTimeString(),
     },
@@ -51,12 +51,12 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setIsConnected(false)
       })
 
-      socketInstance.on('new_bid', (data) => {
+      socketInstance.on('ocr_progress', (data) => {
         setNotifications((prev) => [
           {
             id: `notif-${Date.now()}`,
-            title: 'New Bid Submission Received',
-            message: `Bidder submitted bid for tender ${data?.tender_number || 'Turnaround'}`,
+            title: 'Document Verification Update',
+            message: `Verifying ${data?.file_name || 'audited certificate'}: ${data?.progress || 80}% verified`,
             type: 'info',
             timestamp: new Date().toLocaleTimeString(),
           },
@@ -68,7 +68,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setNotifications((prev) => [
           {
             id: `notif-${Date.now()}`,
-            title: 'AI Compliance Evaluation Ready',
+            title: 'Bid Compliance Evaluation Ready',
             message: `Scorecard generated for ${data?.company_name || 'Apex Valves'}: ${data?.score || 64}/100`,
             type: data?.score >= 75 ? 'success' : 'warning',
             timestamp: new Date().toLocaleTimeString(),

@@ -201,7 +201,7 @@ export const TenderDetail: React.FC = () => {
             title="Required Dossier Documents"
           >
             <p className="text-xs text-slate-500 mb-4">
-              All documents are scanned via ComplyGeM PaddleOCR and cross-referenced with live Government registers.
+              All submitted documents are verified and cross-referenced with official Government registries (GSTN, MCA21, MSME Udyam).
             </p>
             <div className="space-y-2.5">
               {tender.required_documents.map((docName, idx) => (

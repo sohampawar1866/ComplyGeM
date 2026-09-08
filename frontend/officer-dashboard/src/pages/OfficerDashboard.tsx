@@ -116,7 +116,7 @@ export const OfficerDashboard: React.FC = () => {
             </div>
             <div className="text-3xl font-extrabold font-mono text-sky-700">{bids.length}</div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Multi-engine OCR verification in progress
+              Automated verification in progress
             </p>
           </div>
 

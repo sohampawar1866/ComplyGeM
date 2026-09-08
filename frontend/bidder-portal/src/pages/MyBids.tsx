@@ -57,7 +57,7 @@ export const MyBids: React.FC = () => {
       default:
         return (
           <Badge variant="under_review" dot>
-            Under AI Review
+            Under Evaluation
           </Badge>
         )
     }
@@ -78,7 +78,7 @@ export const MyBids: React.FC = () => {
               My Submitted Bid Proposals
             </h1>
             <p className="text-sm text-slate-600 mt-1">
-              Track live multi-engine OCR extraction, statutory registry cross-checks, and CPCL evaluation decisions.
+              Track statutory registry cross-checks, certificate verification, and CPCL evaluation decisions.
             </p>
           </div>
 
@@ -252,7 +252,7 @@ export const MyBids: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         maxWidth="2xl"
-        eyebrow="ComplyGeM AI Verification Report"
+        eyebrow="ComplyGeM Bid Verification Report"
         title="Bidder Compliance Evaluation Scorecard"
       >
         {selectedReport && (

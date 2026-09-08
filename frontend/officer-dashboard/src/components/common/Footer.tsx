@@ -50,7 +50,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link to="/audit" className="hover:text-white transition-colors">
-                  Cryptographic Audit Trail
+                  Official Audit Trail
                 </Link>
               </li>
               <li className="pt-2 border-t border-slate-800">
@@ -122,7 +122,7 @@ export const Footer: React.FC = () => {
             &copy; 2026 Chennai Petroleum Corporation Limited. Internal Evaluation System.
           </div>
           <div className="flex flex-wrap items-center justify-center md:justify-end gap-2 sm:gap-4 text-[11px] font-mono">
-            <span className="text-slate-400">Secure Protocol &bull; SHA-256 Verified</span>
+            <span className="text-slate-400">Secure Directorate Network &bull; Integrity Verified</span>
             <span className="text-slate-700 hidden sm:inline">|</span>
             <span className="text-emerald-400">System Status: SECURE</span>
           </div>

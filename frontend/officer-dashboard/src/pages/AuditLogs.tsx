@@ -48,10 +48,10 @@ export const AuditLogs: React.FC = () => {
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cpcl-navy-dark">
-              Immutable Cryptographic Audit Trail
+              Official Procurement Audit Trail
             </h1>
             <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-              Chronological log of all bidder submissions, OCR extraction cycles, automated registry queries, and procurement officer decisions sealed with SHA-256 digests.
+              Chronological record of all bidder submissions, automated registry cross-checks, compliance evaluations, and officer qualification orders.
             </p>
           </div>
 
@@ -141,7 +141,7 @@ export const AuditLogs: React.FC = () => {
                     <span>-</span>
                     <span className="flex items-center gap-1 text-emerald-700">
                       <Lock className="w-3 h-3" />
-                      <span>SHA-256 Verified</span>
+                      <span>Digitally Verified</span>
                     </span>
                   </div>
                 </div>

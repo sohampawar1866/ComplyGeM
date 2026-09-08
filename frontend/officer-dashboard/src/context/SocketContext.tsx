@@ -26,7 +26,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     {
       id: 'init-notif',
       title: 'CPCL Verification Engine Active',
-      message: 'Rule 144(xi) GFR Screening & Multi-engine OCR pipeline initialized for Manali Refinery.',
+      message: 'Rule 144(xi) GFR Screening & statutory verification active for Manali Refinery.',
       type: 'info',
       timestamp: new Date().toLocaleTimeString(),
     },
@@ -68,7 +68,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setNotifications((prev) => [
           {
             id: `notif-${Date.now()}`,
-            title: 'AI Compliance Evaluation Ready',
+            title: 'Compliance Evaluation Scorecard Ready',
             message: `Scorecard generated for ${data?.company_name || 'Apex Valves'}: ${data?.score || 64}/100`,
             type: data?.score >= 75 ? 'success' : 'warning',
             timestamp: new Date().toLocaleTimeString(),

@@ -293,7 +293,7 @@ export const TenderCreate: React.FC = () => {
             variant="white"
             eyebrow="Dossier Requirements"
             title="Mandatory Bidder Upload Checklist"
-            description="Define mandatory certificates for ComplyGeM OCR extraction and verification."
+            description="Define mandatory statutory certificates required for bidder technical qualification."
           >
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row gap-2">

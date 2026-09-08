@@ -171,7 +171,7 @@ export const Footer: React.FC = () => {
             &copy; 2026 Chennai Petroleum Corporation Limited. Developed for Smart India Hackathon (SIH 2026) Problem Statement #26100.
           </div>
           <div className="flex flex-wrap items-center justify-center md:justify-end gap-2 sm:gap-4 text-[11px] font-mono">
-            <span className="text-slate-400">Powered by PaddleOCR + LayoutLM + GeM API Gateway</span>
+            <span className="text-slate-400">Integrated with Government e-Marketplace (GeM) &amp; CPPP</span>
             <span className="text-slate-700 hidden sm:inline">|</span>
             <span className="text-emerald-400">System Status: OPERATIONAL</span>
           </div>

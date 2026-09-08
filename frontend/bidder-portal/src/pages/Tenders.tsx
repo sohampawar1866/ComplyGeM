@@ -68,7 +68,7 @@ export const Tenders: React.FC = () => {
               Procurement Tender Repository
             </h1>
             <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-              Public e-Procurement catalog under GFR 2017. AI compliance validation automatically evaluates technical and statutory eligibility prior to bid opening.
+              Public e-Procurement catalog under GFR 2017. Automated compliance checks verify technical and statutory eligibility upfront.
             </p>
           </div>
 

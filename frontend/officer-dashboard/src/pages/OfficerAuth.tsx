@@ -66,8 +66,8 @@ export const OfficerAuth: React.FC = () => {
 
           <div className="mt-8 pt-6 border-t border-white/15 grid grid-cols-2 gap-4">
             <div>
-              <p className="text-2xl font-bold font-mono text-white tracking-tight">SHA-256</p>
-              <p className="text-xs text-slate-400 font-mono mt-0.5">Cryptographic Audit Trail</p>
+              <p className="text-2xl font-bold font-mono text-white tracking-tight">CVC / CAG</p>
+              <p className="text-xs text-slate-400 font-mono mt-0.5">Statutory Audit Trail</p>
             </div>
             <div>
               <p className="text-2xl font-bold font-mono text-cpcl-saffron tracking-tight">100%</p>

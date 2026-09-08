@@ -294,7 +294,7 @@ export const BidReviewWorkbench: React.FC = () => {
                   Pane 2 - Core Inspector
                 </span>
                 <h2 className="text-lg font-bold text-cpcl-navy-dark">
-                  Document OCR vs GovRecord Registry Diff
+                  Extracted Document vs Official Registry Comparison
                 </h2>
               </div>
               <Badge variant="class_i_mii" size="sm">
@@ -332,7 +332,7 @@ export const BidReviewWorkbench: React.FC = () => {
                   <tr>
                     <th className="py-2.5 px-3.5 font-semibold">Verification Field</th>
                     <th className="py-2.5 px-3.5 font-semibold bg-blue-50/40 text-cpcl-navy">
-                      Extracted Document (PaddleOCR)
+                      Extracted Document Data
                     </th>
                     <th className="py-2.5 px-3.5 font-semibold bg-emerald-50/40 text-emerald-800">
                       Live Gov Record (GSTN / MCA)
@@ -474,10 +474,10 @@ export const BidReviewWorkbench: React.FC = () => {
             <div className="mt-6 p-4 bg-slate-50 border border-slate-200 rounded-2xl">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-mono text-[10px] uppercase font-bold text-slate-500">
-                  PaddleOCR Spatial Bounding Boxes (Document Preview)
+                  Scanned Document Fields &amp; Key Highlights
                 </span>
                 <span className="text-[10px] font-mono text-emerald-600">
-                  LayoutLM Confidence: 99.1%
+                  Extraction Confidence: 99.1%
                 </span>
               </div>
               <div className="bg-white border border-slate-300 rounded-xl p-4 font-mono text-[11px] text-slate-600 leading-relaxed">
@@ -649,7 +649,7 @@ export const BidReviewWorkbench: React.FC = () => {
 
           <div className="p-3 bg-slate-900 text-slate-300 rounded-xl font-mono text-[10px] flex items-center gap-2">
             <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
-            <span>Cryptographic timestamp & IP will be logged to immutable audit ledger.</span>
+            <span>Timestamp and officer credentials will be permanently logged in the official audit trail.</span>
           </div>
 
           <div className="pt-4 flex justify-end gap-2">

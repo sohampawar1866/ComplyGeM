@@ -504,6 +504,16 @@ export const BidWizard: React.FC = () => {
                     desc: 'Form GST REG-06 showing principal place of business and active status.',
                   },
                   {
+                    type: 'PAN_CARD',
+                    title: 'Permanent Account Number (PAN) Card',
+                    desc: 'Corporate or entity PAN issued by Income Tax Department.',
+                  },
+                  {
+                    type: 'UDYAM_CERTIFICATE',
+                    title: 'Udyam / MSME Registration Certificate',
+                    desc: 'Ministry of MSME certificate for purchase preference eligibility (if applicable).',
+                  },
+                  {
                     type: 'AUDITED_BALANCE_SHEET',
                     title: 'Audited Financial Statements (with UDIN)',
                     desc: 'Full balance sheet signed by CA with 18-digit ICAI UDIN.',

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiClient } from '../api/client'
-import { Bid, Tender } from '../api/types'
+import { Bid, Tender, AuditLog } from '../api/types'
 import { formatINR } from '../lib/utils'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
@@ -13,22 +13,30 @@ import {
   Users,
   History,
   BookOpen,
+  Layers,
+  Activity,
 } from 'lucide-react'
 
 export const OfficerDashboard: React.FC = () => {
   const navigate = useNavigate()
   const [bids, setBids] = useState<Bid[]>([])
   const [tenders, setTenders] = useState<Tender[]>([])
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([])
+  const [stats, setStats] = useState<{ totalTenders: number; activeTenders: number; totalBids: number; highRiskBids: number } | null>(null)
   const [filterRisk, setFilterRisk] = useState<string>('ALL')
 
   useEffect(() => {
     const fetchData = async () => {
-      const [allBids, allTenders] = await Promise.all([
+      const [allBids, allTenders, adminStats, logs] = await Promise.all([
         apiClient.getAllBids(),
         apiClient.getTenders(),
+        apiClient.getAdminDashboardStats(),
+        apiClient.getAuditLogs(),
       ])
       setBids(allBids)
       setTenders(allTenders)
+      setStats(adminStats)
+      setAuditLogs(logs.slice(0, 5))
     }
     fetchData()
   }, [])
@@ -46,7 +54,7 @@ export const OfficerDashboard: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold">
-                Procurement & Contracts Directorate - Manali Refinery
+                Procurement &amp; Contracts Directorate &bull; Manali Complex
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cpcl-navy-dark">
@@ -62,16 +70,25 @@ export const OfficerDashboard: React.FC = () => {
               variant="outline"
               size="sm"
               className="w-full sm:w-auto"
-              onClick={() => navigate('/officer/logic')}
-              leftIcon={<BookOpen className="w-3.5 h-3.5" />}
+              onClick={() => navigate('/tenders')}
+              leftIcon={<Layers className="w-3.5 h-3.5" />}
             >
-              System Logic &amp; Help
+              Manage Tenders
             </Button>
             <Button
               variant="outline"
               size="sm"
               className="w-full sm:w-auto"
-              onClick={() => navigate('/officer/audit')}
+              onClick={() => navigate('/logic')}
+              leftIcon={<BookOpen className="w-3.5 h-3.5" />}
+            >
+              Verification Logic
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+              onClick={() => navigate('/audit')}
               leftIcon={<History className="w-3.5 h-3.5" />}
             >
               Audit Trail
@@ -80,7 +97,7 @@ export const OfficerDashboard: React.FC = () => {
               variant="primary"
               size="sm"
               className="w-full sm:w-auto"
-              onClick={() => navigate('/officer/create-tender')}
+              onClick={() => navigate('/create-tender')}
               leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
             >
               Create New Tender
@@ -89,9 +106,9 @@ export const OfficerDashboard: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 space-y-8">
         {/* KPI Metrics Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-subtle">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-mono uppercase text-slate-500 font-semibold">
@@ -100,10 +117,10 @@ export const OfficerDashboard: React.FC = () => {
               <FileSpreadsheet className="w-4 h-4 text-cpcl-navy" />
             </div>
             <div className="text-3xl font-extrabold font-mono text-cpcl-navy-dark">
-              {tenders.length}
+              {stats?.activeTenders ?? tenders.length}
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Total value: ~₹61.5 Cr under procurement
+              Total tenders in registry: {stats?.totalTenders ?? tenders.length}
             </p>
           </div>
 
@@ -114,7 +131,9 @@ export const OfficerDashboard: React.FC = () => {
               </span>
               <Users className="w-4 h-4 text-sky-600" />
             </div>
-            <div className="text-3xl font-extrabold font-mono text-sky-700">{bids.length}</div>
+            <div className="text-3xl font-extrabold font-mono text-sky-700">
+              {stats?.totalBids ?? bids.length}
+            </div>
             <p className="text-[11px] text-slate-500 mt-1">
               Automated verification in progress
             </p>
@@ -128,10 +147,10 @@ export const OfficerDashboard: React.FC = () => {
               <AlertTriangle className="w-4 h-4 text-cpcl-red" />
             </div>
             <div className="text-3xl font-extrabold font-mono text-cpcl-red">
-              {bids.filter((b) => b.risk_level === 'HIGH').length}
+              {stats?.highRiskBids ?? bids.filter((b) => b.risk_level === 'HIGH').length}
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Rule 144(xi) & turnover discrepancies
+              Rule 144(xi) &amp; turnover discrepancies
             </p>
           </div>
 
@@ -144,7 +163,7 @@ export const OfficerDashboard: React.FC = () => {
             </div>
             <div className="text-3xl font-extrabold font-mono text-emerald-700">&lt; 45s</div>
             <p className="text-[11px] text-slate-500 mt-1">
-              From submission to full cross-verification
+              Cross-verification latency
             </p>
           </div>
         </div>
@@ -167,7 +186,7 @@ export const OfficerDashboard: React.FC = () => {
                 <button
                   key={risk}
                   onClick={() => setFilterRisk(risk)}
-                  className={`px-3.5 py-1.5 rounded-full font-medium transition-all whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-full font-medium transition-all whitespace-nowrap cursor-pointer ${
                     filterRisk === risk
                       ? 'bg-white text-cpcl-navy shadow-sm font-semibold'
                       : 'text-slate-600 hover:text-cpcl-navy'
@@ -179,7 +198,7 @@ export const OfficerDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Table / Cards */}
+          {/* Table */}
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead>
@@ -191,7 +210,7 @@ export const OfficerDashboard: React.FC = () => {
                   <th className="pb-3 font-semibold">Compliance Score</th>
                   <th className="pb-3 font-semibold">Risk Level</th>
                   <th className="pb-3 font-semibold">Status</th>
-                  <th className="pb-3 font-semibold text-right">Action</th>
+                  <th className="pb-3 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -216,11 +235,9 @@ export const OfficerDashboard: React.FC = () => {
                       {bid.make_in_india_pct}% MII
                     </td>
                     <td className="py-4 pr-4">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-sm text-cpcl-navy">
-                          {bid.compliance_score || 0}/100
-                        </span>
-                      </div>
+                      <span className="font-mono font-bold text-sm text-cpcl-navy">
+                        {bid.compliance_score || 0}/100
+                      </span>
                     </td>
                     <td className="py-4 pr-4">
                       <Badge
@@ -252,19 +269,67 @@ export const OfficerDashboard: React.FC = () => {
                       </Badge>
                     </td>
                     <td className="py-4 text-right">
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() => navigate(`/officer/review/${bid.id}`)}
-                        rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-                      >
-                        Inspect Workbench
-                      </Button>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => navigate(`/bids/${bid.id}/report`)}
+                          className="text-xs font-semibold text-slate-600 hover:text-cpcl-navy px-2.5 py-1 hover:underline cursor-pointer"
+                        >
+                          Report
+                        </button>
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onClick={() => navigate(`/review/${bid.id}`)}
+                          rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+                        >
+                          Inspect
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+
+        {/* Recent Audit Activity Feed */}
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-subtle">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Activity className="w-4 h-4 text-cpcl-navy" />
+              <h3 className="text-base font-bold text-cpcl-navy">Recent Supervisory Actions</h3>
+            </div>
+            <button
+              onClick={() => navigate('/audit')}
+              className="text-xs font-mono text-cpcl-navy font-semibold hover:underline cursor-pointer"
+            >
+              View Full Audit Trail &rarr;
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {auditLogs.map((log) => (
+              <div
+                key={log.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100 gap-2 text-xs"
+              >
+                <div>
+                  <span className="font-semibold text-slate-800 mr-2">{log.action.replace(/_/g, ' ')}</span>
+                  <span className="text-slate-500">{log.details}</span>
+                </div>
+                <div className="flex items-center gap-3 text-slate-400 font-mono text-[11px] shrink-0">
+                  <span>{log.actor}</span>
+                  <span>&bull;</span>
+                  <span>
+                    {new Date(log.timestamp).toLocaleTimeString('en-IN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

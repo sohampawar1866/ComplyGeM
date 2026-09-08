@@ -8,6 +8,11 @@ import { TenderCreate } from './pages/TenderCreate'
 import { OfficerLogicHelp } from './pages/OfficerLogicHelp'
 import { AuditLogs } from './pages/AuditLogs'
 import { OfficerAuth } from './pages/OfficerAuth'
+import { TenderManagement } from './pages/TenderManagement'
+import { TenderBidList } from './pages/TenderBidList'
+import { ShortlistPage } from './pages/ShortlistPage'
+import { ComplianceReportDetail } from './pages/ComplianceReportDetail'
+import { OfficerSetPassword } from './pages/OfficerSetPassword'
 
 export const App: React.FC = () => {
   return (
@@ -16,11 +21,16 @@ export const App: React.FC = () => {
       <main className="flex-grow">
         <Routes>
           <Route path="/" element={<OfficerDashboard />} />
+          <Route path="/tenders" element={<TenderManagement />} />
+          <Route path="/tenders/:tenderId/bids" element={<TenderBidList />} />
+          <Route path="/tenders/:tenderId/shortlist" element={<ShortlistPage />} />
           <Route path="/review/:bidId" element={<BidReviewWorkbench />} />
+          <Route path="/bids/:bidId/report" element={<ComplianceReportDetail />} />
           <Route path="/create-tender" element={<TenderCreate />} />
           <Route path="/logic" element={<OfficerLogicHelp />} />
           <Route path="/audit" element={<AuditLogs />} />
           <Route path="/login" element={<OfficerAuth />} />
+          <Route path="/set-password" element={<OfficerSetPassword />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

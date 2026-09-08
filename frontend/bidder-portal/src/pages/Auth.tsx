@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Lock, ArrowRight, Sparkles } from 'lucide-react'
 
@@ -120,13 +120,12 @@ export const Auth: React.FC = () => {
                 <label className="block text-xs font-mono uppercase tracking-wider text-slate-600 font-semibold">
                   Password
                 </label>
-                <a
-                  href="#"
-                  onClick={(e) => e.preventDefault()}
-                  className="text-xs text-cpcl-navy hover:underline font-medium"
-                >
-                  Forgot password?
-                </a>
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs text-cpcl-navy hover:underline font-medium"
+                  >
+                    Forgot password?
+                  </Link>
               </div>
               <div className="relative">
                 <input
@@ -164,13 +163,12 @@ export const Auth: React.FC = () => {
             </div>
 
             <div className="text-center pt-2">
-              <a
-                href="#"
-                onClick={(e) => e.preventDefault()}
+              <Link
+                to="/register"
                 className="text-xs text-cpcl-navy font-medium hover:underline"
               >
-                New vendor on GeM? Register entity
-              </a>
+                New vendor on GeM? Create account
+              </Link>
             </div>
           </form>
 

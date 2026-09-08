@@ -1017,4 +1017,46 @@ export const apiClient = {
     logs.unshift(newLog)
     setStored(STORAGE_KEYS.AUDIT_LOGS, logs)
   },
+
+  // Auth — Registration & Password Reset
+  async register(data: { companyName: string; email: string; password: string; confirmPassword: string }): Promise<{ success: boolean; message: string }> {
+    try {
+      const res = await api.post('/auth/bidder/register', data)
+      return { success: true, message: res.data?.message || 'Registration successful. Please verify your email.' }
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || 'Registration failed. Please try again.'
+      return { success: false, message: msg }
+    }
+  },
+
+  async forgotPassword(email: string): Promise<void> {
+    try {
+      await api.post('/auth/forgot-password', { email })
+    } catch {
+      // Always show success message for security (don't reveal if email exists)
+    }
+  },
+
+  async resetPassword(data: { token: string; email: string; password: string; confirmPassword: string }): Promise<{ success: boolean; message: string }> {
+    try {
+      await api.post('/auth/reset-password', data)
+      return { success: true, message: 'Password reset successfully.' }
+    } catch (err: any) {
+      return { success: false, message: err?.response?.data?.message || 'Reset failed. The link may have expired.' }
+    }
+  },
+
+  // Bidder Dashboard Stats
+  async getBidderDashboardStats(): Promise<{ totalSubmitted: number; shortlisted: number; rejected: number }> {
+    try {
+      const res = await api.get('/dashboard/bidder')
+      if (res.data?.data) return res.data.data
+    } catch {}
+    const bids = getStored<Bid[]>(STORAGE_KEYS.BIDS, INITIAL_BIDS)
+    return {
+      totalSubmitted: bids.length,
+      shortlisted: bids.filter(b => b.status === 'QUALIFIED').length,
+      rejected: bids.filter(b => b.status === 'DISQUALIFIED').length,
+    }
+  },
 }

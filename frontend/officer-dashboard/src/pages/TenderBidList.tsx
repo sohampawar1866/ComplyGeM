@@ -1,0 +1,209 @@
+import React, { useEffect, useState } from 'react'
+import { useParams, Link, useNavigate } from 'react-router-dom'
+import { apiClient } from '../api/client'
+import { Bid, Tender } from '../api/types'
+import { Button } from '../components/common/Button'
+import { Badge } from '../components/common/Badge'
+import { formatINR } from '../lib/utils'
+import { ArrowLeft, ArrowRight, FileSpreadsheet, Award, AlertTriangle, CheckCircle2 } from 'lucide-react'
+
+export const TenderBidList: React.FC = () => {
+  const { tenderId } = useParams<{ tenderId: string }>()
+  const navigate = useNavigate()
+  const [tender, setTender] = useState<Tender | null>(null)
+  const [bids, setBids] = useState<Bid[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    if (!tenderId) return
+    Promise.all([
+      apiClient.getTenderById(tenderId),
+      apiClient.getBidsByTender(tenderId),
+    ]).then(([t, b]) => {
+      setTender(t)
+      setBids(b)
+      setIsLoading(false)
+    })
+  }, [tenderId])
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-cpcl-surface flex items-center justify-center">
+        <p className="text-sm font-mono text-slate-500 animate-pulse">Loading tender proposals...</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-cpcl-surface pb-24">
+      {/* Header */}
+      <div className="bg-white border-b border-slate-200 py-8 px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto">
+          <Link to="/tenders" className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-mono hover:text-cpcl-navy mb-4">
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to Tender Management
+          </Link>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span className="font-mono text-xs uppercase tracking-widest text-slate-400">
+                Tender Dossier &bull; {tender?.tender_number}
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cpcl-navy-dark mt-1">
+                {tender?.title || 'Tender Proposals'}
+              </h1>
+              <p className="text-sm text-slate-500 mt-1">
+                Estimated Value: <strong className="text-slate-800">{formatINR(tender?.estimated_value || 0)}</strong> &bull; Location: {tender?.location}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => navigate(`/tenders/${tenderId}/shortlist`)}
+                leftIcon={<Award className="w-4 h-4" />}
+              >
+                Shortlist Ranking
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8">
+        {/* KPI Banner */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-subtle flex items-center gap-4">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-cpcl-navy flex items-center justify-center flex-shrink-0">
+              <FileSpreadsheet className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-2xl font-extrabold font-mono text-cpcl-navy">{bids.length}</p>
+              <p className="text-xs text-slate-500 font-mono">Bids Received</p>
+            </div>
+          </div>
+          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-subtle flex items-center gap-4">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-2xl font-extrabold font-mono text-emerald-600">
+                {bids.filter(b => b.status === 'QUALIFIED').length}
+              </p>
+              <p className="text-xs text-slate-500 font-mono">Qualified</p>
+            </div>
+          </div>
+          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-subtle flex items-center gap-4">
+            <div className="w-10 h-10 rounded-2xl bg-rose-50 text-cpcl-red flex items-center justify-center flex-shrink-0">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-2xl font-extrabold font-mono text-cpcl-red">
+                {bids.filter(b => b.risk_level === 'HIGH').length}
+              </p>
+              <p className="text-xs text-slate-500 font-mono">High Risk / Flags</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bids Table */}
+        <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-subtle">
+          <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-cpcl-navy">Submitted Contractor Proposals</h2>
+            <span className="text-xs font-mono text-slate-400">{bids.length} entries</span>
+          </div>
+
+          {bids.length === 0 ? (
+            <div className="p-12 text-center">
+              <FileSpreadsheet className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+              <p className="text-sm font-semibold text-slate-600">No proposals submitted for this tender yet.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-400 font-mono uppercase text-[10px]">
+                    <th className="px-6 py-3.5 font-semibold">Bidder Entity</th>
+                    <th className="px-6 py-3.5 font-semibold">Declared Turnover</th>
+                    <th className="px-6 py-3.5 font-semibold">MII Local %</th>
+                    <th className="px-6 py-3.5 font-semibold">Score</th>
+                    <th className="px-6 py-3.5 font-semibold">Risk Level</th>
+                    <th className="px-6 py-3.5 font-semibold">Status</th>
+                    <th className="px-6 py-3.5 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {bids.map(bid => (
+                    <tr key={bid.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="px-6 py-4">
+                        <p className="font-bold text-slate-900 text-sm">{bid.company_name}</p>
+                        <p className="font-mono text-[11px] text-slate-400">GSTIN: {bid.gstin}</p>
+                      </td>
+                      <td className="px-6 py-4 font-mono font-semibold text-slate-800">
+                        {formatINR(bid.annual_turnover)}
+                      </td>
+                      <td className="px-6 py-4 font-mono font-semibold text-cpcl-saffron">
+                        {bid.make_in_india_pct}%
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="font-mono font-bold text-sm text-cpcl-navy">
+                          {bid.compliance_score || 0}/100
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <Badge
+                          variant={
+                            bid.risk_level === 'LOW'
+                              ? 'compliant'
+                              : bid.risk_level === 'MEDIUM'
+                              ? 'flagged'
+                              : 'discrepancy'
+                          }
+                          size="sm"
+                        >
+                          {bid.risk_level || 'REVIEW'}
+                        </Badge>
+                      </td>
+                      <td className="px-6 py-4">
+                        <Badge
+                          variant={
+                            bid.status === 'QUALIFIED'
+                              ? 'compliant'
+                              : bid.status === 'DISQUALIFIED'
+                              ? 'discrepancy'
+                              : 'under_review'
+                          }
+                          size="sm"
+                          dot
+                        >
+                          {bid.status}
+                        </Badge>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <Link
+                            to={`/bids/${bid.id}/report`}
+                            className="text-xs font-semibold text-slate-600 hover:text-cpcl-navy hover:underline px-2.5 py-1"
+                          >
+                            Report
+                          </Link>
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() => navigate(`/review/${bid.id}`)}
+                            rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+                          >
+                            Inspect
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

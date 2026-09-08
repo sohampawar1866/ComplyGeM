@@ -1017,4 +1017,108 @@ export const apiClient = {
     logs.unshift(newLog)
     setStored(STORAGE_KEYS.AUDIT_LOGS, logs)
   },
+
+  // Officer Auth & Management
+  async registerOfficer(data: { name: string; email: string; password: string; confirmPassword: string }): Promise<{ success: boolean; message: string }> {
+    try {
+      const res = await api.post('/auth/officer/register', data)
+      return { success: true, message: res.data?.message || 'Registration successful. Please verify your email.' }
+    } catch (err: any) {
+      return { success: false, message: err?.response?.data?.message || 'Registration failed.' }
+    }
+  },
+
+  async setOfficerPassword(data: { password: string; confirmPassword: string }): Promise<{ success: boolean; message: string }> {
+    try {
+      await api.post('/auth/officer/set-password', data)
+      return { success: true, message: 'Password set successfully.' }
+    } catch (err: any) {
+      return { success: false, message: err?.response?.data?.message || 'Failed to set password.' }
+    }
+  },
+
+  async forgotPassword(email: string): Promise<void> {
+    try {
+      await api.post('/auth/forgot-password', { email })
+    } catch {}
+  },
+
+  async resetPassword(data: { token: string; email: string; password: string; confirmPassword: string }): Promise<{ success: boolean; message: string }> {
+    try {
+      await api.post('/auth/reset-password', data)
+      return { success: true, message: 'Password reset successfully.' }
+    } catch (err: any) {
+      return { success: false, message: err?.response?.data?.message || 'Reset failed.' }
+    }
+  },
+
+  async getAdminDashboardStats(): Promise<{ totalTenders: number; activeTenders: number; totalBids: number; highRiskBids: number }> {
+    try {
+      const res = await api.get('/dashboard/admin')
+      if (res.data?.data) return res.data.data
+    } catch {}
+    const bids = getStored<Bid[]>(STORAGE_KEYS.BIDS, INITIAL_BIDS)
+    const tenders = getStored<Tender[]>(STORAGE_KEYS.TENDERS, INITIAL_TENDERS)
+    return {
+      totalTenders: tenders.length,
+      activeTenders: tenders.filter(t => t.status === 'OPEN').length,
+      totalBids: bids.length,
+      highRiskBids: bids.filter(b => b.risk_level === 'HIGH').length,
+    }
+  },
+
+  async getBidsByTender(tenderId: string): Promise<Bid[]> {
+    try {
+      const res = await api.get(`/bids/tender/${tenderId}`)
+      if (res.data?.data) return res.data.data
+    } catch {}
+    const bids = getStored<Bid[]>(STORAGE_KEYS.BIDS, INITIAL_BIDS)
+    return bids.filter(b => b.tender_id === tenderId)
+  },
+
+  async getShortlist(tenderId: string): Promise<any[]> {
+    try {
+      const res = await api.get(`/admin/shortlist/${tenderId}`)
+      if (res.data?.data) return res.data.data
+    } catch {}
+    const bids = getStored<Bid[]>(STORAGE_KEYS.BIDS, INITIAL_BIDS)
+    const tenderBids = bids.filter(b => b.tender_id === tenderId)
+    const reports = getStored<Record<string, ComplianceReport>>(STORAGE_KEYS.REPORTS, INITIAL_REPORTS)
+    return tenderBids
+      .sort((a, b) => (b.compliance_score || 0) - (a.compliance_score || 0))
+      .map((bid, idx) => ({
+        rank: idx + 1,
+        bid,
+        report: bid.compliance_report_id ? reports[bid.compliance_report_id] : null,
+      }))
+  },
+
+  async renderDecision(reportId: string, decision: 'Qualified' | 'Disqualified'): Promise<void> {
+    try {
+      await api.patch(`/compliance/decision/${reportId}`, { finalDecision: decision })
+    } catch {}
+    const bids = getStored<Bid[]>(STORAGE_KEYS.BIDS, INITIAL_BIDS)
+    const reports = getStored<Record<string, ComplianceReport>>(STORAGE_KEYS.REPORTS, INITIAL_REPORTS)
+    for (const repId of Object.keys(reports)) {
+      if (repId === reportId) {
+        reports[repId] = { ...reports[repId], status: decision === 'Qualified' ? 'COMPLIANT' : 'NON_COMPLIANT' }
+      }
+    }
+    const bidToUpdate = bids.find(b => b.compliance_report_id === reportId)
+    if (bidToUpdate) {
+      bidToUpdate.status = decision === 'Qualified' ? 'QUALIFIED' : 'DISQUALIFIED'
+    }
+    setStored(STORAGE_KEYS.BIDS, bids)
+    setStored(STORAGE_KEYS.REPORTS, reports)
+  },
+
+  async closeTender(tenderId: string): Promise<void> {
+    try {
+      await api.patch(`/tenders/${tenderId}/close`)
+    } catch {}
+    const tenders = getStored<Tender[]>(STORAGE_KEYS.TENDERS, INITIAL_TENDERS)
+    const t = tenders.find(t => t.id === tenderId)
+    if (t) t.status = 'CLOSED'
+    setStored(STORAGE_KEYS.TENDERS, tenders)
+  },
 }

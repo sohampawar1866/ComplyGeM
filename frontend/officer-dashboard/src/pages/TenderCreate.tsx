@@ -13,6 +13,16 @@ import {
   Sparkles,
   BookmarkPlus,
 } from 'lucide-react'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+  SelectSeparator,
+} from '../components/ui/select'
 
 // Standard Sovereign & CPCL Statutory Document Templates
 const DEFAULT_KNOWN_DOCS: string[] = [
@@ -158,6 +168,13 @@ export const TenderCreate: React.FC = () => {
       setIsSubmitting(false)
     }
   }
+
+  // Filter out documents that are already added to the checklist
+  const availableDefaultDocs = DEFAULT_KNOWN_DOCS.filter((d) => !requiredDocs.includes(d))
+  const availableCustomDocs = knownDocs.filter(
+    (d) => !DEFAULT_KNOWN_DOCS.includes(d) && !requiredDocs.includes(d)
+  )
+  const totalAvailableCount = availableDefaultDocs.length + availableCustomDocs.length
 
   return (
     <div className="min-h-screen bg-cpcl-surface pb-24">
@@ -382,7 +399,7 @@ export const TenderCreate: React.FC = () => {
             <div className="space-y-5">
               {/* Controls Container: Select from Catalog + Add Custom Field */}
               <div className="p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
-                {/* 1. Dropdown for Generally Known / Saved Documents */}
+                {/* 1. Dropdown for Generally Known / Saved Documents (Shadcn UI) */}
                 <div>
                   <label className="block text-xs font-mono uppercase tracking-wider font-semibold text-cpcl-navy mb-1.5 flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
@@ -390,50 +407,63 @@ export const TenderCreate: React.FC = () => {
                       Select Standard Document from Catalog
                     </span>
                     <span className="text-[11px] text-slate-500 font-sans font-normal">
-                      {knownDocs.length} templates available
+                      {totalAvailableCount} available to add
                     </span>
                   </label>
                   <div className="flex flex-col sm:flex-row gap-2">
-                    <select
-                      value={selectedKnownDoc}
-                      onChange={(e) => {
-                        setSelectedKnownDoc(e.target.value)
-                        setDocFeedback(null)
-                      }}
-                      className="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-cpcl-navy font-sans"
-                    >
-                      <option value="">-- Choose standard or saved document requirement --</option>
-                      <optgroup label="Official Sovereign & Statutory Certificates">
-                        {DEFAULT_KNOWN_DOCS.map((doc) => {
-                          const isAdded = requiredDocs.includes(doc)
-                          return (
-                            <option key={doc} value={doc} disabled={isAdded}>
-                              {doc} {isAdded ? '✓ (Already in checklist)' : ''}
-                            </option>
-                          )
-                        })}
-                      </optgroup>
-                      {knownDocs.filter((d) => !DEFAULT_KNOWN_DOCS.includes(d)).length > 0 && (
-                        <optgroup label="Custom Saved Requirements (Auto-added from previous entries)">
-                          {knownDocs
-                            .filter((d) => !DEFAULT_KNOWN_DOCS.includes(d))
-                            .map((doc) => {
-                              const isAdded = requiredDocs.includes(doc)
-                              return (
-                                <option key={doc} value={doc} disabled={isAdded}>
-                                  ★ {doc} {isAdded ? '✓ (Already in checklist)' : ''}
-                                </option>
-                              )
-                            })}
-                        </optgroup>
-                      )}
-                    </select>
+                    <div className="flex-1">
+                      <Select
+                        value={selectedKnownDoc}
+                        onValueChange={(val) => {
+                          setSelectedKnownDoc(val)
+                          setDocFeedback(null)
+                        }}
+                        disabled={totalAvailableCount === 0}
+                      >
+                        <SelectTrigger className="bg-white">
+                          <SelectValue
+                            placeholder={
+                              totalAvailableCount === 0
+                                ? 'All catalog documents have been added to this tender'
+                                : '-- Choose standard or saved document requirement --'
+                            }
+                          />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-72">
+                          {availableDefaultDocs.length > 0 && (
+                            <SelectGroup>
+                              <SelectLabel>Official Statutory & Sovereign Certificates</SelectLabel>
+                              {availableDefaultDocs.map((doc) => (
+                                <SelectItem key={doc} value={doc}>
+                                  {doc}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          )}
+
+                          {availableDefaultDocs.length > 0 && availableCustomDocs.length > 0 && (
+                            <SelectSeparator />
+                          )}
+
+                          {availableCustomDocs.length > 0 && (
+                            <SelectGroup>
+                              <SelectLabel>Custom Saved Requirements</SelectLabel>
+                              {availableCustomDocs.map((doc) => (
+                                <SelectItem key={doc} value={doc}>
+                                  ★ {doc}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       disabled={!selectedKnownDoc}
-                      className="w-full sm:w-auto"
+                      className="w-full sm:w-auto shrink-0"
                       onClick={handleAddKnownDoc}
                       leftIcon={<Plus className="w-3.5 h-3.5" />}
                     >

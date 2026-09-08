@@ -1,5 +1,5 @@
 import { initOcrWorker } from "./workers/ocrWorker.js";
-import { initVerificationWorker } from "./workers/verificationWorker.js";
+import { initVerificationWorker, getVerificationWorker } from "./workers/verificationWorker.js";
 import { addOcrJob } from "./queues/ocrQueue.js";
 import { addAiVerificationJob } from "./queues/aiVerificationQueue.js";
 import { isRedisOnline } from "./queues/queueAdapter.js";
@@ -23,4 +23,5 @@ export {
     addAiVerificationJob,
     initOcrWorker,
     initVerificationWorker,
+    getVerificationWorker,
 };

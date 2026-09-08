@@ -118,6 +118,47 @@ function httpPostJson(urlPath, data, timeoutMs = 60000) {
 }
 
 /**
+ * Perform an HTTP GET request to the Python bridge service.
+ */
+function httpGetJson(urlPath, timeoutMs = 10000) {
+    return new Promise((resolve, reject) => {
+        const req = http.get(
+            {
+                host: BRIDGE_HOST,
+                port: BRIDGE_PORT,
+                path: urlPath,
+                timeout: timeoutMs,
+                agent: false,
+            },
+            (res) => {
+                let responseData = "";
+                res.setEncoding("utf8");
+                res.on("data", (chunk) => {
+                    responseData += chunk;
+                });
+                res.on("end", () => {
+                    if (res.statusCode >= 200 && res.statusCode < 300) {
+                        try {
+                            resolve(JSON.parse(responseData));
+                        } catch (err) {
+                            reject(new Error(`Failed to parse bridge JSON response: ${err.message}`));
+                        }
+                    } else {
+                        reject(new Error(`Bridge returned HTTP ${res.statusCode}: ${responseData}`));
+                    }
+                });
+            }
+        );
+
+        req.on("error", (err) => reject(err));
+        req.on("timeout", () => {
+            req.destroy();
+            reject(new Error(`Bridge HTTP GET request timed out after ${timeoutMs}ms`));
+        });
+    });
+}
+
+/**
  * Parse delimited JSON from subprocess stdout.
  */
 function extractDelimitedJson(rawOutput) {
@@ -311,7 +352,6 @@ export async function processBidEndToEnd({
         }
     }
 
-    // Subprocess Fallback
     const res = await executeSubprocess([
         "process-bid",
         "--folder", folderPath,
@@ -323,8 +363,66 @@ export async function processBidEndToEnd({
     return { ...res, execution_mode: "subprocess" };
 }
 
+/**
+ * Fetch detailed diagnostic health from the Python Bridge including Groq key health.
+ */
+export async function getBridgeHealth(timeoutMs = 2000) {
+    const alive = await isBridgeAlive(timeoutMs);
+    if (!alive) return null;
+    try {
+        return await httpGetJson("/health", timeoutMs);
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * List all available test profiles.
+ */
+export async function listTestProfiles() {
+    const alive = await isBridgeAlive(1000);
+    if (alive) {
+        try {
+            return await httpGetJson("/api/v1/profiles/list");
+        } catch {}
+    }
+    const profilesDir = path.join(PROJECT_ROOT, "ai-engine/data/profiles");
+    if (!fs.existsSync(profilesDir)) return { profiles: [] };
+    const dirs = fs.readdirSync(profilesDir).filter((f) => !f.startsWith(".") && fs.statSync(path.join(profilesDir, f)).isDirectory());
+    return { profiles: dirs.sort() };
+}
+
+/**
+ * Trigger evaluation of a specific test profile directly via Python Bridge.
+ */
+export async function runTestProfile(profileName, timeoutMs = 120000) {
+    const alive = await isBridgeAlive(1000);
+    if (alive) {
+        return await httpPostJson(`/api/v1/profiles/run/${profileName}`, {}, timeoutMs);
+    }
+    // Subprocess fallback by reading the profile data files
+    const profilePath = path.join(PROJECT_ROOT, "ai-engine/data/profiles", profileName);
+    const tender = JSON.parse(fs.readFileSync(path.join(profilePath, "tender.json"), "utf8"));
+    const verification = JSON.parse(fs.readFileSync(path.join(profilePath, "verification.json"), "utf8"));
+    const bidderData = JSON.parse(fs.readFileSync(path.join(profilePath, "bidder_documents.json"), "utf8"));
+    const selectedPresets = JSON.parse(fs.readFileSync(path.join(profilePath, "selected_presets.json"), "utf8"));
+
+    return await evaluateCompliance({
+        tenderId: tender.tender_id || "TND-DEFAULT",
+        bidderId: bidderData.bidder_id || "BIDDER-AUTO",
+        bidderName: bidderData.bidder_name || "Test Bidder",
+        tenderText: tender.tender_text || "",
+        selectedLegalPresetIds: selectedPresets,
+        bidderDocuments: bidderData.documents || [],
+        rawApiResponses: verification.verifications || [],
+    });
+}
+
 export default {
     isBridgeAlive,
+    getBridgeHealth,
+    listTestProfiles,
+    runTestProfile,
     extractOcrData,
     evaluateCompliance,
     processBidEndToEnd,

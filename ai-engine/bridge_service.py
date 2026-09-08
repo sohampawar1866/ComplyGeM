@@ -151,7 +151,9 @@ def get_health():
     uptime = time.time() - START_TIME
     tess_path = getattr(pytesseract.pytesseract, "tesseract_cmd", "not configured")
     tess_installed = bool(tess_path and os.path.exists(tess_path))
-    groq_configured = bool(os.getenv("GROQ_API_KEY"))
+    groq_configured = bool(os.getenv("GROQ_API_KEY") or os.getenv("GROQ_API_KEYS"))
+    from agents.key_rotator import get_key_health_status
+    key_health = get_key_health_status()
 
     return {
         "status": "ok",
@@ -167,6 +169,7 @@ def get_health():
             "ready": groq_configured,
             "groq_model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
             "groq_api_key_set": groq_configured,
+            "key_health": key_health,
         },
     }
 
@@ -335,6 +338,49 @@ def process_bid_end_to_end(req: ProcessBidRequest):
         "extracted_documents_count": len(all_docs),
         "registry_verifications_count": len(raw_verifications),
     }
+
+
+# ---------------------------------------------------------------------------
+# Profile Testing Endpoints
+# ---------------------------------------------------------------------------
+
+@app.get("/api/v1/profiles/list")
+def list_test_profiles():
+    profiles_dir = AI_DIR / "data" / "profiles"
+    if not profiles_dir.exists():
+        return {"profiles": []}
+    profiles = [p.name for p in profiles_dir.iterdir() if p.is_dir() and not p.name.startswith(".")]
+    return {"profiles": sorted(profiles)}
+
+
+@app.post("/api/v1/profiles/run/{profile_name}")
+def run_test_profile(profile_name: str):
+    profile_path = AI_DIR / "data" / "profiles" / profile_name
+    if not profile_path.exists():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Test profile '{profile_name}' not found",
+        )
+    with open(profile_path / "tender.json", encoding="utf-8") as f:
+        tender = json.load(f)
+    with open(profile_path / "verification.json", encoding="utf-8") as f:
+        verification = json.load(f)
+    with open(profile_path / "bidder_documents.json", encoding="utf-8") as f:
+        bidder_data = json.load(f)
+    with open(profile_path / "selected_presets.json", encoding="utf-8") as f:
+        selected_presets = json.load(f)
+
+    ai_req = AiEvaluateRequest(
+        tender_id=tender.get("tender_id", "TND-DEFAULT"),
+        bidder_id=bidder_data.get("bidder_id", "BIDDER-AUTO"),
+        bidder_name=bidder_data.get("bidder_name", "Test Bidder"),
+        tender_text=tender.get("tender_text", ""),
+        selected_legal_preset_ids=selected_presets,
+        bidder_documents=bidder_data.get("documents", []),
+        raw_api_responses=verification.get("verifications", []),
+    )
+    return evaluate_compliance(ai_req)
+
 
 
 # ---------------------------------------------------------------------------

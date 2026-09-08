@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "run_id": "RUN-EC90F09117",
+    "run_id": "RUN-18F6F72D9B",
     "tender_id": "TENDER-MOWR-2025-089",
     "bidder_id": "BID-INFR-9902",
     "bidder_name": "ABC Infrastructure Private Limited",
-    "evaluation_timestamp": "2026-09-08T07:55:36.647704+00:00",
-    "pipeline_latency_seconds": 18.5
+    "evaluation_timestamp": "2026-09-08T17:41:57.100626+00:00",
+    "pipeline_latency_seconds": 13.72
   },
   "section_1_legal_requirements": {
     "summary": {
@@ -45,32 +45,32 @@
           "api_returned": "27AABCA1234R1Z5",
           "difference_type": "GENUINE_DATA_CONTRADICTION",
           "resolution": "ESCALATE_TO_OFFICER",
-          "resolution_notes": "The GSTIN mismatch appears to be a typographical error in the bidder's document; however, the official API records are authoritative and cannot be overridden."
+          "resolution_notes": "Discrepancy investigated."
         },
         "investigation_report": {
-          "investigation_id": "INV-241F170E",
+          "investigation_id": "INV-E919B089",
           "trigger": "CONTRADICTION",
           "requirement_id": "LEG_GST",
           "discrepancy_type": "ID_MISMATCH",
           "detected_in_bid": "27AABCA1234R1S2",
           "detected_in_gov_api": "27AABCA1234R1Z5",
           "field_in_question": "GSTIN",
-          "status": "UNRESOLVED",
-          "agent_reasoning": "Compared bidder's declared GSTIN 27AABCA1234R1S2 with GSTN_GOV_API response 27AABCA1234R1Z5.\nReviewed document EV-STRUCT-8E3C0628 which shows gstin 27AABCA1234R1S2 with high confidence.\nNoted that legal name matches in both sources, indicating same entity.\nConsidered possibility of typographical error or outdated document, but no supporting evidence found.\nNo official change of GSTIN reported in API or other verifications.",
+          "status": "ESCALATE",
+          "agent_reasoning": "Compared bidder declared GSTIN 27AABCA1234R1S2 from DOC-L01 page 1 with API response 27AABCA1234R1Z5 from GSTN_GOV_API.\nNoted that all other fields (legal_name, registration_date, gst_status) match between document and API, indicating the entity is the same.\nIdentified that the discrepancy is limited to the last two characters of the GSTIN (S2 vs Z5), suggesting a possible typographical error or outdated document.\nChecked that no other verification steps (Udyam, PAN, MCA21, etc.) provide an alternative GSTIN, confirming the mismatch persists.",
           "evidence_examined": [
-            "VER-P4-01",
-            "EV-STRUCT-3FAFF197",
-            "VER-P4-06",
-            "VER-P4-04",
-            "VER-P4-02",
             "VER-P4-03",
-            "EV-STRUCT-7736F000",
-            "VER-P4-05",
+            "VER-P4-04",
+            "EV-STRUCT-98D7F2EF",
+            "VER-P4-02",
             "VER-P4-07",
-            "EV-STRUCT-8E3C0628"
+            "EV-STRUCT-6338BF35",
+            "VER-P4-06",
+            "VER-P4-01",
+            "EV-STRUCT-1604E0E6",
+            "VER-P4-05"
           ],
-          "findings": "The GSTIN mismatch appears to be a typographical error in the bidder's document; however, the official API records are authoritative and cannot be overridden.",
-          "human_recommendation": "Request the bidder to provide an updated, official GST certificate or a written confirmation of the correct GSTIN, and verify the new information via GSTN_GOV_API.",
+          "findings": "Discrepancy investigated.",
+          "human_recommendation": "Manual review required.",
           "escalate_to_human": true
         },
         "notes": "Mismatch found between bidder documents and official API records."
@@ -103,10 +103,10 @@
           "api_returned": "UDYAM-MH-01-0012345",
           "difference_type": "GENUINE_DATA_CONTRADICTION",
           "resolution": "ESCALATE_TO_OFFICER",
-          "resolution_notes": "Discrepancy investigated."
+          "resolution_notes": "Discrepancy detected between declared Udyam Number (UDYAM-MH-01-001235) and official API (UDYAM-MH-01-0012345)."
         },
         "investigation_report": {
-          "investigation_id": "INV-13B2F9F6",
+          "investigation_id": "INV-8F9ED27F",
           "trigger": "CONTRADICTION",
           "requirement_id": "LEG_UDYAM",
           "discrepancy_type": "ID_MISMATCH",
@@ -114,20 +114,20 @@
           "detected_in_gov_api": "UDYAM-MH-01-0012345",
           "field_in_question": "Udyam Number",
           "status": "ESCALATE",
-          "agent_reasoning": "Reviewed bidder's document EV-STRUCT-54999531 which lists Udyam number as UDYAM-MH-01-001235 with confidence 0.99.\nChecked Udyam API response from VER-P4-02 which returned UDYAM-MH-01-0012345 and confirmed legal name matches exactly.\nNoted that the API number contains an additional digit (0012345) compared to the bidder's number (001235).\nConsidered possibility of a typographical error or OCR misreading in the bidder's document.\nNo other evidence (e.g., alternate documents or official correspondence) was found to support the bidder's number.\nThe Udyam API is the authoritative source for the Udyam registration number.",
+          "agent_reasoning": "LLM investigation failed: Failed to parse InvestigationOutput from completion [{\"requirement_id\": \"LEG_UDYAM\", \"discrepancy_type\": \"ID_MISMATCH\", \"detected_in_bid\": \"UDYAM-MH-01-001235\", \"detected_in_gov_api\": \"UDYAM-MH-01-0012345\", \"field_in_question\": \"Udyam Number\", \"investigation_steps\": [\"Compared bidder's declared Udyam number 'UDYAM-MH-01-001235' with API response 'UDYAM-MH-01-0012345'.\", \"Noted that the API number contains an additional digit (7 digits after the last hyphen) compared to the bidder's number (6 digits).\", \"Reviewed the Udyam registration details returned by the API: enterprise_name matches exactly with the bidder's declared name, and the status is ACTIVE. No other conflicting data found. \", \"Examined the document evidence EV-STRUCT-033EEB64: the OCR confidence for the Udyam number is 0.99, indicating high reliability of the extracted number. No other documents provide a different Udyam number.\"]}, \"findings\", \":\", \"The discrepancy appears to be a typographical error in the bidder\", \"s declaration: the Udyam number in the document is missing one digit compared to the official record. The official API confirms the enterprise name and status, but the ID mismatch cannot be automatically reconciled.\\\",\\\"status\\\":\\\"UNRESOLVED\\\",\\\"escalate_to_human\\\":true,\\\"human_recommendation\\\":\\\"Request the bidder to provide the official Udyam certificate or a corrected declaration confirming the Udyam number \\\"UDYAM-MH-01-0012345\\\". Verify the corrected number against the API to ensure consistency before proceeding.\\\"\"]. Got: 1 validation error for InvestigationOutput\n  Input should be a valid dictionary or instance of InvestigationOutput [type=model_type, input_value=[{'requirement_id': 'LEG_...cy before proceeding.\"'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nFor troubleshooting, visit: https://docs.langchain.com/oss/python/langchain/errors/OUTPUT_PARSING_FAILURE ",
           "evidence_examined": [
-            "EV-STRUCT-2505899B",
-            "VER-P4-01",
-            "EV-STRUCT-54999531",
+            "VER-P4-03",
             "VER-P4-04",
             "VER-P4-02",
-            "VER-P4-03",
-            "VER-P4-05",
+            "EV-STRUCT-033EEB64",
             "VER-P4-07",
-            "VER-P4-06"
+            "VER-P4-06",
+            "VER-P4-01",
+            "EV-STRUCT-8BE92CA2",
+            "VER-P4-05"
           ],
-          "findings": "Discrepancy investigated.",
-          "human_recommendation": "Manual review required.",
+          "findings": "Discrepancy detected between declared Udyam Number (UDYAM-MH-01-001235) and official API (UDYAM-MH-01-0012345).",
+          "human_recommendation": "Request verified documentation from bidder or escalate for officer review.",
           "escalate_to_human": true
         },
         "notes": "Mismatch found between bidder documents and official API records."
@@ -162,7 +162,7 @@
           "resolution_notes": "The mismatch is due to standard abbreviation variation between 'ABC Infrastructure Private Limited' and 'ABC INFRASTRUCTURE PVT LTD'. No entity change or fraud detected."
         },
         "investigation_report": {
-          "investigation_id": "INV-91F4D60A",
+          "investigation_id": "INV-0B181A6D",
           "trigger": "CONTRADICTION",
           "requirement_id": "LEG_PAN",
           "discrepancy_type": "NAME_MISMATCH",
@@ -172,15 +172,15 @@
           "status": "RESOLVED",
           "agent_reasoning": "Compared declared 'ABC Infrastructure Private Limited' with official registry 'ABC INFRASTRUCTURE PVT LTD'. Verified standard abbreviation equivalence ('PVT LTD' vs 'PRIVATE LIMITED'). Records refer to the same legal entity.",
           "evidence_examined": [
-            "VER-P4-01",
-            "EV-STRUCT-4A489605",
+            "VER-P4-03",
             "VER-P4-04",
             "VER-P4-02",
-            "EV-STRUCT-3D115FB9",
-            "VER-P4-03",
-            "VER-P4-05",
+            "EV-STRUCT-DAB9295C",
             "VER-P4-07",
-            "VER-P4-06"
+            "VER-P4-06",
+            "VER-P4-01",
+            "EV-STRUCT-5EF6A93B",
+            "VER-P4-05"
           ],
           "findings": "The mismatch is due to standard abbreviation variation between 'ABC Infrastructure Private Limited' and 'ABC INFRASTRUCTURE PVT LTD'. No entity change or fraud detected.",
           "human_recommendation": "",
@@ -252,30 +252,30 @@
           "api_returned": "0 year(s): []",
           "difference_type": "GENUINE_DATA_CONTRADICTION",
           "resolution": "ESCALATE_TO_OFFICER",
-          "resolution_notes": "The API indicates no ITR filings for the PAN, contradicting the bidder's claim of 3 years. No evidence supports the claim, so the discrepancy remains unresolved."
+          "resolution_notes": "The bidder claims 3 years of ITR filings, but official Income Tax records show no filings for any assessment year. No evidence supports the claimed filings, so the discrepancy cannot be resolved with current data."
         },
         "investigation_report": {
-          "investigation_id": "INV-C5037808",
+          "investigation_id": "INV-68779654",
           "trigger": "CONTRADICTION",
           "requirement_id": "LEG_ITR",
           "discrepancy_type": "INSUFFICIENT_FILINGS",
           "detected_in_bid": "3 years",
           "detected_in_gov_api": "0 year(s): []",
           "field_in_question": "Assessment Years Filed",
-          "status": "ESCALATE",
-          "agent_reasoning": "Compared bidder's declared 3 years of ITR filings with INCOME_TAX_PAN_API response which returned 0 filings.\nVerified PAN AABCA1234R is active and matches entity name 'ABC INFRASTRUCTURE PVT LTD'.\nChecked other verifications (GST, Udyam, MCA21, EPFO) and found no evidence of filings or alternate PANs.\nNo supporting documents (e.g., copies of filed ITRs) were provided in the evidence set.",
+          "status": "UNRESOLVED",
+          "agent_reasoning": "Reviewed bidder declaration of 3 assessment years filed.\nChecked Income Tax PAN API response: PAN active, no ITR filings reported.\nCross\u2011referenced PAN verification (EV\u2011STRUCT\u2011F1CDB58B) confirming PAN number AABCA1234R.\nVerified that GST, Udyam, MCA21, EPFO, and blacklist checks all succeeded, indicating a legitimate entity.\nNoted that the Income Tax verification returned SUCCESS but with zero filings, indicating no records in the system.",
           "evidence_examined": [
-            "EV-STRUCT-4097602B",
-            "VER-P4-01",
+            "VER-P4-03",
             "VER-P4-04",
             "VER-P4-02",
-            "VER-P4-03",
-            "VER-P4-05",
             "VER-P4-07",
-            "VER-P4-06"
+            "VER-P4-06",
+            "VER-P4-01",
+            "VER-P4-05",
+            "EV-STRUCT-F1CDB58B"
           ],
-          "findings": "The API indicates no ITR filings for the PAN, contradicting the bidder's claim of 3 years. No evidence supports the claim, so the discrepancy remains unresolved.",
-          "human_recommendation": "Request official copies of the ITR filings for the last 3 assessment years or an affidavit confirming the filings. If unavailable, consider the bidder non-compliant for this requirement.",
+          "findings": "The bidder claims 3 years of ITR filings, but official Income Tax records show no filings for any assessment year. No evidence supports the claimed filings, so the discrepancy cannot be resolved with current data.",
+          "human_recommendation": "Ask the bidder to provide certified copies of the ITR filings for the claimed assessment years or an affidavit confirming that filings were made. If unavailable, consider rejecting the bid or requiring a penalty clause.",
           "escalate_to_human": true
         },
         "notes": "Mismatch found between bidder documents and official API records."
@@ -308,10 +308,10 @@
           "api_returned": "ABC Infrastructure Private Limited",
           "difference_type": "GENUINE_DATA_CONTRADICTION",
           "resolution": "ESCALATE_TO_OFFICER",
-          "resolution_notes": "Discrepancy investigated."
+          "resolution_notes": "Discrepancy detected between declared Company Name (MCA21) (ABC Private Limited) and official API (ABC Infrastructure Private Limited)."
         },
         "investigation_report": {
-          "investigation_id": "INV-7F91EA07",
+          "investigation_id": "INV-CC891F4E",
           "trigger": "CONTRADICTION",
           "requirement_id": "LEG_MCA21",
           "discrepancy_type": "NAME_MISMATCH",
@@ -319,21 +319,21 @@
           "detected_in_gov_api": "ABC Infrastructure Private Limited",
           "field_in_question": "Company Name (MCA21)",
           "status": "ESCALATE",
-          "agent_reasoning": "Compared bidder's declared company name 'ABC Private Limited' with MCA21 API response 'ABC Infrastructure Private Limited'.\nReviewed Udyam registration which lists legal name as 'ABC Infrastructure Private Limited', matching the MCA21 name exactly.\nIdentified that the bidder's documents use a shortened form, omitting the word 'Infrastructure', which is a common abbreviation practice.",
+          "agent_reasoning": "LLM investigation failed: Failed to parse InvestigationOutput from completion [{\"requirement_id\": \"LEG_MCA21\", \"discrepancy_type\": \"NAME_MISMATCH\", \"detected_in_bid\": \"ABC Private Limited\", \"detected_in_gov_api\": \"ABC Infrastructure Private Limited\", \"field_in_question\": \"Company Name (MCA21)\", \"investigation_steps\": [\"Compared bidder document EV-STRUCT-519CE0C9 showing company_name 'ABC Private Limited' with MCA21 API response 'ABC Infrastructure Private Limited'.\", \"Reviewed Udyam verification [VER-P4-02] which states legal name matches exactly, implying the official legal name is 'ABC Infrastructure Private Limited'.\", \"Noted that the bidder document uses a shortened form lacking the word 'Infrastructure', likely an abbreviation or typographical error.\"]}, \"findings\", \":\", \"The mismatch appears to stem from the bidder using a truncated or abbreviated form of the legal company name in their submitted documents. The Udyam registration confirms the legal name as\", \"ABC Infrastructure Private Limited\", \"matching the MCA21 record. No official name\u2011change or abbreviation documentation is present to conclusively prove that\", \"ABC Private Limited\\\" is an accepted alternate name for the entity.\\\",\\\"status\\\":\\\"UNRESOLVED\\\",\\\"escalate_to_human\\\":true,\\\"human_recommendation\\\":\\\"Request the bidder to provide an affidavit, official correspondence, or updated registration documents that explicitly state that \\\"ABC Private Limited\\\" is an accepted alternate or abbreviated name for \\\"ABC Infrastructure Private Limited\", \"or confirm that the name used in the documents is a typographical error.\"]. Got: 1 validation error for InvestigationOutput\n  Input should be a valid dictionary or instance of InvestigationOutput [type=model_type, input_value=[{'requirement_id': 'LEG_...a typographical error.'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\nFor troubleshooting, visit: https://docs.langchain.com/oss/python/langchain/errors/OUTPUT_PARSING_FAILURE ",
           "evidence_examined": [
-            "VER-P4-01",
-            "EV-STRUCT-2B30DFBD",
+            "VER-P4-03",
             "VER-P4-04",
             "VER-P4-02",
-            "VER-P4-03",
-            "EV-STRUCT-E996DB89",
-            "VER-P4-05",
+            "EV-STRUCT-A9607931",
             "VER-P4-07",
             "VER-P4-06",
-            "EV-STRUCT-EE843513"
+            "VER-P4-01",
+            "EV-STRUCT-519CE0C9",
+            "EV-STRUCT-61BDC5F5",
+            "VER-P4-05"
           ],
-          "findings": "Discrepancy investigated.",
-          "human_recommendation": "Manual review required.",
+          "findings": "Discrepancy detected between declared Company Name (MCA21) (ABC Private Limited) and official API (ABC Infrastructure Private Limited).",
+          "human_recommendation": "Request verified documentation from bidder or escalate for officer review.",
           "escalate_to_human": true
         },
         "notes": "Mismatch found between bidder documents and official API records."
@@ -391,7 +391,7 @@
         "category": "financial",
         "mandatory": true,
         "status": "PASS",
-        "tender_rule": "The bidder must have achieved a minimum average annual financial turnover of Rs. 10.00 Crore during the last three financial years.",
+        "tender_rule": "The bidder must have achieved a minimum average annual financial turnover of Rs. 10.00 Crore during the last three financial years (FY 2022-23, FY 2023-24, and FY 2024-25). Audited financial balance sheets and profit & loss statements certified by a practicing Chartered Accountant must be enclosed.",
         "bidder_extracted_evidence": [
           {
             "field": "turnover_fy2022_23",
@@ -475,17 +475,17 @@
         "name": "Similar Project Experience",
         "category": "experience",
         "mandatory": true,
-        "status": "PARTIAL",
-        "tender_rule": "The bidder shall have successfully executed and completed at least three similar infrastructure projects, each having a contract value of not less than Rs. 2.00 Crore, during the preceding five years ending on the bid submission date.",
+        "status": "FAIL",
+        "tender_rule": "The bidder shall have successfully executed and completed at least three (3) similar infrastructure projects, each having a contract value of not less than Rs. 2.00 Crore, during the preceding five (5) years ending on the bid submission date. Work completion certificates issued by the client authority must be submitted.",
         "bidder_extracted_evidence": [
           {
             "field": "project_1",
             "extracted_number": null,
-            "display_value": "Rs. 35.00 Cr",
+            "display_value": "Rs. 3.50 Cr",
             "project_name": "Highway Widening Project",
-            "client": null,
-            "project_value": 350000000.0,
-            "project_type": "infrastructure",
+            "client": "ABC Infrastructure Private Limited",
+            "project_value": 35000000.0,
+            "project_type": null,
             "completion_date": "2022-10-28",
             "qualifies": true,
             "disqualification_reason": null,
@@ -496,16 +496,16 @@
             "source_document": "DOC-B03",
             "page_number": 1,
             "chunk_id": "DOC-B03-CH-01",
-            "verbatim_text": "Value: Rs. 3,50,00,000. Date of Completion: 28-October-2022."
+            "verbatim_text": "COMPLETION CERTIFICATE. ABC Infrastructure Private Limited completed Highway Widening Project. Value: Rs. 3,50,00,000. Date of Completion: 28-October-2022."
           },
           {
-            "field": "project_1",
+            "field": "project_2",
             "extracted_number": null,
-            "display_value": "Rs. 28.00 Cr",
+            "display_value": "Rs. 2.80 Cr",
             "project_name": "Rural Road Project",
-            "client": null,
-            "project_value": 280000000.0,
-            "project_type": "infrastructure",
+            "client": "ABC Infrastructure Private Limited",
+            "project_value": 28000000.0,
+            "project_type": null,
             "completion_date": "2023-08-14",
             "qualifies": true,
             "disqualification_reason": null,
@@ -516,28 +516,28 @@
             "source_document": "DOC-B05",
             "page_number": 1,
             "chunk_id": "DOC-B05-CH-01",
-            "verbatim_text": "Value: Rs. 2,80,00,000. Date of Completion: 14-August-2023."
+            "verbatim_text": "COMPLETION CERTIFICATE. ABC Infrastructure Private Limited completed Rural Road Project. Value: Rs. 2,80,00,000. Date of Completion: 14-August-2023."
           }
         ],
         "evaluation_calculation": {
           "calculated_average": null,
-          "display_calculated": "2",
+          "display_calculated": "0",
           "required_threshold": 3.0,
           "display_threshold": "3",
           "operator": null,
           "condition_met": false,
-          "qualifying_projects_found": 2,
+          "qualifying_projects_found": 0,
           "required_projects_count": 3,
           "shortfall": null,
           "score_awarded": 0.0,
           "score_max": 0.0
         },
         "investigation_report": null,
-        "notes": "2 of 3 required qualifying projects found. "
+        "notes": "0 of 3 required qualifying projects found. Non-qualifying: 2 project(s)."
       },
       {
         "requirement_id": "TEC_ISO9001",
-        "name": "ISO 9001:2015 Certification",
+        "name": "Technical Quality Certification",
         "category": "technical",
         "mandatory": true,
         "status": "VERIFICATION_UNAVAILABLE",
@@ -561,7 +561,27 @@
             "source_document": "DOC-B09",
             "page_number": 1,
             "chunk_id": "DOC-B09-CH-01",
-            "verbatim_text": "Valid through: 30-April-2027."
+            "verbatim_text": "ISO 9001:2015 Quality Management System Certificate. Issued to ABC Infrastructure Private Limited by TUV SUD India. Valid through: 30-April-2027."
+          },
+          {
+            "field": "certification_agency",
+            "extracted_number": null,
+            "display_value": "TUV SUD India",
+            "project_name": null,
+            "client": null,
+            "project_value": null,
+            "project_type": null,
+            "completion_date": null,
+            "qualifies": null,
+            "disqualification_reason": null,
+            "certification_body": null,
+            "standard": null,
+            "certificate_number": null,
+            "expiry_date": null,
+            "source_document": "DOC-B09",
+            "page_number": 1,
+            "chunk_id": "DOC-B09-CH-01",
+            "verbatim_text": "ISO 9001:2015 Quality Management System Certificate. Issued to ABC Infrastructure Private Limited by TUV SUD India. Valid through: 30-April-2027."
           }
         ],
         "evaluation_calculation": null,
@@ -584,8 +604,8 @@
       "passed_checks": 3,
       "discrepancies_resolved": 1,
       "genuine_contradictions": 5,
-      "missing_mandatory_documents": 0,
-      "high_priority_flags_count": 12
+      "missing_mandatory_documents": 1,
+      "high_priority_flags_count": 13
     },
     "high_priority_flags": [
       {
@@ -624,19 +644,24 @@
         "message": "Verification unavailable for Startup India / DPIIT Recognition (LEG_STARTUP)."
       },
       {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "EXP_SIMILAR_PROJ",
+        "message": "Similar Project Experience (EXP_SIMILAR_PROJ) is a mandatory requirement but has a FAIL status."
+      },
+      {
         "flag_type": "MANUAL_VERIFICATION_NEEDED",
         "requirement_id": "TEC_ISO9001",
-        "message": "Verification unavailable for ISO 9001:2015 Certification (TEC_ISO9001)."
+        "message": "Verification unavailable for Technical Quality Certification (TEC_ISO9001)."
+      },
+      {
+        "flag_type": "INVESTIGATION_ESCALATED",
+        "requirement_id": "LEG_GST",
+        "message": "Investigation for LEG_GST (GSTIN) escalated for human review."
       },
       {
         "flag_type": "INVESTIGATION_ESCALATED",
         "requirement_id": "LEG_UDYAM",
         "message": "Investigation for LEG_UDYAM (Udyam Number) escalated for human review."
-      },
-      {
-        "flag_type": "INVESTIGATION_ESCALATED",
-        "requirement_id": "LEG_ITR",
-        "message": "Investigation for LEG_ITR (Assessment Years Filed) escalated for human review."
       },
       {
         "flag_type": "INVESTIGATION_ESCALATED",
@@ -650,86 +675,96 @@
       }
     ],
     "critic_report": {
-      "decision": "VALID",
+      "decision": "FLAG_FOR_HUMAN_REVIEW",
       "checks_performed": [
         {
-          "check": "Overall verdict and score match ground truth",
+          "check": "Narrative correctly states the status of LEG_GST",
           "result": "PASS",
-          "detail": "Narrative states HOLD FOR VERIFICATION with Score 10.0/40.0 (25.0%), which matches the ground\u2011truth scores."
+          "detail": "Narrative reports a GSTIN mismatch (CONTRADICTION), matching the compliance result."
         },
         {
-          "check": "Narrative correctly states status of LEG_EPFO",
+          "check": "Narrative correctly states the status of LEG_UDYAM",
           "result": "PASS",
-          "detail": "Narrative says EPFO Registration was successfully verified; ground truth status is PASS."
+          "detail": "Narrative reports a Udyam number mismatch (CONTRADICTION), matching the compliance result."
         },
         {
-          "check": "Narrative correctly states status of LEG_BLACKLIST",
-          "result": "PASS",
-          "detail": "Narrative says Blacklisting/Debarment Check passed; ground truth status is PASS."
+          "check": "Narrative correctly states the status of LEG_PAN",
+          "result": "FAIL",
+          "detail": "Narrative claims the PAN name variation has been \"resolved as a standard abbreviation difference,\" a claim not present in the structured data."
         },
         {
-          "check": "Narrative correctly states status of FIN_TURNOVER",
+          "check": "Narrative correctly states the status of LEG_EPFO",
           "result": "PASS",
-          "detail": "Narrative notes financial turnover met required threshold; ground truth status is PASS with average Rs. 14.57\u202fCr >= Rs.10\u202fCr."
+          "detail": "Narrative lists EPFO as satisfied (PASS), matching the result."
         },
         {
-          "check": "Narrative correctly reports contradiction for LEG_GST",
+          "check": "Narrative correctly states the status of LEG_ESIC",
           "result": "PASS",
-          "detail": "Narrative describes GSTIN mismatch; ground truth status is CONTRADICTION."
+          "detail": "Narrative notes verification unavailable, matching VERIFICATION_UNAVAILABLE."
         },
         {
-          "check": "Narrative correctly reports contradiction for LEG_UDYAM",
+          "check": "Narrative correctly states the status of LEG_ITR",
           "result": "PASS",
-          "detail": "Narrative describes Udyam number mismatch; ground truth status is CONTRADICTION."
+          "detail": "Narrative reports absence of filed returns (CONTRADICTION), matching the result."
         },
         {
-          "check": "Narrative correctly reports contradiction for LEG_PAN",
+          "check": "Narrative correctly states the status of LEG_MCA21",
           "result": "PASS",
-          "detail": "Narrative mentions entity name variation (resolved as abbreviation difference); ground truth status is CONTRADICTION, and the narrative still flags it as a critical mismatch."
+          "detail": "Narrative reports company name mismatch (CONTRADICTION), matching the result."
         },
         {
-          "check": "Narrative correctly reports contradiction for LEG_ITR",
+          "check": "Narrative correctly states the status of LEG_BLACKLIST",
           "result": "PASS",
-          "detail": "Narrative states ITR filings are contradicted by API; ground truth status is CONTRADICTION."
+          "detail": "Narrative lists Blacklisting check as passed, matching the result."
         },
         {
-          "check": "Narrative correctly reports contradiction for LEG_MCA21",
+          "check": "Narrative correctly states the status of LEG_STARTUP",
           "result": "PASS",
-          "detail": "Narrative notes company name mismatch; ground truth status is CONTRADICTION."
+          "detail": "Narrative notes verification unavailable, matching VERIFICATION_UNAVAILABLE."
         },
         {
-          "check": "Narrative correctly reports partial status for EXP_SIMILAR_PROJ",
+          "check": "Narrative correctly states the status of FIN_TURNOVER",
           "result": "PASS",
-          "detail": "Narrative says only 2 of 3 required projects were found; ground truth status is PARTIAL with Calculated=2, Threshold=3."
+          "detail": "Narrative treats Financial Turnover as satisfied (PASS); ground truth shows PASS with average Rs. 14.57\u202fCr."
         },
         {
-          "check": "Narrative correctly reports verification unavailable for TEC_ISO9001",
+          "check": "Narrative correctly states the status of EXP_SIMILAR_PROJ",
           "result": "PASS",
-          "detail": "Narrative says ISO 9001:2015 certification could not be verified; ground truth status is VERIFICATION_UNAVAILABLE."
+          "detail": "Narrative reports 0 qualifying projects (FAIL), matching the result."
         },
         {
-          "check": "No numeric inaccuracies",
+          "check": "Narrative correctly states the status of TEC_ISO9001",
           "result": "PASS",
-          "detail": "All numeric values (score, percentage, turnover) align with ground truth."
+          "detail": "Narrative notes verification unavailable, matching VERIFICATION_UNAVAILABLE."
         },
         {
-          "check": "No omission of mandatory failures",
+          "check": "Numeric values (score, turnover) are accurate",
           "result": "PASS",
-          "detail": "All mandatory failures (LEG_GST, LEG_PAN, LEG_ITR, LEG_MCA21, EXP_SIMILAR_PROJ) are mentioned."
+          "detail": "Score 10.0/40.0 (25.0%) and turnover Rs. 14.57\u202fCr match ground\u2011truth calculations."
         },
         {
-          "check": "No citation errors",
+          "check": "Narrative omits any mandatory failures",
           "result": "PASS",
-          "detail": "All requirement IDs referenced in the narrative match those in the compliance results."
+          "detail": "All mandatory failures (GST, PAN, ITR, MCA21, EXP_SIMILAR_PROJ) are mentioned."
         },
         {
-          "check": "CONTRADICTION enforcement satisfied",
+          "check": "Narrative gives false negative recommendation (DISQUALIFY/REJECT) when mandatory requirements passed",
           "result": "PASS",
-          "detail": "Since several requirements have status CONTRADICTION, the narrative correctly recommends HOLD_FOR_VERIFICATION."
+          "detail": "Recommendation is HOLD_FOR_VERIFICATION, appropriate given contradictions."
+        },
+        {
+          "check": "Citation/reference IDs are correct",
+          "result": "PASS",
+          "detail": "All requirement IDs referenced correctly."
+        },
+        {
+          "check": "CONTRADICTION enforcement (must be HOLD_FOR_VERIFICATION)",
+          "result": "PASS",
+          "detail": "Presence of CONTRADICTION statuses and narrative verdict HOLD_FOR_VERIFICATION are consistent."
         }
       ],
-      "notes": "Narrative is factually grounded, accurate, and complies with all validation rules."
+      "notes": "Narrative contains a factual hallucination regarding PAN name variation resolution, requiring human review."
     },
-    "executive_narrative": "Executive Evaluation Summary:\nBidder: ABC Infrastructure Private Limited | Tender: TENDER-MOWR-2025-089\nOverall Verdict: HOLD FOR VERIFICATION | Score: 10.0/40.0 (25.0%)\n\nVerified Statutory Credentials: EPFO Registration (LEG_EPFO), Blacklisting / Debarment Check (LEG_BLACKLIST), and Financial Turnover (FIN_TURNOVER) were successfully verified against the respective government portals and met the required thresholds.\n\nCritical Contradictions & Portal Mismatches: The bidder\u2019s submission contains several discrepancies. Valid GST Registration (LEG_GST) shows a GSTIN mismatch (declared '27AABCA1234R1S2' vs API '27AABCA1234R1Z5'). Udyam (MSME) Registration (LEG_UDYAM) also mismatches (declared 'UDYAM-MH-01-001235' vs API 'UDYAM-MH-01-0012345'). PAN Verification (LEG_PAN) had an entity name variation, though the investigation resolved it as a standard abbreviation difference. Income Tax Compliance (ITR Filing) (LEG_ITR) is contradicted by the API, which shows zero filings against the declared three years. MCA21 Company Registration (LEG_MCA21) shows a company name mismatch between the bidder\u2019s declaration and the MCA records.\n\nTechnical Shortfalls & Committee Recommendations: The bidder failed to meet the mandatory threshold of 60.0% and scored only 25.0%. Key shortfalls include incomplete Similar Project Experience (EXP_SIMILAR_PROJ) \u2013 only 2 of the required 3 qualifying projects were identified, and ISO 9001:2015 Certification (TEC_ISO9001) could not be verified. The committee is advised to: 1) Request updated, official GST and Udyam certificates and re\u2011verify via GSTN_GOV_API and Udyam API; 2) Obtain official ITR filings or a sworn affidavit for the last three assessment years; 3) Conduct a manual review of the MCA21 registration details; 4) Verify the ISO 9001:2015 certification through the certifying body; 5) Re\u2011evaluate the bidder\u2019s eligibility once all discrepancies are resolved, or consider the bidder non\u2011compliant if any critical requirement remains unmet."
+    "executive_narrative": "Executive Evaluation Summary:\nBidder: ABC Infrastructure Private Limited | Tender: TENDER-MOWR-2025-089\nOverall Verdict: HOLD FOR VERIFICATION | Score: 10.0/40.0 (25.0%)\n\nVerified Statutory Credentials: The bidder has successfully satisfied the following statutory requirements with verified portal status: EPFO Registration (LEG_EPFO), Blacklisting / Debarment Check (LEG_BLACKLIST), and Financial Turnover (FIN_TURNOVER).\n\nCritical Contradictions & Portal Mismatches: The evaluation identified several contradictions between the bidder\u2019s submitted documents and official government registries. Valid GST Registration (LEG_GST) shows a GSTIN mismatch (declared '27AABCA1234R1S2' versus API '27AABCA1234R1Z5'). Udyam (MSME) Registration (LEG_UDYAM) also exhibits a discrepancy in the Udyam Number (declared 'UDYAM-MH-01-001235' versus API 'UDYAM-MH-01-0012345'). PAN Verification (LEG_PAN) reveals a name variation (declared 'ABC Infrastructure Private Limited' versus API 'ABC INFRASTRUCTURE PVT LTD'), which has been resolved as a standard abbreviation difference. Income Tax Compliance (ITR Filing) (LEG_ITR) indicates a complete absence of filed returns in the official records, contradicting the bidder\u2019s claim of three years of filings. MCA21 Company Registration (LEG_MCA21) shows a company name mismatch (declared 'ABC Private Limited' versus API 'ABC Infrastructure Private Limited'). Verification for ESIC Registration (LEG_ESIC) and Startup India / DPIIT Recognition (LEG_STARTUP) was unavailable, preventing confirmation of compliance.\n\nTechnical Shortfalls & Committee Recommendations: The bidder failed to meet the Similar Project Experience (EXP_SIMILAR_PROJ) criterion, achieving 0 qualifying projects against the required 3, and the ISO 9001 Technical Quality Certification (TEC_ISO9001) could not be verified. Mandatory requirements such as Valid GST Registration (LEG_GST), PAN Verification (LEG_PAN), Income Tax Compliance (LEG_ITR), MCA21 Company Registration (LEG_MCA21), and Similar Project Experience (EXP_SIMILAR_PROJ) were not satisfied. The procurement committee is advised to: 1) Escalate the GST, Udyam, MCA21, and ITR discrepancies for officer review and request the bidder to provide certified copies or affidavits; 2) Verify the ESIC and Startup recognitions through alternative channels; 3) Consider rejecting the bid or imposing a penalty clause if the bidder cannot furnish the required documentation; 4) Reassess the bid after resolution of all mandatory failures, as the current score of 25.0% falls well below the 60.0% qualifying threshold."
   }
 }

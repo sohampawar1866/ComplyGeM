@@ -211,4 +211,8 @@ export async function initVerificationWorker() {
     return verificationWorkerInstance;
 }
 
+export function getVerificationWorker() {
+    return verificationWorkerInstance;
+}
+
 export { verificationWorkerInstance as verificationWorker };

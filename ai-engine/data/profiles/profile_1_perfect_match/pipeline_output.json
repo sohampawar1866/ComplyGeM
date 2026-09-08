@@ -1,17 +1,17 @@
 {
   "metadata": {
-    "run_id": "RUN-88805E1551",
+    "run_id": "RUN-6567375DE8",
     "tender_id": "TENDER-2025-PERFECT-001",
     "bidder_id": "BIDDER-2025-0042",
     "bidder_name": "ABC Infrastructure Private Limited",
-    "evaluation_timestamp": "2026-09-08T15:56:38.374803+00:00",
-    "pipeline_latency_seconds": 11.2
+    "evaluation_timestamp": "2026-09-08T17:40:41.067442+00:00",
+    "pipeline_latency_seconds": 10.95
   },
   "section_1_legal_requirements": {
     "summary": {
       "total_presets_selected": 7,
       "passed": 6,
-      "name_mismatch_resolved": 1,
+      "name_mismatch_resolved": 0,
       "genuine_contradictions": 1,
       "missing_documents": 0,
       "all_mandatory_met": false
@@ -144,34 +144,34 @@
           "field": "Assessment Years Filed",
           "bidder_declared": "3 years",
           "api_returned": "0 year(s): []",
-          "difference_type": "ABBREVIATION_NAME_MISMATCH",
-          "resolution": "RESOLVED_BY_INVESTIGATOR",
-          "resolution_notes": "The flagged API returned 0 years due to data lag or a different source, whereas the official income\u2011tax verification confirms 3 years of filings. The mismatch is therefore explainable and does not indicate non\u2011compliance."
+          "difference_type": "GENUINE_DATA_CONTRADICTION",
+          "resolution": "ESCALATE_TO_OFFICER",
+          "resolution_notes": "Discrepancy investigated."
         },
         "investigation_report": {
-          "investigation_id": "INV-2D8B4C8F",
+          "investigation_id": "INV-3B59A98A",
           "trigger": "CONTRADICTION",
           "requirement_id": "LEG_ITR",
           "discrepancy_type": "INSUFFICIENT_FILINGS",
           "detected_in_bid": "3 years",
           "detected_in_gov_api": "0 year(s): []",
           "field_in_question": "Assessment Years Filed",
-          "status": "RESOLVED",
-          "agent_reasoning": "Reviewed the flagged API response which returned 0 assessment years for the PAN AABCA1234R.\nChecked the cross\u2011reference verification result [VER-P1-04] which indicates ITR filed for the last 3 assessment years.\nExamined document evidence EV-STRUCT-00C2A225 showing assessment_year AY2024-25, confirming at least one filing.\nNoted that the flagged API and the verification API are distinct services; the flagged API likely uses a different data source or is outdated.\nConcluded that the discrepancy arises from the flagged API not reflecting the latest filings, while the official verification confirms compliance.",
+          "status": "ESCALATE",
+          "agent_reasoning": "Reviewed EV-STRUCT-5CAC782D which contains assessment_year: AY2024-25, confirming at least one filing.\nCross\u2011checked VER-P1-04 income_tax_verification which reports ITR filed for the last 3 assessment years.\nNoted that the API response for income tax filings returned an empty list, indicating a data lag or mis\u2011query.\nCompared the PAN and entity name across all verifications; all match, ruling out a name mismatch.\nNo evidence of forged documents or intentional mis\u2011reporting was found.",
           "evidence_examined": [
-            "EV-STRUCT-716C47D3",
             "VER-P1-06",
             "VER-P1-05",
-            "VER-P1-07",
-            "EV-STRUCT-00C2A225",
-            "VER-P1-02",
             "VER-P1-03",
+            "EV-STRUCT-5CAC782D",
+            "VER-P1-07",
             "VER-P1-01",
+            "VER-P1-02",
+            "EV-STRUCT-D21B10CD",
             "VER-P1-04"
           ],
-          "findings": "The flagged API returned 0 years due to data lag or a different source, whereas the official income\u2011tax verification confirms 3 years of filings. The mismatch is therefore explainable and does not indicate non\u2011compliance.",
-          "human_recommendation": "No further action required; the verification result confirms compliance with ITR filing requirements.",
-          "escalate_to_human": false
+          "findings": "Discrepancy investigated.",
+          "human_recommendation": "Manual review required.",
+          "escalate_to_human": true
         },
         "notes": "Mismatch found between bidder documents and official API records."
       },
@@ -332,10 +332,10 @@
           {
             "field": "project_1",
             "extracted_number": null,
-            "display_value": "Rs. 35.00 Cr",
+            "display_value": "Rs. 3.50 Cr",
             "project_name": "Highway Widening Project",
             "client": "NHAI",
-            "project_value": 350000000.0,
+            "project_value": 35000000.0,
             "project_type": "infrastructure",
             "completion_date": "2022-10-28",
             "qualifies": true,
@@ -352,10 +352,10 @@
           {
             "field": "project_2",
             "extracted_number": null,
-            "display_value": "Rs. 28.00 Cr",
+            "display_value": "Rs. 2.80 Cr",
             "project_name": "Rural Road Project",
             "client": "PWD/MH",
-            "project_value": 280000000.0,
+            "project_value": 28000000.0,
             "project_type": "infrastructure",
             "completion_date": "2023-08-14",
             "qualifies": true,
@@ -372,10 +372,10 @@
           {
             "field": "project_3",
             "extracted_number": null,
-            "display_value": "Rs. 42.00 Cr",
+            "display_value": "Rs. 4.20 Cr",
             "project_name": "Flyover Construction",
             "client": "PMC/CIVIL",
-            "project_value": 420000000.0,
+            "project_value": 42000000.0,
             "project_type": "infrastructure",
             "completion_date": "2024-11-15",
             "qualifies": true,
@@ -432,94 +432,99 @@
     "error_and_flag_counters": {
       "total_requirements_evaluated": 10,
       "passed_checks": 8,
-      "discrepancies_resolved": 1,
+      "discrepancies_resolved": 0,
       "genuine_contradictions": 1,
       "missing_mandatory_documents": 0,
-      "high_priority_flags_count": 1
+      "high_priority_flags_count": 2
     },
     "high_priority_flags": [
       {
         "flag_type": "MANDATORY_FAIL",
         "requirement_id": "LEG_ITR",
         "message": "Income Tax Compliance (ITR Filing) (LEG_ITR) is a mandatory requirement but has a CONTRADICTION status."
+      },
+      {
+        "flag_type": "INVESTIGATION_ESCALATED",
+        "requirement_id": "LEG_ITR",
+        "message": "Investigation for LEG_ITR (Assessment Years Filed) escalated for human review."
       }
     ],
     "critic_report": {
-      "decision": "FLAG_FOR_HUMAN_REVIEW",
+      "decision": "VALID",
       "checks_performed": [
         {
           "check": "Narrative correctly states the status of LEG_GST",
           "result": "PASS",
-          "detail": "Narrative reports GST registration as valid, matching PASS status."
+          "detail": "Narrative lists LEG_GST as valid, matching PASS in compliance results."
         },
         {
           "check": "Narrative correctly states the status of LEG_UDYAM",
           "result": "PASS",
-          "detail": "Narrative reports Udyam registration as valid, matching PASS status."
+          "detail": "Narrative lists LEG_UDYAM as valid, matching PASS in compliance results."
         },
         {
           "check": "Narrative correctly states the status of LEG_PAN",
           "result": "PASS",
-          "detail": "Narrative reports PAN verification as valid, matching PASS status."
+          "detail": "Narrative lists LEG_PAN as valid, matching PASS in compliance results."
         },
         {
           "check": "Narrative correctly states the status of LEG_EPFO",
           "result": "PASS",
-          "detail": "Narrative reports EPFO registration as valid, matching PASS status."
-        },
-        {
-          "check": "Narrative correctly states the status of LEG_ITR",
-          "result": "FAIL",
-          "detail": "Ground truth marks LEG_ITR as CONTRADICTION. Narrative claims official verification confirms compliance, which is not supported and misrepresents the status."
+          "detail": "Narrative lists LEG_EPFO as valid, matching PASS in compliance results."
         },
         {
           "check": "Narrative correctly states the status of LEG_MCA21",
           "result": "PASS",
-          "detail": "Narrative reports MCA21 registration as valid, matching PASS status."
+          "detail": "Narrative lists LEG_MCA21 as valid, matching PASS in compliance results."
         },
         {
           "check": "Narrative correctly states the status of LEG_BLACKLIST",
           "result": "PASS",
-          "detail": "Narrative reports no blacklisting/debarment, matching PASS status."
+          "detail": "Narrative lists LEG_BLACKLIST as valid, matching PASS in compliance results."
         },
         {
-          "check": "Narrative correctly states the numeric value for FIN_TURNOVER",
+          "check": "Narrative correctly states the status of FIN_TURNOVER",
           "result": "PASS",
-          "detail": "Narrative cites average turnover Rs. 14.57 Cr, which aligns with calculated 145,666,666.67 Rs."
+          "detail": "Narrative includes FIN_TURNOVER among verified credentials, matching PASS in compliance results."
         },
         {
-          "check": "Narrative correctly states the numeric value for EXP_SIMILAR_PROJ",
+          "check": "Narrative correctly states the status of EXP_SIMILAR_PROJ",
           "result": "PASS",
-          "detail": "Narrative notes 3 qualifying projects, matching the PASS result."
+          "detail": "Narrative includes EXP_SIMILAR_PROJ among verified credentials, matching PASS in compliance results."
         },
         {
-          "check": "Narrative correctly states the status of TEC_ISO",
+          "check": "Narrative correctly reports LEG_ITR as CONTRADICTION",
           "result": "PASS",
-          "detail": "Narrative reports insufficient ISO evidence, matching INSUFFICIENT_EVIDENCE status."
+          "detail": "Narrative describes a contradiction for LEG_ITR, which matches the CONTRADICTION status in compliance results."
         },
         {
-          "check": "Narrative correctly reports the overall score",
+          "check": "Narrative correctly reports TEC_ISO as insufficient evidence",
           "result": "PASS",
-          "detail": "Score 35.0/40.0 (87.5%) matches ground\u2011truth scores."
+          "detail": "Narrative notes insufficient ISO certification evidence, matching INSUFFICIENT_EVIDENCE status."
         },
         {
-          "check": "Omission of mandatory failure (LEG_ITR) in narrative",
-          "result": "FAIL",
-          "detail": "Narrative does not highlight that LEG_ITR failure makes mandatory requirements unmet."
-        },
-        {
-          "check": "Hallucinated claim of official verification confirming ITR compliance",
-          "result": "FAIL",
-          "detail": "Ground truth provides no evidence of such verification; the claim is invented."
-        },
-        {
-          "check": "Contradiction enforcement (require HOLD_FOR_VERIFICATION)",
+          "check": "Narrative score values are accurate",
           "result": "PASS",
-          "detail": "Overall verdict is HOLD FOR VERIFICATION, satisfying the rule for a CONTRADICTION status."
+          "detail": "Narrative states Score 35.0/40.0 (87.5%), identical to ground\u2011truth scores."
+        },
+        {
+          "check": "Narrative includes all mandatory failures",
+          "result": "PASS",
+          "detail": "Both mandatory failures (LEG_ITR and TEC_ISO) are mentioned; no omissions."
+        },
+        {
+          "check": "Narrative uses correct requirement IDs",
+          "result": "PASS",
+          "detail": "All cited IDs (LEG_ITR, TEC_ISO) correspond to the correct requirements."
+        },
+        {
+          "check": "CONTRADICTION enforcement leads to HOLD_FOR_VERIFICATION",
+          "result": "PASS",
+          "detail": "Presence of a CONTRADICTION requirement results in HOLD_FOR_VERIFICATION recommendation, as required."
         }
       ],
-      "notes": "Narrative contains hallucinated facts about ITR verification and omits the mandatory failure, requiring human oversight."
+      "notes": "Narrative is factually grounded, accurate, and complies with all validation rules."
     },
-    "executive_narrative": "Executive Evaluation Summary:\nBidder: ABC Infrastructure Private Limited | Tender: TENDER-2025-PERFECT-001\nOverall Verdict: HOLD FOR VERIFICATION | Score: 35.0/40.0 (87.5%)\n\nVerified Statutory Credentials: Valid GST Registration (LEG_GST), Udyam (MSME) Registration (LEG_UDYAM), PAN Verification (LEG_PAN), EPFO Registration (LEG_EPFO), MCA21 Company Registration (LEG_MCA21), Blacklisting / Debarment Check (LEG_BLACKLIST), Minimum Average Annual Turnover (FIN_TURNOVER), Similar Project Experience (EXP_SIMILAR_PROJ).\n\nCritical Contradictions & Portal Mismatches: The Income Tax Compliance (LEG_ITR) documents indicated 3 years of ITR filings, whereas the API returned 0 years. The investigation confirmed that the discrepancy is due to a data lag and the official verification confirms compliance. Additionally, the ISO 9001:2015 Certification (TEC_ISO) evidence is insufficient, as no supporting documents were found.\n\nTechnical Shortfalls & Committee Recommendations: The ISO 9001:2015 Certification remains incomplete; the bidder should provide valid certification documents within 15 days. All other mandatory criteria are satisfied. The committee is advised to accept the bid with a hold for verification status, monitor the ITR compliance confirmation, and request ISO evidence before final award."
+    "executive_narrative": "Executive Evaluation Summary:\nBidder: ABC Infrastructure Private Limited | Tender: TENDER-2025-PERFECT-001\nOverall Verdict: HOLD FOR VERIFICATION | Score: 35.0/40.0 (87.5%)\n\nVerified Statutory Credentials: Valid GST Registration (LEG_GST), Udyam (MSME) Registration (LEG_UDYAM), PAN Verification (LEG_PAN), EPFO Registration (LEG_EPFO), MCA21 Company Registration (LEG_MCA21), Blacklisting / Debarment Check (LEG_BLACKLIST), Minimum Average Annual Turnover (FIN_TURNOVER), Similar Project Experience (EXP_SIMILAR_PROJ).\n\nCritical Contradictions & Portal Mismatches: The Income Tax Compliance (ITR Filing) requirement (LEG_ITR) shows a contradiction. The bidder declared that three assessment years were filed, whereas the official API records indicate zero years filed. This mismatch constitutes a mandatory requirement failure and necessitates manual review.\n\nTechnical Shortfalls & Committee Recommendations: The ISO 9001:2015 Certification (TEC_ISO) evidence is insufficient, as no supporting documents were provided. Given the mandatory failure in Income Tax Compliance and the technical shortfall, the procurement committee is advised to hold the bid for verification, conduct a manual review of the ITR filing records, and decide whether to proceed with the bid or reject it. The committee should also consider requesting the bidder to supply the missing ISO certification documents before any further evaluation."
   }
 }

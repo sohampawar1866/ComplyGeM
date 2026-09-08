@@ -14,13 +14,13 @@ export const api = axios.create({
   timeout: 10000,
 })
 
-// Local Storage Keys for self-contained mock fallback mode (Bumped to v2 to invalidate cached legacy dashes)
+// Local Storage Keys for self-contained mock fallback mode (Bumped to v3 for clean terminology)
 export const STORAGE_KEYS = {
-  USER: 'complygem_user_v2',
-  TENDERS: 'complygem_tenders_v2',
-  BIDS: 'complygem_bids_v2',
-  REPORTS: 'complygem_reports_v2',
-  AUDIT_LOGS: 'complygem_audit_logs_v2',
+  USER: 'complygem_user_v3',
+  TENDERS: 'complygem_tenders_v3',
+  BIDS: 'complygem_bids_v3',
+  REPORTS: 'complygem_reports_v3',
+  AUDIT_LOGS: 'complygem_audit_logs_v3',
 }
 
 // Dash & special character sanitizer ensuring clean standard hyphens/colons
@@ -319,7 +319,7 @@ export const INITIAL_REPORTS: Record<string, ComplianceReport> = {
       gstin: '33AABCA9876Q1Z2',
       pan: 'AABCA9876Q',
       udyam: 'UDYAM-TN-03-0012988',
-      turnover: 32000000, // OCR Extracted from CA report shows ₹3.2 Cr, but declared ₹6.5 Cr!
+      turnover: 32000000, // Extracted from CA report shows ₹3.2 Cr, but declared ₹6.5 Cr!
       turnover_fy: 'FY 2024-25',
       ca_membership_no: '091234',
       ca_udinn: '25091234INVALID001',
@@ -357,7 +357,7 @@ export const INITIAL_REPORTS: Record<string, ComplianceReport> = {
         gov_record: 'ITR-6 Audited Revenue: ₹3,18,50,000',
         severity: 'CRITICAL',
         description:
-          'CRITICAL MISMATCH: Declared turnover (₹6.5 Cr) exceeds audited financial statement extracted by OCR (₹3.2 Cr). Fails tender minimum turnover threshold of ₹5.0 Cr.',
+          'CRITICAL MISMATCH: Declared turnover (₹6.5 Cr) exceeds verified audited financial statements (₹3.2 Cr). Fails tender minimum turnover threshold of ₹5.0 Cr.',
       },
       {
         field: 'Make in India (MII) Local Content %',
@@ -792,7 +792,7 @@ export const apiClient = {
         gstin: newBid.gstin,
         pan: newBid.pan,
         udyam: newBid.udyam_registration,
-        turnover: declaredTurnover * 0.9, // slight mock delta to illustrate OCR
+        turnover: declaredTurnover * 0.9, // slight delta for verification simulation
         turnover_fy: 'FY 2024-25',
         ca_membership_no: '098112',
         ca_udinn: '25098112BHJK1234',

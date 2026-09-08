@@ -7,8 +7,6 @@ import {
   LogOut,
   Menu,
   X,
-  FileText,
-  User,
 } from 'lucide-react'
 
 export const Header: React.FC = () => {

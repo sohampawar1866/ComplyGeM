@@ -470,27 +470,27 @@ export const BidReviewWorkbench: React.FC = () => {
               </table>
             </div>
 
-            {/* Document OCR Coordinate Visualizer Placeholder */}
+            {/* Scanned Document Highlights */}
             <div className="mt-6 p-4 bg-slate-50 border border-slate-200 rounded-2xl">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-mono text-[10px] uppercase font-bold text-slate-500">
                   Scanned Document Fields &amp; Key Highlights
                 </span>
                 <span className="text-[10px] font-mono text-emerald-600">
-                  Extraction Confidence: 99.1%
+                  Verification Status: High Confidence
                 </span>
               </div>
               <div className="bg-white border border-slate-300 rounded-xl p-4 font-mono text-[11px] text-slate-600 leading-relaxed">
                 <div className="p-1 bg-red-50 rounded inline-block text-[#de2d26] font-semibold mb-1">
-                  [BOX 410, 220, 890, 250] - Legal Name: "APEX PIPING AND VALVES INDIA PRIVATE LIMITED"
+                  [Certificate Header] - Legal Name: "APEX PIPING AND VALVES INDIA PRIVATE LIMITED"
                 </div>
                 <br />
                 <div className="p-1 bg-red-100/60 rounded inline-block text-red-900 mb-1">
-                  [BOX 512, 640, 950, 675] - Audited Annual Turnover: "Rs. 3,20,00,000/-" (Mismatch with declared)
+                  [Audited Financial Table - FY25] - Audited Annual Turnover: "Rs. 3,20,00,000/-" (Mismatch with declared)
                 </div>
                 <br />
                 <div className="p-1 bg-blue-100/60 rounded inline-block text-blue-900">
-                  [BOX 840, 920, 1100, 940] - Signatory: Vikram Shenoy (Director)
+                  [Authorized Attestation Block] - Signatory: Vikram Shenoy (Director)
                 </div>
               </div>
             </div>
@@ -498,13 +498,13 @@ export const BidReviewWorkbench: React.FC = () => {
         </div>
 
         {/* ============================================================= */}
-        {/* PANE 3 (RIGHT - 30%): AI Scorecard & Decision Cockpit */}
+        {/* PANE 3 (RIGHT - 30%): Evaluation Scorecard & Decision Cockpit */}
         {/* ============================================================= */}
         <div className="lg:col-span-3 space-y-5">
-          {/* AI Scorecard Card */}
+          {/* Compliance Scorecard Card */}
           <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-subtle text-center">
             <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-2">
-              Pane 3 - Decision Engine
+              Pane 3 - Evaluation Summary
             </span>
             <h2 className="text-sm font-bold text-cpcl-navy-dark mb-4">Compliance Scorecard</h2>
 

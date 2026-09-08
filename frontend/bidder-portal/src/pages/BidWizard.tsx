@@ -179,7 +179,7 @@ export const BidWizard: React.FC = () => {
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold">
-              Narrative Stepper - CPCL Manali Procurement
+              Official e-Tender Application - CPCL Manali Refinery
             </span>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-cpcl-navy-dark mt-0.5">
               Bid Submission Wizard

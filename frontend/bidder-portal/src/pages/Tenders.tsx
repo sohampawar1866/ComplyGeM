@@ -9,7 +9,6 @@ import {
   Search,
   Building2,
   ArrowRight,
-  ShieldCheck,
   RotateCcw,
 } from 'lucide-react'
 
@@ -72,7 +71,7 @@ export const Tenders: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-3">
             <Button
               variant="outline"
               size="sm"
@@ -86,15 +85,6 @@ export const Tenders: React.FC = () => {
               leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
             >
               Reset Filters
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              className="w-full sm:w-auto"
-              onClick={() => navigate('/officer/create-tender')}
-              leftIcon={<ShieldCheck className="w-3.5 h-3.5" />}
-            >
-              Publish New Tender
             </Button>
           </div>
         </div>

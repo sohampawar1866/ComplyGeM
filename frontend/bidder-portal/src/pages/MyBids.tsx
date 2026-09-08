@@ -186,7 +186,7 @@ export const MyBids: React.FC = () => {
                   <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     <div>
-                      <span className="font-semibold text-emerald-900 block">Document Ingestion</span>
+                      <span className="font-semibold text-emerald-900 block">Document Verification</span>
                       <span className="text-[10px] text-emerald-700 font-mono">Dossier Verified</span>
                     </div>
                   </div>

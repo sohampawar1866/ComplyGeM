@@ -25,7 +25,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [notifications, setNotifications] = useState<RealtimeNotification[]>([
     {
       id: 'init-notif',
-      title: 'CPCL Verification Engine Active',
+      title: 'CPCL Verification Gateway Active',
       message: 'Rule 144(xi) GFR Screening & statutory verification active for Manali Refinery.',
       type: 'info',
       timestamp: new Date().toLocaleTimeString(),

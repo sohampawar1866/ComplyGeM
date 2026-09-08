@@ -15,7 +15,7 @@ import {
 
 export const OfficerLogicHelp: React.FC = () => {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<'all' | 'ocr' | 'udin' | 'registries' | 'statutory' | 'audit'>('all')
+  const [activeTab, setActiveTab] = useState<'all' | 'document' | 'udin' | 'registries' | 'statutory' | 'audit'>('all')
 
   // Interactive Simulator State
   const [simTurnoverReq, setSimTurnoverReq] = useState<number>(50)
@@ -52,13 +52,13 @@ export const OfficerLogicHelp: React.FC = () => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-1">
-                ComplyGeM Algorithmic Specification - SIH 2026
+                ComplyGeM Statutory Verification Specification
               </span>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cpcl-navy-dark">
-                Statutory Verification Logic &amp; Rule Engine
+                Statutory Verification Logic &amp; Evaluation Modules
               </h1>
               <p className="text-sm text-slate-600 mt-2 max-w-3xl leading-relaxed">
-                Official documentation of automated compliance evaluation rules, multi-engine OCR parsing, ICAI UDIN checksum validation, live registry protocols (GSTN/MCA21/Udyam), and GFR Rule 144(xi) screening matrices.
+                Official documentation of automated compliance evaluation rules, document data extraction, ICAI UDIN validation, live registry protocols (GSTN/MCA21/Udyam), and GFR Rule 144(xi) screening matrices.
               </p>
             </div>
 
@@ -90,17 +90,17 @@ export const OfficerLogicHelp: React.FC = () => {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              All Engines &amp; Matrices
+              All Evaluation Modules
             </button>
             <button
-              onClick={() => setActiveTab('ocr')}
+              onClick={() => setActiveTab('document')}
               className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                activeTab === 'ocr'
+                activeTab === 'document'
                   ? 'bg-cpcl-navy text-white font-semibold'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              Engine 01: OCR &amp; Vision
+              Module 01: Document Analysis
             </button>
             <button
               onClick={() => setActiveTab('udin')}
@@ -110,7 +110,7 @@ export const OfficerLogicHelp: React.FC = () => {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              Engine 02: CA UDIN Protocol
+              Module 02: CA UDIN Verification
             </button>
             <button
               onClick={() => setActiveTab('registries')}
@@ -120,7 +120,7 @@ export const OfficerLogicHelp: React.FC = () => {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              Engine 03: Registry Handshakes
+              Module 03: Government Registries
             </button>
             <button
               onClick={() => setActiveTab('statutory')}
@@ -130,7 +130,7 @@ export const OfficerLogicHelp: React.FC = () => {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              Engine 04: Rule 144(xi) &amp; MII
+              Module 04: Statutory Directives
             </button>
             <button
               onClick={() => setActiveTab('audit')}
@@ -140,7 +140,7 @@ export const OfficerLogicHelp: React.FC = () => {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              Engine 05: SHA-256 Audit Seal
+              Module 05: Tamper-Evident Audit Trail
             </button>
           </div>
         </div>
@@ -323,20 +323,20 @@ export const OfficerLogicHelp: React.FC = () => {
         </div>
 
         {/* ------------------------------------------------------------- */}
-        {/* ENGINE 01: OCR & VISION PIPELINE */}
+        {/* MODULE 01: DOCUMENT DATA EXTRACTION & ANALYSIS */}
         {/* ------------------------------------------------------------- */}
-        {(activeTab === 'all' || activeTab === 'ocr') && (
+        {(activeTab === 'all' || activeTab === 'document') && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-subtle space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy font-bold">
-                  Engine 01 - Computer Vision &amp; Document Ingestion
+                  Module 01 - Automated Document Verification
                 </span>
                 <h3 className="text-2xl font-bold text-cpcl-navy-dark tracking-tight">
-                  Multi-Engine Layout-Aware OCR Extraction
+                  Intelligent Document Data Extraction
                 </h3>
                 <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-                  Dual-pass layout analysis combining PaddleOCR (for multilingual Indic and alphanumeric text) with LayoutLM (for structural document bounding boxes, financial tables, and signature coordinates).
+                  Automated document structure analysis identifying bilingual Indian statutory text, audited balance sheet tables, and authorized signatory seals.
                 </p>
               </div>
               <div className="p-3 bg-blue-50 text-cpcl-navy rounded-2xl hidden sm:block">
@@ -346,19 +346,19 @@ export const OfficerLogicHelp: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
-                <div className="font-mono text-xs font-bold text-cpcl-navy">Pre-Processing &amp; Normalization</div>
+                <div className="font-mono text-xs font-bold text-cpcl-navy">Scan Enhancement &amp; Clarity</div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Automatic de-skewing (&plusmn;15&deg;), 300 DPI upsampling, Otsu adaptive thresholding, and contrast stretching ensure blurry vendor scans are made machine-readable.
+                  Automated contrast enhancement, alignment correction, and high-resolution document processing ensure contractor balance sheets and certificates are clearly legible for evaluation.
                 </p>
                 <div className="text-[11px] font-mono text-slate-500 pt-1">
-                  Threshold: Blur Index &gt; 120.0
+                  Standard: 300 DPI Legibility
                 </div>
               </div>
 
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
-                <div className="font-mono text-xs font-bold text-cpcl-navy">Table Structure Extraction</div>
+                <div className="font-mono text-xs font-bold text-cpcl-navy">Financial Table Extraction</div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Detects row-column intersections in audited P&amp;L sheets. Normalizes numerical notations (Lakhs, Crores, Millions) into standard INR values.
+                  Detects row-column intersections in audited financial statements. Normalizes numerical notations (Lakhs, Crores, Millions) into standard INR values.
                 </p>
                 <div className="text-[11px] font-mono text-slate-500 pt-1">
                   Entity: Turnover, Net Worth, Depreciation
@@ -366,12 +366,12 @@ export const OfficerLogicHelp: React.FC = () => {
               </div>
 
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
-                <div className="font-mono text-xs font-bold text-cpcl-navy">Confidence Score Gating</div>
+                <div className="font-mono text-xs font-bold text-cpcl-navy">Discrepancy Highlighting</div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Extracted values require an aggregate OCR confidence &ge; 85%. Any character score below 85% is highlighted in yellow on the officer's discrepancy workbench.
+                  Extracted values require high document clarity. Any figures deviating from statutory thresholds or declared values are highlighted on the officer's inspection workbench.
                 </p>
                 <div className="text-[11px] font-mono text-slate-500 pt-1">
-                  Passing SLA: 99.4% field accuracy
+                  Target SLA: 99.4% extraction accuracy
                 </div>
               </div>
             </div>
@@ -379,14 +379,14 @@ export const OfficerLogicHelp: React.FC = () => {
         )}
 
         {/* ------------------------------------------------------------- */}
-        {/* ENGINE 02: ICAI CA UDIN VERIFICATION PROTOCOL */}
+        {/* MODULE 02: ICAI CA UDIN VERIFICATION PROTOCOL */}
         {/* ------------------------------------------------------------- */}
         {(activeTab === 'all' || activeTab === 'udin') && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-subtle space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <span className="font-mono text-xs uppercase tracking-widest text-[#de2d26] font-bold">
-                  Engine 02 - Chartered Accountant Authentication
+                  Module 02 - Chartered Accountant Authentication
                 </span>
                 <h3 className="text-2xl font-bold text-cpcl-navy-dark tracking-tight">
                   ICAI Unique Document Identification Number (UDIN) Protocol
@@ -420,26 +420,26 @@ export const OfficerLogicHelp: React.FC = () => {
                 <div className="p-3 bg-white rounded-xl border border-slate-200">
                   <span className="text-cpcl-saffron font-bold">Chars 9-18 (XXXXXXXXXX)</span>
                   <p className="text-slate-600 text-[11px] mt-1 font-sans">
-                    10-digit cryptographic pseudo-random alphanumeric hash issued by ICAI central repository.
+                    10-digit security verification code issued by the ICAI central repository.
                   </p>
                 </div>
               </div>
               <p className="text-xs text-slate-500 mt-4 leading-relaxed font-sans">
-                <strong>Verification Action:</strong> ComplyGeM extracts the UDIN, validates the 18-digit regex structure, and cross-checks the audited net worth value against the bidder's declared figures. Zero percentage deviation permitted on certified numbers.
+                <strong>Verification Action:</strong> ComplyGeM extracts the UDIN, validates the standard 18-digit format, and cross-checks the audited net worth value against the bidder's declared figures. Zero percentage deviation permitted on certified numbers.
               </p>
             </div>
           </div>
         )}
 
         {/* ------------------------------------------------------------- */}
-        {/* ENGINE 03: LIVE STATUTORY REGISTRY API HANDSHAKES */}
+        {/* MODULE 03: LIVE STATUTORY REGISTRY INTEGRATIONS */}
         {/* ------------------------------------------------------------- */}
         {(activeTab === 'all' || activeTab === 'registries') && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-subtle space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <span className="font-mono text-xs uppercase tracking-widest text-cpcl-saffron font-bold">
-                  Engine 03 - Sovereign Database Integrations
+                  Module 03 - Sovereign Database Integrations
                 </span>
                 <h3 className="text-2xl font-bold text-cpcl-navy-dark tracking-tight">
                   Direct Live Registry Handshakes
@@ -503,14 +503,14 @@ export const OfficerLogicHelp: React.FC = () => {
         )}
 
         {/* ------------------------------------------------------------- */}
-        {/* ENGINE 04: STATUTORY DECISION TREES (RULE 144(xi) & MII) */}
+        {/* MODULE 04: STATUTORY DECISION MATRICES (RULE 144(xi) & MII) */}
         {/* ------------------------------------------------------------- */}
         {(activeTab === 'all' || activeTab === 'statutory') && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-subtle space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <span className="font-mono text-xs uppercase tracking-widest text-emerald-700 font-bold">
-                  Engine 04 - Statutory Decision Matrices
+                  Module 04 - Statutory Decision Matrices
                 </span>
                 <h3 className="text-2xl font-bold text-cpcl-navy-dark tracking-tight">
                   GFR Rule 144(xi) &amp; Public Procurement (Make in India) Matrix
@@ -587,17 +587,17 @@ export const OfficerLogicHelp: React.FC = () => {
         )}
 
         {/* ------------------------------------------------------------- */}
-        {/* ENGINE 05: CRYPTOGRAPHIC AUDIT SEAL & SHA-256 INTEGRITY */}
+        {/* MODULE 05: TAMPER-PROOF AUDIT TRAIL & INTEGRITY */}
         {/* ------------------------------------------------------------- */}
         {(activeTab === 'all' || activeTab === 'audit') && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-subtle space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy font-bold">
-                  Engine 05 - Tamper-Proof Cryptographic Trail
+                  Module 05 - Tamper-Proof Electronic Audit Trail
                 </span>
                 <h3 className="text-2xl font-bold text-cpcl-navy-dark tracking-tight">
-                  SHA-256 Audit Integrity &amp; Immutable Logging
+                  Document Integrity &amp; Permanent Audit Logging
                 </h3>
                 <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
                   Guarantees that no evaluation result, officer decision, or contractor submission can be repudiated or altered post-hoc.
@@ -610,29 +610,29 @@ export const OfficerLogicHelp: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
-                <div className="font-mono text-xs font-bold text-cpcl-navy">Payload Hashing</div>
+                <div className="font-mono text-xs font-bold text-cpcl-navy">Digital Document Fingerprint</div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Every uploaded PDF generates a 256-bit hash upon upload. The hash is stamped in the audit ledger and cannot be swapped.
+                  Every uploaded PDF generates a unique digital integrity fingerprint upon upload. The fingerprint is recorded in the audit trail to ensure the file cannot be altered or substituted.
                 </p>
-                <div className="text-[10px] font-mono text-slate-400 truncate">
-                  SHA-256: e3b0c44298fc1c149afbf4...
+                <div className="text-[10px] font-mono text-emerald-700">
+                  Status: Digitally Verified &amp; Sealed
                 </div>
               </div>
 
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
                 <div className="font-mono text-xs font-bold text-cpcl-navy">Officer Non-Repudiation</div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  All officer qualification orders, waiver notes, and rejection decrees require digital authentication recorded with timestamp and IP address.
+                  All officer qualification orders, waiver notes, and rejection decrees require digital authentication recorded with timestamp and official credentials.
                 </p>
-                <div className="text-[10px] font-mono text-slate-400">
-                  Ledger: Immutable Append-Only
+                <div className="text-[10px] font-mono text-slate-500">
+                  Audit Trail: Tamper-Evident &amp; Append-Only
                 </div>
               </div>
 
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
-                <div className="font-mono text-xs font-bold text-cpcl-navy">SIH Judge Audit Mode</div>
+                <div className="font-mono text-xs font-bold text-cpcl-navy">Independent Verification</div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  The Audit Trail page provides full visibility into chronological system events, rule executions, and decision logs for independent verification.
+                  The Audit Trail page provides full visibility into chronological system events, rule executions, and decision logs for independent statutory review.
                 </p>
                 <div className="pt-1">
                   <Button

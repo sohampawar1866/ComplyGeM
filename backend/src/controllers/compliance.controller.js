@@ -42,7 +42,11 @@ const saveAgenticReport = asyncHandler(async (req, res) => {
 })
 
 const getComplianceReport = asyncHandler(async (req, res) => {
-    const report = await ComplianceReport.findOne({ bidder_id: req.params.bidder_id })
+    const id = req.params.bidder_id
+    let report = await ComplianceReport.findOne({ bidder_id: id })
+    if (!report && id && id.match(/^[0-9a-fA-F]{24}$/)) {
+        report = await ComplianceReport.findOne({ $or: [{ bid: id }, { _id: id }] })
+    }
     if (!report) {
         throw new ApiError(404, "Compliance report not found")
     }
@@ -61,8 +65,9 @@ const renderFinalDecision = asyncHandler(async (req, res) => {
     report.decidedBy = req.user?._id
     await report.save()
 
+    const newStatus = finalDecision === "Qualified" ? "shortlisted" : "rejected";
     await Bid.findByIdAndUpdate(report.bid, {
-        status: finalDecision === "Qualified" ? "shortlisted" : "rejected"
+        status: newStatus
     })
 
     await AuditLog.create({
@@ -72,6 +77,15 @@ const renderFinalDecision = asyncHandler(async (req, res) => {
         targetId: report._id,
         metadata: { finalDecision }
     })
+
+    try {
+        const { emitBidStatusChanged } = await import("../sockets/socket.gateway.js");
+        emitBidStatusChanged({
+            bidId: report.bid,
+            tender_id: report.tender_id,
+            status: newStatus,
+        });
+    } catch {}
 
     return res.status(200).json(new ApiResponse(200, report, `Bid decision updated to ${finalDecision}`))
 })

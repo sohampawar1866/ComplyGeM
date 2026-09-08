@@ -15,30 +15,48 @@ class InMemoryQueue extends EventEmitter {
         super();
         this.name = name;
         this.workers = [];
+        this.pendingJobs = [];
     }
 
     async add(jobName, data = {}, opts = {}) {
         const jobId = `job-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
         const job = { id: jobId, name: jobName, data, opts };
 
-        // Process asynchronously on next event loop tick
-        setImmediate(async () => {
-            for (const worker of this.workers) {
-                try {
-                    await worker.process(job);
-                    this.emit("completed", job);
-                } catch (err) {
-                    console.error(`[InMemoryQueue:${this.name}] Job ${jobId} error:`, err.message);
-                    this.emit("failed", job, err);
-                }
-            }
-        });
+        if (this.workers.length > 0) {
+            setImmediate(async () => {
+                await this._dispatchJob(job);
+            });
+        } else {
+            this.pendingJobs.push(job);
+        }
 
         return job;
     }
 
+    async _dispatchJob(job) {
+        for (const worker of this.workers) {
+            try {
+                await worker.process(job);
+                this.emit("completed", job);
+            } catch (err) {
+                console.error(`[InMemoryQueue:${this.name}] Job ${job.id} error:`, err.message);
+                this.emit("failed", job, err);
+            }
+        }
+    }
+
     registerWorker(processor) {
         this.workers.push({ process: processor });
+        // Drain any pending jobs
+        if (this.pendingJobs.length > 0) {
+            const toDrain = [...this.pendingJobs];
+            this.pendingJobs = [];
+            setImmediate(async () => {
+                for (const job of toDrain) {
+                    await this._dispatchJob(job);
+                }
+            });
+        }
     }
 }
 

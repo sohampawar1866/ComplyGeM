@@ -1,28 +1,38 @@
-import http from "http"
-import dotenv from "dotenv"
-import connectDB from "./db/index.js"
-import { app } from "./app.js"
-import { configurePassport } from "./config/passport.js"
-import { initSocketIO } from "./sockets/socket.gateway.js"
+import http from "http";
+import dotenv from "dotenv";
+import connectDB from "./db/index.js";
+import { app } from "./app.js";
+import { configurePassport } from "./config/passport.js";
+import { initSocketIO } from "./sockets/socket.gateway.js";
+import { initWorkers } from "./jobs/index.js";
 
-dotenv.config({ path: "./.env" })
+dotenv.config({ path: "./.env" });
 
-configurePassport()
+configurePassport();
 
-const server = http.createServer(app)
-const io = initSocketIO(server)
+const server = http.createServer(app);
+const io = initSocketIO(server);
 
-app.set("io", io)
+app.set("io", io);
 
-connectDB()
-    .then(() => {
-        server.listen(process.env.PORT || 8000, () => {
-            console.log(`ComplyGeM Backend is running at port ${process.env.PORT || 8000}`)
-        })
-    })
-    .catch((err) => {
-        console.warn(`[WARN] MongoDB not connected (${err.message || err}). Starting in offline DB mode...`)
-        server.listen(process.env.PORT || 8000, () => {
-            console.log(`ComplyGeM Backend is running at port ${process.env.PORT || 8000} (MongoDB offline mode)`)
-        })
-    })
+const startServer = async () => {
+    try {
+        await connectDB();
+        console.log("MongoDB connection established.");
+    } catch (err) {
+        console.warn(`[WARN] MongoDB not connected (${err.message || err}). Running in offline DB mode...`);
+    }
+
+    try {
+        await initWorkers();
+    } catch (workerErr) {
+        console.warn("[WARN] Failed to initialize background workers:", workerErr.message);
+    }
+
+    const PORT = process.env.PORT || 8000;
+    server.listen(PORT, () => {
+        console.log(`ComplyGeM Backend is running at port ${PORT}`);
+    });
+};
+
+startServer();

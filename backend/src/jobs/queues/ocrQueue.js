@@ -1,13 +1,21 @@
-import { Queue } from "bullmq"
-import { redisOptions } from "../../config/redis.js"
+import { createQueue } from "./queueAdapter.js"
 
-const ocrQueue = new Queue("ocrQueue", { connection: redisOptions })
+let ocrQueueInstance = null
 
-const addOcrJob = async (documentId, data) => {
-    return await ocrQueue.add("extract-ocr", { documentId, ...data }, {
+const getOcrQueue = async () => {
+    if (!ocrQueueInstance) {
+        ocrQueueInstance = await createQueue("ocrQueue")
+    }
+    return ocrQueueInstance
+}
+
+const addOcrJob = async (documentOrBidId, data = {}) => {
+    const queue = await getOcrQueue()
+    return await queue.add("extract-ocr", { id: documentOrBidId, ...data }, {
         attempts: 3,
         backoff: { type: "exponential", delay: 1000 }
     })
 }
 
-export { ocrQueue, addOcrJob }
+export { getOcrQueue, addOcrJob }
+

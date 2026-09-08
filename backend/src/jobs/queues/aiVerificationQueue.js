@@ -1,13 +1,21 @@
-import { Queue } from "bullmq"
-import { redisOptions } from "../../config/redis.js"
+import { createQueue } from "./queueAdapter.js"
 
-const aiVerificationQueue = new Queue("aiVerificationQueue", { connection: redisOptions })
+let aiVerificationQueueInstance = null
 
-const addAiVerificationJob = async (bidId, data) => {
-    return await aiVerificationQueue.add("verify-bid-compliance", { bidId, ...data }, {
+const getAiVerificationQueue = async () => {
+    if (!aiVerificationQueueInstance) {
+        aiVerificationQueueInstance = await createQueue("aiVerificationQueue")
+    }
+    return aiVerificationQueueInstance
+}
+
+const addAiVerificationJob = async (bidId, data = {}) => {
+    const queue = await getAiVerificationQueue()
+    return await queue.add("verify-bid-compliance", { bidId, ...data }, {
         attempts: 3,
         backoff: { type: "exponential", delay: 2000 }
     })
 }
 
-export { aiVerificationQueue, addAiVerificationJob }
+export { getAiVerificationQueue, addAiVerificationJob }
+

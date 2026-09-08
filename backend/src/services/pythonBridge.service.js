@@ -53,6 +53,7 @@ export async function isBridgeAlive(timeoutMs = 600) {
                 port: BRIDGE_PORT,
                 path: "/health",
                 timeout: timeoutMs,
+                agent: false,
             },
             (res) => {
                 resolve(res.statusCode === 200);
@@ -83,6 +84,7 @@ function httpPostJson(urlPath, data, timeoutMs = 60000) {
                     "Content-Length": Buffer.byteLength(payload),
                 },
                 timeout: timeoutMs,
+                agent: false,
             },
             (res) => {
                 let responseData = "";

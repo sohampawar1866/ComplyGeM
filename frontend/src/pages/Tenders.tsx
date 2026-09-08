@@ -2,15 +2,12 @@ import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { apiClient } from '../api/client'
 import { Tender } from '../api/types'
-import { formatINR, formatDate } from '../lib/utils'
+import { formatINR } from '../lib/utils'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import {
   Search,
-  Filter,
-  Clock,
   Building2,
-  FileCheck2,
   ArrowRight,
   ShieldCheck,
   RotateCcw,

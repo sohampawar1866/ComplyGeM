@@ -1,19 +1,14 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiClient } from '../api/client'
-import { Tender } from '../api/types'
 import { formatINR } from '../lib/utils'
 import { Button } from '../components/common/Button'
-import { Badge } from '../components/common/Badge'
 import { ColorBlock } from '../components/common/ColorBlock'
 import {
   ArrowLeft,
-  FileSpreadsheet,
   Plus,
   Trash2,
   CheckCircle2,
-  Building2,
-  ShieldCheck,
 } from 'lucide-react'
 
 export const TenderCreate: React.FC = () => {

@@ -1,23 +1,16 @@
 import React, { useState, useEffect } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { apiClient } from '../api/client'
 import { Bid, Tender } from '../api/types'
-import { formatINR, formatDate } from '../lib/utils'
+import { formatINR } from '../lib/utils'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
-import { ColorBlock } from '../components/common/ColorBlock'
 import {
-  ShieldCheck,
   AlertTriangle,
   FileSpreadsheet,
   Clock,
   ArrowRight,
-  Search,
-  CheckCircle2,
-  XCircle,
-  FileCheck2,
   Users,
-  Activity,
   History,
 } from 'lucide-react'
 

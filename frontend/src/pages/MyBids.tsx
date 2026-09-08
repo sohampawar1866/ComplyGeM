@@ -2,19 +2,16 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiClient } from '../api/client'
 import { Bid, ComplianceReport } from '../api/types'
-import { formatINR, formatDate } from '../lib/utils'
+import { formatDate } from '../lib/utils'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import { Modal } from '../components/common/Modal'
 import {
   FileText,
-  Clock,
   CheckCircle2,
   AlertTriangle,
   XCircle,
   ShieldCheck,
-  ExternalLink,
-  ChevronRight,
   Eye,
 } from 'lucide-react'
 
@@ -23,7 +20,6 @@ export const MyBids: React.FC = () => {
   const [bids, setBids] = useState<Bid[]>([])
   const [selectedReport, setSelectedReport] = useState<ComplianceReport | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [isLoadingReport, setIsLoadingReport] = useState(false)
 
   useEffect(() => {
     const loadBids = async () => {
@@ -34,13 +30,12 @@ export const MyBids: React.FC = () => {
   }, [])
 
   const handleOpenReport = async (bid: Bid) => {
-    setIsLoadingReport(true)
     try {
       const report = await apiClient.getComplianceReport(bid.id)
       setSelectedReport(report)
       setIsModalOpen(true)
-    } finally {
-      setIsLoadingReport(false)
+    } catch (err) {
+      console.error(err)
     }
   }
 

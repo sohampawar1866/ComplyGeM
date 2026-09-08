@@ -26,6 +26,7 @@ export const Home: React.FC = () => {
   const navigate = useNavigate()
   const [tenders, setTenders] = useState<Tender[]>([])
   const [activeTab, setActiveTab] = useState<'all' | 'mechanical' | 'chemical'>('all')
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     const fetchTenders = async () => {
@@ -45,49 +46,75 @@ export const Home: React.FC = () => {
   return (
     <div className="min-h-screen bg-cpcl-surface pb-24">
       {/* ------------------------------------------------------------- */}
-      {/* MARQUEE HERO SECTION with Authentic CPCL Refinery Banner */}
+      {/* REVAMPED OFFICIAL PSU HERO SECTION */}
       {/* ------------------------------------------------------------- */}
-      <section className="relative bg-white border-b border-slate-200 overflow-hidden">
-        {/* Background Subtle Gradient & Grid */}
-        <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:24px_24px] opacity-60 pointer-events-none" />
+      <section className="relative bg-gradient-to-b from-slate-50 via-white to-slate-50/50 border-b border-slate-200 overflow-hidden">
+        {/* Soft Ambient Radial Accents (No Polka Dots) */}
+        <div className="absolute top-0 right-0 -mt-16 -mr-16 w-96 h-96 bg-blue-50/80 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-1/4 -mb-16 w-80 h-80 bg-red-50/50 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-12 pb-16 lg:pt-16 lg:pb-20 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Col: Hero Copy */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 bg-slate-100/90 border border-slate-200/90 rounded-full px-4 py-1.5 shadow-subtle">
-                <span className="w-2 h-2 rounded-full bg-cpcl-red animate-pulse" />
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-cpcl-navy">
-                  SIH 2026 Problem Statement #26100
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-10 pb-16 lg:pt-14 lg:pb-18 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Col: Official Copy & Action Controls */}
+            <div className="lg:col-span-7 space-y-5">
+              {/* Provenance Ribbon */}
+              <div className="inline-flex items-center gap-2.5 bg-white border border-slate-200/90 rounded-full px-4 py-1.5 shadow-subtle">
+                <span className="w-2 h-2 rounded-full bg-[#de2d26] animate-pulse shrink-0" />
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-cpcl-navy">
+                  SIH 2026 Problem #26100
                 </span>
-                <span className="text-slate-400">•</span>
-                <span className="text-xs text-slate-600 font-medium">CPCL Manali Refinery</span>
+                <span className="text-slate-300">•</span>
+                <span className="text-xs text-slate-700 font-medium">CPCL Manali Refinery</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-cpcl-navy-dark leading-[1.08]">
+              {/* Bold Editorial Headline (No Awkward Red Underline) */}
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-cpcl-navy-dark leading-[1.12]">
                 Autonomous Bid Compliance for{' '}
-                <span className="text-cpcl-navy underline decoration-cpcl-saffron decoration-4 underline-offset-4">
-                  Navratna PSU
-                </span>{' '}
-                Procurement.
+                <span className="text-cpcl-navy">Navratna PSU</span> Procurement.
               </h1>
 
-              <p className="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl font-normal">
-                Eliminate manual tender evaluation delays. ComplyGeM uses multi-engine OCR, deep layout parsing, and direct registry verification (GSTN, Udyam, MCA-21) to audit bids against GFR Rule 144(xi) and Make in India mandates in seconds.
+              {/* Authoritative Subtext */}
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl font-normal">
+                Eliminate manual tender evaluation bottlenecks. ComplyGeM unifies multi-engine OCR, deep layout parsing, and real-time statutory registry lookups (GSTN, Udyam, MCA-21, PAN) to verify bids against GFR Rule 144(xi) and Make-in-India mandates in seconds.
               </p>
 
+              {/* Interactive Quick Tender Search Box */}
+              <div className="pt-1">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    navigate(searchQuery ? `/tenders?q=${encodeURIComponent(searchQuery)}` : '/tenders')
+                  }}
+                  className="bg-white border border-slate-300 rounded-full p-1.5 shadow-card flex items-center gap-2 max-w-xl focus-within:border-cpcl-navy focus-within:ring-2 focus-within:ring-cpcl-navy/10 transition-all"
+                >
+                  <div className="pl-3.5 text-slate-400">
+                    <Search className="w-4 h-4 text-cpcl-navy" />
+                  </div>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search active tenders by ID, keyword, or equipment..."
+                    className="w-full text-xs sm:text-sm bg-transparent border-none focus:outline-none placeholder:text-slate-400 font-sans text-slate-900"
+                  />
+                  <Button size="sm" variant="primary" type="submit" className="shrink-0">
+                    Search Tenders
+                  </Button>
+                </form>
+              </div>
+
               {/* Action Buttons */}
-              <div className="pt-2 flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <Button
-                  size="lg"
+                  size="md"
                   variant="primary"
                   onClick={() => navigate('/tenders')}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                 >
-                  Explore Active Tenders
+                  Browse Active Tenders
                 </Button>
                 <Button
-                  size="lg"
+                  size="md"
                   variant="outline"
                   onClick={() => navigate('/officer')}
                   leftIcon={<ShieldCheck className="w-4 h-4 text-cpcl-navy" />}
@@ -96,75 +123,96 @@ export const Home: React.FC = () => {
                 </Button>
               </div>
 
-              {/* Live Trust Metrics Bar */}
-              <div className="pt-6 border-t border-slate-200/80 grid grid-cols-3 gap-4">
-                <div>
-                  <div className="text-2xl sm:text-3xl font-bold font-mono text-cpcl-navy tracking-tight">
-                    &lt; 45s
+              {/* Structured Trust Metrics Panel */}
+              <div className="pt-4">
+                <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-subtle grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-bold font-mono text-cpcl-navy tracking-tight">
+                      &lt; 45s
+                    </div>
+                    <div className="text-xs text-slate-500 font-medium mt-0.5">
+                      Verification Speed
+                    </div>
                   </div>
-                  <div className="text-xs text-slate-500 font-medium mt-0.5">
-                    Bid Verification Turnaround
+                  <div className="border-l border-slate-100 sm:pl-4">
+                    <div className="text-2xl sm:text-3xl font-bold font-mono text-cpcl-navy tracking-tight">
+                      99.4%
+                    </div>
+                    <div className="text-xs text-slate-500 font-medium mt-0.5">
+                      OCR Accuracy Rate
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-bold font-mono text-cpcl-navy tracking-tight">
-                    99.4%
+                  <div className="border-l border-slate-100 sm:pl-4">
+                    <div className="text-2xl sm:text-3xl font-bold font-mono text-cpcl-navy tracking-tight">
+                      10.5 MMTPA
+                    </div>
+                    <div className="text-xs text-slate-500 font-medium mt-0.5">
+                      Refining Scale
+                    </div>
                   </div>
-                  <div className="text-xs text-slate-500 font-medium mt-0.5">
-                    OCR Data Accuracy Rate
-                  </div>
-                </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-bold font-mono text-cpcl-navy tracking-tight">
-                    10.5 MMTPA
-                  </div>
-                  <div className="text-xs text-slate-500 font-medium mt-0.5">
-                    CPCL Refining Scale
+                  <div className="border-l border-slate-100 sm:pl-4">
+                    <div className="text-2xl sm:text-3xl font-bold font-mono text-[#de2d26] tracking-tight">
+                      ₹14,800+ Cr
+                    </div>
+                    <div className="text-xs text-slate-500 font-medium mt-0.5">
+                      Annual Procurement
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right Col: Authentic CPCL Refinery Photographic Hero */}
+            {/* Right Col: High-Res Vibrant Daylight CPCL Refinery Showcase */}
             <div className="lg:col-span-5 relative">
-              <div className="relative rounded-3xl overflow-hidden border border-slate-200/90 shadow-elevated group">
+              <div className="relative rounded-3xl overflow-hidden border border-slate-200 shadow-elevated bg-slate-900 group">
+                {/* Daylight Distillation Columns Image */}
                 <img
-                  src="/assets/banners/cpcl-home-banner.jpg"
+                  src="/assets/banners/cpcl-achieving-goals.jpg"
                   alt="CPCL Manali Refinery Distillation Units"
-                  className="w-full h-80 sm:h-96 lg:h-[460px] object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                  className="w-full h-80 sm:h-96 lg:h-[480px] object-cover object-center group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-cpcl-navy-dark/90 via-cpcl-navy/30 to-transparent" />
 
-                {/* Floating Real-time Compliance Badge on banner */}
-                <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm rounded-2xl p-3 shadow-lg border border-slate-200/80 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                    <CheckCircle2 className="w-6 h-6" />
+                {/* Subtle readable bottom gradient (not murky/dark) */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#001428]/90 via-[#001428]/20 to-black/10 pointer-events-none" />
+
+                {/* Top-Right Floating Verification Chip */}
+                <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-md rounded-2xl px-3.5 py-2.5 shadow-card border border-slate-200/90 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                    <CheckCircle2 className="w-5 h-5" />
                   </div>
                   <div>
                     <p className="text-xs font-bold text-slate-900 leading-tight">
                       Rule 144(xi) Screened
                     </p>
                     <p className="text-[10px] text-slate-500 font-mono">
-                      Zero Land-Border Non-compliance
+                      Land-Border Verified
                     </p>
                   </div>
                 </div>
 
-                {/* Bottom Overlay Label */}
-                <div className="absolute bottom-6 left-6 right-6 text-white">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <Badge variant="class_i_mii" size="sm">
-                      CPCL Unit Complex
-                    </Badge>
-                    <span className="text-xs font-mono text-slate-300">
-                      Manali, Chennai - 600 068
+                {/* Top-Left Floating Live Status Chip */}
+                <div className="absolute top-4 left-4 bg-[#001428]/85 backdrop-blur-md rounded-2xl px-3 py-1.5 shadow-card border border-white/20 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#de2d26] animate-pulse" />
+                  <span className="text-[10px] font-mono text-white font-semibold uppercase tracking-wider">
+                    Live Registry Handshake
+                  </span>
+                </div>
+
+                {/* Bottom Caption Overlay */}
+                <div className="absolute bottom-5 left-5 right-5 text-white">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <span className="bg-[#de2d26] text-white font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                      Class-I Local &ge; 50% MII
+                    </span>
+                    <span className="text-xs font-mono text-slate-200">
+                      Manali Complex, Chennai - 600 068
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold tracking-tight text-white">
-                    Crude Distillation & Hydrocracker Phase III
+                  <h3 className="text-lg font-bold tracking-tight text-white leading-snug">
+                    Crude Distillation & Hydrocracker Units
                   </h3>
                   <p className="text-xs text-slate-300 mt-1 line-clamp-2">
-                    ComplyGeM verifies high-stakes EPC contractors for critical hydrocarbon processing units with zero tolerance for counterfeit certifications.
+                    ComplyGeM verifies high-stakes EPC contractors for critical hydrocarbon refining assets with zero tolerance for counterfeit certifications.
                   </p>
                 </div>
               </div>

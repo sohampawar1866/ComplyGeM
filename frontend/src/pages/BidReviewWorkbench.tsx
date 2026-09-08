@@ -8,18 +8,10 @@ import { Badge } from '../components/common/Badge'
 import { Modal } from '../components/common/Modal'
 import {
   ArrowLeft,
-  ShieldCheck,
   AlertTriangle,
   CheckCircle2,
   XCircle,
-  FileText,
-  Building2,
-  Search,
-  ExternalLink,
-  ChevronRight,
-  Sparkles,
   Lock,
-  Layers,
   HelpCircle,
 } from 'lucide-react'
 

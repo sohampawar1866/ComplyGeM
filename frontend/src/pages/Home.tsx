@@ -12,13 +12,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Search,
-  Layers,
-  FileCheck2,
-  Activity,
-  Award,
-  Building2,
   Clock,
-  Sparkles,
   ExternalLink,
 } from 'lucide-react'
 

@@ -6,15 +6,9 @@ import { formatDate } from '../lib/utils'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import {
-  ShieldCheck,
   Search,
   Lock,
   ArrowLeft,
-  Activity,
-  History,
-  FileCheck,
-  User,
-  Terminal,
 } from 'lucide-react'
 
 export const AuditLogs: React.FC = () => {

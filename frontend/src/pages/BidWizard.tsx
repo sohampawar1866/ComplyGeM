@@ -8,15 +8,10 @@ import { Badge } from '../components/common/Badge'
 import { ColorBlock } from '../components/common/ColorBlock'
 import {
   CheckCircle2,
-  AlertTriangle,
   UploadCloud,
-  FileText,
-  ShieldCheck,
-  Building2,
   ArrowRight,
   ArrowLeft,
   X,
-  FileCheck,
   Lock,
 } from 'lucide-react'
 

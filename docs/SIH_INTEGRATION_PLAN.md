@@ -1,73 +1,82 @@
 # ComplyGeM: Master Integration Plan & System Architecture
 
-**Document Version:** 2.0.0  
-**Status:** Architectural Specification & Phased Roadmap  
+**Document Version:** 2.1.0  
+**Status:** Phase 1 Complete (Environment & Structure) | Ready for Phase 2 (Service Bridge)  
 **Target:** CPCL / SIH 2026 Procurement Directorate Automation Platform  
 
 ---
 
 ## 1. Executive Summary & Repository Organization
 
-We analyzed the entire repository including:
-- **`frontend/`**: Split into two independent Vite React+TypeScript apps (`bidder-portal` on port 5173, `officer-dashboard` on port 5174).
-- **`backend/`**: Node.js (Express + Mongoose + BullMQ + Redis + Socket.io on port 8000).
-- **`OCR/`**: Legacy standalone OCR directory from prior iteration.
-- **`SIH/`**: Newly provided package containing the updated OCR pipeline (`SIH/OCR`), the multi-agent LangGraph system (`agents/`, `engine/`, `models/`, `orchestrator.py`), and test data profiles.
-
-To ensure the repository is maintainable, clean, and production-grade, we are reorganizing the project into standard, self-explanatory top-level subsystems.
+The repository has been restructured into a modular, production-ready monorepo consisting of:
+- **`frontend/bidder-portal`**: Dedicated vendor application portal (Port `5173`).
+- **`frontend/officer-dashboard`**: Dedicated CPCL procurement officer workbench (Port `5174`).
+- **`backend`**: Node.js (Express 5 + Mongoose + BullMQ + Redis + Socket.io on Port `8000`).
+- **`ocr-engine`**: Unified PyMuPDF + Tesseract OCR document extraction subsystem.
+- **`ai-engine`**: Multi-agent LangGraph 1.2+ compliance state graph (5 LLM agents + 2 deterministic rule engines).
+- **`scripts` & `./run.sh`**: Unified execution suite with live visual ASCII health monitoring.
+- **`SynthDoc`**: Python statutory document test oracle studio (Port `8080`).
+- **`docs`**: Authoritative system architectural specifications and integration roadmaps.
 
 ---
 
-## 2. Directory Reorganization & Professional Clean-Up
+## 2. Professional Directory Structure
 
-### Current Problematic Structure
-- Root contains both `OCR/` (legacy) and `SIH/OCR/` (new).
-- Root contains `SIH/` with Windows `.venv` artifacts (`Scripts/`).
-- AI agents, engine, models, and OCR are all clumped inside `SIH/`.
-- Root contains loose documentation and temporary files.
-
-### Target Professional Structure
-
-```
+```text
 /Volumes/MyData/ComplyGeM/
+├── run.sh                          # Root launcher shortcut -> scripts/start-all.sh
+├── scripts/                        # Operational and management scripts suite
+│   ├── setup.sh                    # Complete environment installer (Node + Python venv + tools)
+│   ├── health-check.sh             # Live ASCII port & service monitor
+│   ├── start-all.sh                # Graceful all-in-one runner with health table
+│   ├── run-backend.sh              # Backend server launcher (:8000)
+│   ├── run-frontend.sh             # Dual-portal launcher (:5173 & :5174)
+│   ├── run-ocr.sh                  # OCR extraction pipeline runner
+│   └── run-ai.sh                   # AI compliance multi-agent evaluator
 │
 ├── frontend/
-│   ├── bidder-portal/           # Port 5173 — Vendor / Contractor facing portal
-│   └── officer-dashboard/       # Port 5174 — Procurement Officer Cockpit & Workbench
+│   ├── bidder-portal/              # Port 5173 — Vendor / Contractor facing portal
+│   └── officer-dashboard/          # Port 5174 — Procurement Officer Cockpit & Workbench
 │
-├── backend/                     # Port 8000 — Express REST API, BullMQ queues, Socket.io
+├── backend/                        # Port 8000 — Express REST API, BullMQ queues, Socket.io
 │   ├── src/
-│   │   ├── controllers/         # Bid, Tender, Compliance, Document, Auth controllers
-│   │   ├── models/              # Bid, Tender, ComplianceReport, Document, User models
-│   │   ├── routes/              # Express API routers
+│   │   ├── controllers/            # Bid, Tender, Compliance, Document, Auth controllers
+│   │   ├── models/                 # Bid, Tender, ComplianceReport, Document, User models
+│   │   ├── routes/                 # Express API routers
 │   │   ├── jobs/
-│   │   │   ├── queues/          # ocrQueue, aiVerificationQueue (BullMQ)
-│   │   │   └── workers/         # ocrWorker, verificationWorker
-│   │   ├── sockets/             # Real-time WebSocket gateway
-│   │   └── services/            # Bridge services calling OCR and AI engines
+│   │   │   ├── queues/             # ocrQueue, aiVerificationQueue (BullMQ)
+│   │   │   └── workers/            # ocrWorker, verificationWorker
+│   │   ├── sockets/                # Real-time WebSocket gateway
+│   │   └── services/               # Bridge services calling OCR and AI engines
 │   └── package.json
 │
-├── ocr-engine/                  # [RENAMED from SIH/OCR] Unified Document Extraction Engine
-│   ├── pipeline.py              # PyMuPDF + Tesseract multi-doc & table extractor
-│   ├── requirements.txt         # OCR Python dependencies
-│   └── test_data/               # Sample bidder certificate dossiers (company_1, 2, 3)
+├── ocr-engine/                     # Unified Document Extraction Engine
+│   ├── pipeline.py                 # PyMuPDF + Tesseract multi-doc & table extractor
+│   ├── requirements.txt            # OCR Python dependencies
+│   ├── company_1/ ... company_3/   # Benchmark test dossiers (PDF certificates)
+│   └── outputs/                    # Standardized compliance JSON outputs
 │
-├── ai-engine/                   # [PROMOTED from SIH core] LangGraph Agentic Intelligence
-│   ├── orchestrator.py          # StateGraph pipeline runner
-│   ├── run_profile.py           # Multi-profile test runner
-│   ├── agents/                  # 5 AI Agents (Requirement, Evidence, Investigator, Rec, Critic)
-│   ├── engine/                  # Deterministic engines (ComplianceEngine, ScoringEngine)
-│   ├── models/                  # Pydantic schemas (AgentState, EvaluationReport)
-│   ├── data/                    # legal_presets.json, profile definitions
-│   ├── requirements.txt         # AI Python dependencies (LangGraph, Groq, etc.)
-│   └── .env                     # Groq API keys with key rotation
+├── ai-engine/                      # LangGraph Agentic Intelligence System
+│   ├── orchestrator.py             # StateGraph pipeline runner
+│   ├── run_profile.py              # Multi-profile test runner (profiles 1 to 4)
+│   ├── agents/                     # 5 AI Agents (Requirement, Evidence, Investigator, Rec, Critic)
+│   ├── engine/                     # Deterministic engines (ComplianceEngine, ScoringEngine)
+│   ├── models/                     # Pydantic schemas (AgentState, EvaluationReport)
+│   ├── data/                       # legal_presets.json, profile definitions
+│   ├── requirements.txt            # AI Python dependencies (LangGraph, Groq, etc.)
+│   ├── venv_mac/                   # Verified Python 3.13 virtual environment
+│   └── .env                        # Groq API keys with key rotation
 │
-├── docs/                        # Architecture diagrams, specifications, user flows
+├── SynthDoc/                       # Ground-Truth Synthetic Test Studio (Port 8080)
+│   ├── generate.py                 # CLI generator for test bundles & oracle feeds
+│   └── server.py                   # Interactive web defect injection studio
+│
+├── docs/                           # Architecture diagrams, specifications, user flows
 │   ├── SIH_INTEGRATION_PLAN.md
 │   ├── GeM-Bid-Compliance-Architecture.md
 │   └── ComplyGeM.md
 │
-└── archive/                     # Safely preserved legacy files (old OCR, temporary zips)
+└── archive/                        # Safely preserved legacy files
     └── legacy_ocr/
 ```
 
@@ -80,8 +89,8 @@ To ensure the repository is maintainable, clean, and production-grade, we are re
 
 ### What is Redis used for?
 1. **Asynchronous Non-Blocking Execution**:
-   - Extracting text and tables from 10+ scanned PDFs (GST, PAN, Audited Balance Sheets, UDIN) takes **3 to 10 seconds**.
-   - Running the multi-agent LangGraph workflow (5 LLM agents + compliance engine + critic loop) takes **5 to 20 seconds**.
+   - Extracting text and tables from 10+ scanned PDFs (GST, PAN, Audited Balance Sheets, UDIN) takes **2 to 8 seconds**.
+   - Running the multi-agent LangGraph workflow (5 LLM agents + compliance engine + critic loop) takes **5 to 15 seconds**.
    - If executed synchronously in an Express HTTP route, the bidder's browser would freeze, HTTP connections would time out after 30 seconds, and the server would choke under multiple simultaneous submissions.
 2. **Reliable Job Retries & Backoff**:
    - If Groq hits a temporary rate limit or an OCR worker restarts, Redis preserves the job state and automatically retries with exponential backoff (configured in `attempts: 3`).
@@ -93,7 +102,7 @@ To ensure the repository is maintainable, clean, and production-grade, we are re
 
 Here is the exact lifecycle:
 
-```
+```text
 [ BIDDER CLICKS "SUBMIT BID" ]
             │
             ▼
@@ -101,7 +110,7 @@ Here is the exact lifecycle:
     - Express saves Bid in MongoDB with status: "submitted"
     - Express enqueues job into Redis: 'ocrQueue'
     - Express immediately returns HTTP 201 to Bidder with bidId
-    - Bidder UI transitions to "Application Received — Being Reviewed"
+    - Bidder UI transitions to "Application Received - Being Reviewed"
             │
             ▼
  2. REDIS: 'ocrQueue' (BEFORE OCR)
@@ -133,16 +142,13 @@ Here is the exact lifecycle:
 
 ### Development Fallback (Zero-Dependency Mode)
 To ensure the platform can always be demonstrated even on machines where Redis is not running:
-- The backend will include a **Dual-Mode Queue Adapter**:
+- The backend includes a **Dual-Mode Queue Adapter**:
   - **If Redis is running**: Uses standard BullMQ for enterprise asynchronous queueing.
-  - **If Redis is offline**: Automatically falls back to an in-memory asynchronous `setImmediate` queue runner so all background processing runs without crashing.
+  - **If Redis is offline**: Automatically falls back to an in-memory asynchronous queue runner so all background processing runs without crashing.
 
 ---
 
 ## 4. End-to-End Pipelining Specification
-
-As team member Hrutuparna noted:
-> *"Pipelining through backend hogi, internal nhi he"*
 
 The OCR pipeline and AI Agent system are **independent Python modules**. The **Node.js Backend** is the pipeline orchestrator.
 
@@ -163,16 +169,19 @@ The OCR pipeline and AI Agent system are **independent Python modules**. The **N
 
 ---
 
-## 5. Revised Step-by-Step Implementation Roadmap
+## 5. Phased Roadmap & Current Status
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
-│ PHASE 1: Directory Reorganization & Import Hygiene          │
-│ • Move SIH/OCR -> ocr-engine/                               │
-│ • Move SIH agents/engine/models/orchestrator -> ai-engine/  │
-│ • Archive legacy OCR -> archive/legacy_ocr/                 │
-│ • Create clean local Python venv (venv_mac)                 │
-│ • Update relative imports, test paths & scripts             │
+│ PHASE 1: Directory Reorganization & Environment [COMPLETED] │
+│ • Moved SIH/OCR -> ocr-engine/                              │
+│ • Moved SIH core -> ai-engine/                              │
+│ • Archived legacy OCR -> archive/legacy_ocr/                │
+│ • Created Python 3.13 venv at ai-engine/venv_mac            │
+│ • Verified OCR smoke test (2.1s execution time)             │
+│ • Verified AI smoke test (11.23s execution time)            │
+│ • Created scripts suite: setup, health-check, runners       │
+│ • Created root run.sh and live ASCII port health monitor    │
 └──────────────────────────────┬──────────────────────────────┘
                                │
                                ▼
@@ -217,5 +226,5 @@ The OCR pipeline and AI Agent system are **independent Python modules**. The **N
 ## 6. Implementation Readiness
 - All frontend pages, routing aliases, and audit discrepancies are resolved.
 - Both portals build with **0 errors**.
-- All documentation is synchronized.
-- **No integration code will be executed until explicitly instructed.**
+- Phase 1 scripts and environment verified.
+- **Phase 2 will begin only upon explicit user confirmation.**

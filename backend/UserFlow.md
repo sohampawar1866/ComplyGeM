@@ -155,6 +155,14 @@ Mounted in [`src/routes/govMock.routes.js`](src/routes/govMock.routes.js):
 | `GET` | `/pan/:pan` | Public | `getPanRecord` | Query simulated Income Tax PAN registry |
 | `POST` | `/record` | `verifyJWT` | `createOrUpdateGovRecord` | Insert/update simulated registry entry |
 
+### Health & Monitoring Routes (`/api/v1/health`)
+Mounted in [`src/app.js`](src/app.js):
+
+| HTTP Method | Endpoint Route | Protection | Handler | Purpose |
+|---|---|---|---|---|
+| `GET` | `/api/v1/health` | Public | Inline route handler | Service health status, uptime, timestamp |
+| `GET` | `/` | Public | Inline route handler | API root banner |
+
 ---
 
 ## 5. Middlewares & Background Services

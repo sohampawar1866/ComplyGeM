@@ -1,80 +1,79 @@
-# 📄 Document Extraction Pipeline (3 JSON Outputs)
+# 📄 Document Extraction Engine (`ocr-engine/`)
 
-An automated Python pipeline that ingests bidder dossier files (`bidder.docx` / `.pdf`), tender specification files (`tender.docx` / `.pdf`), and government statutory PDF certificates to extract, structure, and output **3 distinct JSON files** in a single execution.
+An automated Python pipeline that ingests bidder PDF certificate dossiers, tender specification documents (`.docx`, `.pdf`, `.json`), and extracts, structures, and outputs standardized compliance JSON artifacts.
 
 ---
 
-## 📂 Project Structure
+## 📂 Subsystem Structure
 
+```text
+ocr-engine/
+├── pipeline.py                 # Main unified extraction pipeline
+├── requirements.txt            # Python dependencies (PyMuPDF, Pillow, pytesseract)
+├── company_1/ ... company_3/   # Benchmark test dossiers (statutory PDF certificates)
+│   ├── bank_cheque.pdf
+│   ├── bis_license.pdf
+│   ├── epfo_form.pdf
+│   ├── esic_certificate.pdf
+│   ├── gst_certificate.pdf
+│   ├── itr_acknowledgement.pdf
+│   ├── mca_certificate.pdf
+│   ├── mii_declaration.pdf
+│   ├── oem_authorization.pdf
+│   ├── pan_card.pdf
+│   └── udyam_certificate.pdf
+└── outputs/                    # Output directory for extracted structured JSONs
+    └── company_1/
+        ├── tender.json
+        ├── bidder_documents.json
+        ├── verification.json
+        └── selected_presets.json
 ```
-d:\OCR\
-├── pipeline.py          # Main single-file pipeline script
-├── requirements.txt      # Python dependencies list
-├── bidder.docx          # Bidder submission document (.docx or .pdf)
-├── tender.docx          # Tender specification document (.docx or .pdf)
-├── README.md            # Project documentation
-├── company_1\           # Sample Bidder Folder 1 (PDF certificates)
-├── company_2\           # Sample Bidder Folder 2 (PDF certificates)
-└── company_3\           # Sample Bidder Folder 3 (PDF certificates)
-```
 
 ---
 
-## 🎯 Generated Output JSON Files
+## 🎯 The 4 Standardized Output Contracts
 
-When executed on a bidder directory, the pipeline generates **3 separate JSON files** inside that directory:
+When executed on a bidder certificate dossier, the pipeline produces the 4 authoritative JSON contracts consumed by the `ai-engine`:
 
-1. **`bidder.json`** — Comprehensive bidder submission record (converted from `bidder.docx`/`.pdf` or compiled from the PDFs folder).
-2. **`tender.json`** — Structured tender criteria and section text (converted from `tender.docx`/`.pdf`).
-3. **`company_documents.json`** — Filtered dataset containing **only government statutory certificates** (GST, PAN, Udyam, EPFO, ESIC, MCA, ITR, Debarment) with extracted key-value fields.
+1. **`tender.json`**: Standardized tender criteria, estimated procurement values, and section texts.
+2. **`bidder_documents.json`**: Authoritative bidder submission records containing extracted key-values and text chunks for 11 statutory document types.
+3. **`verification.json`**: Synthetic Government API responses (GSTN, PAN, EPFO, ESIC, Udyam MSME).
+4. **`selected_presets.json`**: Inferred statutory presets (`LEG_GST`, `LEG_PAN`, `LEG_EPFO`, `LEG_ESIC`, `LEG_MCA21`, `LEG_UDYAM`, `LEG_ITR`).
 
 ---
 
-## 🚀 Setup & Installation
+## 🚀 Execution
 
-### 1. Prerequisites
-- Python 3.8+
-- Tesseract OCR engine installed on Windows:
-  - Standard location: `C:\Program Files\Tesseract-OCR\tesseract.exe` or `C:\Users\<User>\AppData\Local\Programs\Tesseract-OCR\tesseract.exe`
+### Using the Platform Script Runner (Recommended)
 
-### 2. Install Python Dependencies
+From the project root:
+
 ```bash
-pip install -r requirements.txt
-```
-
----
-
-## 💻 Usage
-
-Run the pipeline by pointing it to any bidder directory:
-
-```bash
-# Process company_1
-python pipeline.py --folder "company_1"
+# Process company_1 (default)
+bash scripts/run-ocr.sh --folder company_1
 
 # Process company_2
-python pipeline.py --folder "company_2"
+bash scripts/run-ocr.sh --folder company_2
 
 # Process company_3
-python pipeline.py --folder "company_3"
+bash scripts/run-ocr.sh --folder company_3
 ```
 
-### Optional Command Line Arguments:
-- `--folder`: Path to folder containing bidder PDF certificates (Default: `sample_bidder_company`).
-- `--tender-file`: Path to custom tender file (`.docx` or `.pdf`).
-- `--bidder-file`: Path to custom bidder file (`.docx` or `.pdf`).
-- `--tesseract`: Custom path to Tesseract executable if not auto-detected.
+### Direct Python Execution
+
+```bash
+# Using the verified virtual environment
+../ai-engine/venv_mac/bin/python pipeline.py --folder company_1
+```
 
 ---
 
-## 📦 Sharing with Others
+## ⚙️ CLI Options & Flags
 
-To share this project with another team member so they can run it on their computer:
-
-1. **Share these code files**:
-   - `pipeline.py`
-   - `requirements.txt`
-   - `README.md`
-2. **Share your data files**:
-   - `tender.docx` / `bidder.docx`
-   - Target bidder PDF folder (e.g. `company_1`)
+| Flag | Description | Default |
+|---|---|---|
+| `--folder` | Folder containing bidder PDF certificates | `company_1` |
+| `--tender-file` | Path to custom tender file (`.docx`, `.pdf`, or `.json`) | Built-in tender template |
+| `--mock-mode` | Government mock registry mode (`match`, `altered`, `discrepancy`) | `altered` |
+| `--tesseract` | Explicit path to Tesseract binary | Auto-detected (`/opt/homebrew/bin/tesseract`) |

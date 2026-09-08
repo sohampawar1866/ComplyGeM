@@ -22,15 +22,7 @@ const SocketContext = createContext<SocketContextType | undefined>(undefined)
 export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [socket, setSocket] = useState<Socket | null>(null)
   const [isConnected, setIsConnected] = useState<boolean>(false)
-  const [notifications, setNotifications] = useState<RealtimeNotification[]>([
-    {
-      id: 'init-notif',
-      title: 'CPCL Verification Gateway Active',
-      message: 'Rule 144(xi) GFR Screening & statutory verification active for Manali Refinery.',
-      type: 'info',
-      timestamp: new Date().toLocaleTimeString(),
-    },
-  ])
+  const [notifications, setNotifications] = useState<RealtimeNotification[]>([])
 
   useEffect(() => {
     // Attempt connection to live socket server
@@ -56,7 +48,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           {
             id: `notif-${Date.now()}`,
             title: 'Document Verification Update',
-            message: `Verifying ${data?.file_name || 'audited certificate'}: ${data?.progress || 80}% verified`,
+            message: `Verifying ${data?.file_name || 'document'}: ${data?.progress || 100}% verified`,
             type: 'info',
             timestamp: new Date().toLocaleTimeString(),
           },
@@ -69,8 +61,21 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           {
             id: `notif-${Date.now()}`,
             title: 'Bid Compliance Evaluation Ready',
-            message: `Scorecard generated for ${data?.company_name || 'Apex Valves'}: ${data?.score || 64}/100`,
-            type: data?.score >= 75 ? 'success' : 'warning',
+            message: `Scorecard generated for ${data?.company_name || data?.bidder_id || 'bid proposal'}: ${data?.score || 0}/100`,
+            type: (data?.score || 0) >= 75 ? 'success' : 'warning',
+            timestamp: new Date().toLocaleTimeString(),
+          },
+          ...prev.slice(0, 4),
+        ])
+      })
+
+      socketInstance.on('bid_status_changed', (data) => {
+        setNotifications((prev) => [
+          {
+            id: `notif-${Date.now()}`,
+            title: 'Bid Status Updated',
+            message: `Tender application status updated to ${data?.status || 'Reviewed'}`,
+            type: data?.status === 'shortlisted' ? 'success' : 'info',
             timestamp: new Date().toLocaleTimeString(),
           },
           ...prev.slice(0, 4),

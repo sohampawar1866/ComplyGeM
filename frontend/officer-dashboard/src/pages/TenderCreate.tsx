@@ -17,15 +17,13 @@ export const TenderCreate: React.FC = () => {
 
   // Form Fields
   const [tenderNumber, setTenderNumber] = useState(
-    `CPCL/MR/2026/MECH/${Math.floor(1000 + Math.random() * 9000)}`
+    `CPCL/MR/2026/PROC/${Math.floor(1000 + Math.random() * 9000)}`
   )
-  const [title, setTitle] = useState('Overhaul of High-Pressure Hydrogen Recycle Gas Compressors')
-  const [description, setDescription] = useState(
-    'Turnkey maintenance, precision dynamic balancing, seal replacement, and API-617 vibration testing for Hydrogen Recycle Compressors at Manali Refinery.'
-  )
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
   const [category, setCategory] = useState('Mechanical & Turnaround')
-  const [estimatedValue, setEstimatedValue] = useState<number>(24000000) // ₹2.4 Cr
-  const [minTurnover, setMinTurnover] = useState<number>(7500000) // ₹75 Lakh
+  const [estimatedValue, setEstimatedValue] = useState<number>(0)
+  const [minTurnover, setMinTurnover] = useState<number>(0)
   const [minMiiPct, setMinMiiPct] = useState<number>(50)
   const [refineryUnit, setRefineryUnit] = useState('Hydrocracker Unit (HCU-III)')
   const [msePreference, setMsePreference] = useState(true)

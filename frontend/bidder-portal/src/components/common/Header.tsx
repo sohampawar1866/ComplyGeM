@@ -101,6 +101,18 @@ export const Header: React.FC = () => {
           >
             Overview
           </Link>
+          {isAuthenticated && (
+            <Link
+              to="/dashboard"
+              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
+                isActive('/dashboard')
+                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
+                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
+              }`}
+            >
+              Dashboard
+            </Link>
+          )}
           <Link
             to="/tenders"
             className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
@@ -180,6 +192,15 @@ export const Header: React.FC = () => {
             >
               Overview
             </Link>
+            {isAuthenticated && (
+              <Link
+                to="/dashboard"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+              >
+                Dashboard
+              </Link>
+            )}
             <Link
               to="/tenders"
               onClick={() => setMobileMenuOpen(false)}

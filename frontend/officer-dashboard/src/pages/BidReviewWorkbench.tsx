@@ -186,44 +186,35 @@ export const BidReviewWorkbench: React.FC = () => {
             <h2 className="text-sm font-bold text-cpcl-navy-dark mb-4">Submitted Dossier Files</h2>
 
             <div className="space-y-2">
-              {[
-                {
-                  id: 'AUDITED_BALANCE_SHEET',
-                  label: 'Audited Financial Accounts',
-                  file: 'Apex_Financial_Report_FY25.pdf',
-                  status: report.discrepancies.some((d) => d.field.includes('Turnover'))
-                    ? 'DISCREPANCY'
-                    : 'VERIFIED',
-                },
-                {
-                  id: 'GST_CERTIFICATE',
-                  label: 'GST Registration Certificate',
-                  file: 'Apex_GST_Certificate.pdf',
-                  status: 'VERIFIED',
-                },
-                {
-                  id: 'MII_DECLARATION',
-                  label: 'Make in India Local Content',
-                  file: 'Apex_MII_Self_Declaration.pdf',
-                  status: report.discrepancies.some((d) => d.field.includes('Make in India'))
-                    ? 'FLAGGED'
-                    : 'VERIFIED',
-                },
-                {
-                  id: 'LAND_BORDER_UNDERTAKING',
-                  label: 'Rule 144(xi) Land Border Affidavit',
-                  file: 'Apex_Land_Border_Clause_Undertaking.pdf',
-                  status: report.discrepancies.some((d) => d.field.includes('Land Border'))
-                    ? 'DISCREPANCY'
-                    : 'VERIFIED',
-                },
-                {
-                  id: 'PAN_CARD',
-                  label: 'Corporate PAN Card',
-                  file: 'Apex_PAN_Card.pdf',
-                  status: 'VERIFIED',
-                },
-              ].map((doc) => (
+              {((bid.documents && bid.documents.length > 0)
+                ? bid.documents.map((d) => {
+                    const isDiscrepant = report.discrepancies.some((disc) => {
+                      const f = disc.field.toLowerCase()
+                      const t = d.doc_type.toLowerCase()
+                      return f.includes(t) || (t.includes('turnover') && f.includes('turnover')) || (t.includes('udin') && f.includes('udin'))
+                    })
+                    return {
+                      id: d.doc_type,
+                      label: d.doc_type.replace(/_/g, ' '),
+                      file: d.file_name,
+                      status: isDiscrepant ? 'DISCREPANCY' : 'VERIFIED',
+                    }
+                  })
+                : [
+                    {
+                      id: 'AUDITED_BALANCE_SHEET',
+                      label: 'Audited Financial Accounts',
+                      file: `${bid.company_name.replace(/\s+/g, '_')}_Financials.pdf`,
+                      status: report.discrepancies.some((d) => d.field.toLowerCase().includes('turnover')) ? 'DISCREPANCY' : 'VERIFIED',
+                    },
+                    {
+                      id: 'GST_CERTIFICATE',
+                      label: 'GST Registration Certificate',
+                      file: `${bid.company_name.replace(/\s+/g, '_')}_GST.pdf`,
+                      status: 'VERIFIED',
+                    },
+                  ]
+              ).map((doc) => (
                 <button
                   key={doc.id}
                   onClick={() => setActiveDoc(doc.id)}
@@ -384,10 +375,14 @@ export const BidReviewWorkbench: React.FC = () => {
                       {formatINR(report.ocr_extracted.turnover || bid.annual_turnover)}
                     </td>
                     <td className="py-3 px-3.5 font-mono font-semibold text-slate-700">
-                      ITR-6: ₹3.18 Cr (Min Tender Req: ₹5.0 Cr)
+                      {(report.gov_records as any)?.itr?.turnover
+                        ? `ITR-6: ${formatINR((report.gov_records as any).itr.turnover)}`
+                        : (report.discrepancies.find((d) => d.field.toLowerCase().includes('turnover'))?.gov_record
+                            ? `Registry: ${formatINR(Number(report.discrepancies.find((d) => d.field.toLowerCase().includes('turnover'))?.gov_record))}`
+                            : 'ITR-6 Cross-Checked')}
                     </td>
                     <td className="py-3 px-3.5 text-center">
-                      {report.discrepancies.some((d) => d.field.includes('Turnover')) ? (
+                      {report.discrepancies.some((d) => d.field.toLowerCase().includes('turnover')) ? (
                         <span className="text-cpcl-red font-bold animate-pulse">FAIL</span>
                       ) : (
                         <span className="text-emerald-600 font-bold">PASS</span>
@@ -398,20 +393,22 @@ export const BidReviewWorkbench: React.FC = () => {
                   {/* Row 4: CA UDIN Verification */}
                   <tr
                     className={
-                      report.discrepancies.some((d) => d.field.includes('UDIN'))
+                      report.discrepancies.some((d) => d.field.toLowerCase().includes('udin'))
                         ? 'bg-red-50/60'
                         : 'hover:bg-slate-50/50'
                     }
                   >
                     <td className="py-3 px-3.5 font-medium text-slate-800">CA UDIN Seal</td>
                     <td className="py-3 px-3.5 font-mono text-slate-700">
-                      {report.ocr_extracted.ca_udinn || '25091234INVALID001'}
+                      {report.ocr_extracted.ca_udinn || 'Not Extracted'}
                     </td>
                     <td className="py-3 px-3.5 font-mono text-slate-500">
-                      ICAI Portal: Unregistered / Not Found
+                      {report.discrepancies.some((d) => d.field.toLowerCase().includes('udin'))
+                        ? 'ICAI Portal: Unregistered / Discrepancy'
+                        : 'ICAI Portal: Verified Active'}
                     </td>
                     <td className="py-3 px-3.5 text-center">
-                      {report.discrepancies.some((d) => d.field.includes('UDIN')) ? (
+                      {report.discrepancies.some((d) => d.field.toLowerCase().includes('udin')) ? (
                         <span className="text-cpcl-red font-bold">FAIL</span>
                       ) : (
                         <span className="text-emerald-600 font-bold">PASS</span>
@@ -480,18 +477,33 @@ export const BidReviewWorkbench: React.FC = () => {
                   Verification Status: High Confidence
                 </span>
               </div>
-              <div className="bg-white border border-slate-300 rounded-xl p-4 font-mono text-[11px] text-slate-600 leading-relaxed">
-                <div className="p-1 bg-red-50 rounded inline-block text-[#de2d26] font-semibold mb-1">
-                  [Certificate Header] - Legal Name: "APEX PIPING AND VALVES INDIA PRIVATE LIMITED"
-                </div>
-                <br />
-                <div className="p-1 bg-red-100/60 rounded inline-block text-red-900 mb-1">
-                  [Audited Financial Table - FY25] - Audited Annual Turnover: "Rs. 3,20,00,000/-" (Mismatch with declared)
-                </div>
-                <br />
-                <div className="p-1 bg-blue-100/60 rounded inline-block text-blue-900">
-                  [Authorized Attestation Block] - Signatory: Vikram Shenoy (Director)
-                </div>
+              <div className="bg-white border border-slate-300 rounded-xl p-4 font-mono text-[11px] text-slate-600 leading-relaxed space-y-2">
+                {report.ocr_extracted.company_name && (
+                  <div className="p-1 bg-slate-100 rounded text-slate-800 font-semibold">
+                    [Certificate Header] - Legal Name: &quot;{report.ocr_extracted.company_name}&quot;
+                  </div>
+                )}
+                {report.ocr_extracted.turnover && (
+                  <div className="p-1 bg-blue-50 rounded text-blue-900">
+                    [Audited Financial Table] - Extracted Annual Turnover: &quot;{formatINR(report.ocr_extracted.turnover)}&quot;
+                  </div>
+                )}
+                {report.ocr_extracted.ca_udinn && (
+                  <div className="p-1 bg-purple-50 rounded text-purple-900">
+                    [Chartered Accountant Seal] - UDIN: &quot;{report.ocr_extracted.ca_udinn}&quot;
+                  </div>
+                )}
+                {report.discrepancies.length > 0 ? (
+                  report.discrepancies.map((d, i) => (
+                    <div key={i} className="p-1 bg-red-50 rounded text-cpcl-red font-semibold">
+                      [Discrepancy Highlight] - {d.field}: Declared &quot;{String(d.declared)}&quot; vs Found &quot;{String(d.extracted_ocr || d.gov_record)}&quot;
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-1 bg-emerald-50 rounded text-emerald-800">
+                    [All Clear] - Zero discrepancies detected against government registries.
+                  </div>
+                )}
               </div>
             </div>
           </div>

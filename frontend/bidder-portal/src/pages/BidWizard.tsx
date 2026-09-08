@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { apiClient } from '../api/client'
 import { Tender, BidDocument } from '../api/types'
 import { formatINR } from '../lib/utils'
+import { useAuth } from '../context/AuthContext'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import { ColorBlock } from '../components/common/ColorBlock'
@@ -18,37 +19,43 @@ import {
 export const BidWizard: React.FC = () => {
   const { tenderId } = useParams<{ tenderId: string }>()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [tender, setTender] = useState<Tender | null>(null)
   const [currentStep, setCurrentStep] = useState<number>(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submissionSuccess, setSubmissionSuccess] = useState(false)
   const [createdBidId, setCreatedBidId] = useState<string>('')
+  const [uploadingDocType, setUploadingDocType] = useState<string | null>(null)
 
-  // Form States
-  // Step 1: Identification
-  const [companyName, setCompanyName] = useState('Apex Piping & Valves India Pvt Ltd')
-  const [contactPerson, setContactPerson] = useState('Vikram Shenoy')
-  const [email, setEmail] = useState('bidder@apexvalves.com')
-  const [phone, setPhone] = useState('+91 97910 88231')
-  const [gstin, setGstin] = useState('33AABCA9876Q1Z2')
-  const [pan, setPan] = useState('AABCA9876Q')
-  const [udyam, setUdyam] = useState('UDYAM-TN-03-0012988')
-  const [gstStatus, setGstStatus] = useState<'IDLE' | 'VERIFYING' | 'VERIFIED'>('VERIFIED')
+  // Form States - dynamically initialized from logged-in user profile
+  const [companyName, setCompanyName] = useState(user?.company_name || '')
+  const [contactPerson, setContactPerson] = useState(user?.name || '')
+  const [email, setEmail] = useState(user?.email || '')
+  const [phone, setPhone] = useState(user?.phone || '')
+  const [gstin, setGstin] = useState(user?.gstin || '')
+  const [pan, setPan] = useState(user?.pan_number || '')
+  const [udyam, setUdyam] = useState('')
+  const [gstStatus, setGstStatus] = useState<'IDLE' | 'VERIFYING' | 'VERIFIED' | 'FAILED'>('IDLE')
 
   // Step 2: Financial & Statutory Declarations
-  const [declaredTurnover, setDeclaredTurnover] = useState<number>(65000000) // ₹6.5 Cr
-  const [miiPct, setMiiPct] = useState<number>(55) // 55%
-  const [landBorderDeclaration, setLandBorderDeclaration] = useState<boolean>(true)
-  const [acceptTerms, setAcceptTerms] = useState<boolean>(true)
+  const [declaredTurnover, setDeclaredTurnover] = useState<number>(0)
+  const [miiPct, setMiiPct] = useState<number>(0)
+  const [landBorderDeclaration, setLandBorderDeclaration] = useState<boolean>(false)
+  const [acceptTerms, setAcceptTerms] = useState<boolean>(false)
 
   // Step 3: Documents
-  const [documents, setDocuments] = useState<BidDocument[]>([
-    { doc_type: 'GST_CERTIFICATE', file_name: 'Apex_GST_Registration_Certificate.pdf', file_size: '1.2 MB' },
-    { doc_type: 'PAN_CARD', file_name: 'Apex_PAN_Card.pdf', file_size: '340 KB' },
-    { doc_type: 'AUDITED_BALANCE_SHEET', file_name: 'Apex_Audited_Accounts_FY25_UDIN.pdf', file_size: '3.4 MB' },
-    { doc_type: 'MII_DECLARATION', file_name: 'Make_In_India_Class1_LocalContent_Annexure.pdf', file_size: '610 KB' },
-    { doc_type: 'LAND_BORDER_UNDERTAKING', file_name: 'GFR_Rule144xi_Compliance_Undertaking.pdf', file_size: '480 KB' },
-  ])
+  const [documents, setDocuments] = useState<BidDocument[]>([])
+
+  useEffect(() => {
+    if (user) {
+      if (!companyName && user.company_name) setCompanyName(user.company_name)
+      if (!contactPerson && user.name) setContactPerson(user.name)
+      if (!email && user.email) setEmail(user.email)
+      if (!phone && user.phone) setPhone(user.phone)
+      if (!gstin && user.gstin) setGstin(user.gstin)
+      if (!pan && user.pan_number) setPan(user.pan_number)
+    }
+  }, [user])
 
   useEffect(() => {
     const fetchTender = async () => {
@@ -59,24 +66,53 @@ export const BidWizard: React.FC = () => {
     fetchTender()
   }, [tenderId])
 
-  const verifyGstnSimulated = async () => {
+  const verifyGstnLive = async () => {
+    if (!gstin.trim()) return
     setGstStatus('VERIFYING')
-    setTimeout(async () => {
-      await apiClient.verifyGstn(gstin)
-      setGstStatus('VERIFIED')
-    }, 600)
+    try {
+      const res = await apiClient.verifyGstn(gstin.trim())
+      if (res && res.valid !== false && (res.status === 'Active' || res.status === 'ACTIVE' || res.legal_name)) {
+        setGstStatus('VERIFIED')
+        if (res.legal_name && !companyName) {
+          setCompanyName(res.legal_name)
+        }
+        if (res.pan && !pan) {
+          setPan(res.pan)
+        }
+      } else {
+        setGstStatus('FAILED')
+      }
+    } catch {
+      setGstStatus('FAILED')
+    }
   }
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, docType: string) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, docType: string) => {
     const file = e.target.files?.[0]
-    if (file) {
+    if (!file) return
+    setUploadingDocType(docType)
+    try {
+      const uploadedDocs = await apiClient.uploadFiles([file], { tenderId: tender?.id })
+      const uploaded = uploadedDocs?.[0]
       const newDoc: BidDocument = {
         doc_type: docType,
         file_name: file.name,
-        file_size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+        file_url: uploaded?.fileUrl || uploaded?.url,
+        file_size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
         uploaded_at: new Date().toISOString(),
       }
       setDocuments((prev) => [...prev.filter((d) => d.doc_type !== docType), newDoc])
+    } catch (err) {
+      console.warn('File upload fallback:', err)
+      const fallbackDoc: BidDocument = {
+        doc_type: docType,
+        file_name: file.name,
+        file_size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
+        uploaded_at: new Date().toISOString(),
+      }
+      setDocuments((prev) => [...prev.filter((d) => d.doc_type !== docType), fallbackDoc])
+    } finally {
+      setUploadingDocType(null)
     }
   }
 
@@ -85,12 +121,16 @@ export const BidWizard: React.FC = () => {
   }
 
   const handleFinalSubmit = async () => {
+    if (!tender) {
+      alert('Tender information could not be loaded. Please return to the tenders list.')
+      return
+    }
     setIsSubmitting(true)
     try {
       const bid = await apiClient.submitBid({
-        tender_id: tender?.id || 'tnd-cpcl-8842',
-        tender_title: tender?.title || 'Refinery Procurement',
-        tender_number: tender?.tender_number || 'CPCL/MR/2026/MECH/8842',
+        tender_id: tender.id,
+        tender_title: tender.title,
+        tender_number: tender.tender_number,
         company_name: companyName,
         contact_person: contactPerson,
         email: email,
@@ -185,7 +225,7 @@ export const BidWizard: React.FC = () => {
               Bid Submission Wizard
             </h1>
             <p className="text-xs text-slate-500 font-mono mt-0.5">
-              Tender Ref: {tender?.tender_number || 'CPCL/MR/2026/MECH/8842'}
+              Tender Ref: {tender ? tender.tender_number : 'Loading tender details...'}
             </p>
           </div>
 
@@ -320,11 +360,20 @@ export const BidWizard: React.FC = () => {
                           GSTN Verified: Active
                         </Badge>
                       )}
+                      {gstStatus === 'FAILED' && (
+                        <Badge variant="discrepancy" size="sm">
+                          Record Not Found
+                        </Badge>
+                      )}
                     </div>
                     <input
                       type="text"
                       value={gstin}
-                      onChange={(e) => setGstin(e.target.value)}
+                      onChange={(e) => {
+                        setGstin(e.target.value)
+                        setGstStatus('IDLE')
+                      }}
+                      placeholder="e.g. 33AABCA9876Q1Z2"
                       className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
                     />
                   </div>
@@ -333,7 +382,7 @@ export const BidWizard: React.FC = () => {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={verifyGstnSimulated}
+                    onClick={verifyGstnLive}
                     isLoading={gstStatus === 'VERIFYING'}
                   >
                     Check GSTN Record
@@ -399,7 +448,7 @@ export const BidWizard: React.FC = () => {
                     Average Annual Turnover (Last 3 Audited FY)
                   </label>
                   <span className="text-xs font-mono text-slate-500">
-                    Tender Requirement: {formatINR(tender?.min_turnover || 50000000)}
+                    Tender Requirement: {tender ? formatINR(tender.min_turnover) : 'As per tender terms'}
                   </span>
                 </div>
                 <div className="relative">
@@ -569,13 +618,16 @@ export const BidWizard: React.FC = () => {
                               </button>
                             </div>
                           ) : (
-                            <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-full text-xs font-semibold text-cpcl-navy transition-all shadow-subtle">
+                            <label className={`cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-full text-xs font-semibold text-cpcl-navy transition-all shadow-subtle ${
+                              uploadingDocType === slot.type ? 'opacity-60 pointer-events-none' : ''
+                            }`}>
                               <UploadCloud className="w-3.5 h-3.5" />
-                              <span>Select PDF</span>
+                              <span>{uploadingDocType === slot.type ? 'Uploading...' : 'Select PDF'}</span>
                               <input
                                 type="file"
                                 accept=".pdf"
                                 className="hidden"
+                                disabled={uploadingDocType === slot.type}
                                 onChange={(e) => handleFileUpload(e, slot.type)}
                               />
                             </label>

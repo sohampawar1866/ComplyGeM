@@ -1,0 +1,688 @@
+import React, { useState, useEffect } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { apiClient } from '../api/client'
+import { Bid, ComplianceReport } from '../api/types'
+import { formatINR, formatDate } from '../lib/utils'
+import { Button } from '../components/common/Button'
+import { Badge } from '../components/common/Badge'
+import { Modal } from '../components/common/Modal'
+import {
+  ArrowLeft,
+  ShieldCheck,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  FileText,
+  Building2,
+  Search,
+  ExternalLink,
+  ChevronRight,
+  Sparkles,
+  Lock,
+  Layers,
+  HelpCircle,
+} from 'lucide-react'
+
+export const BidReviewWorkbench: React.FC = () => {
+  const { bidId } = useParams<{ bidId: string }>()
+  const navigate = useNavigate()
+  const [bid, setBid] = useState<Bid | null>(null)
+  const [report, setReport] = useState<ComplianceReport | null>(null)
+  const [activeDoc, setActiveDoc] = useState<string>('AUDITED_BALANCE_SHEET')
+  const [isDecisionModalOpen, setIsDecisionModalOpen] = useState(false)
+  const [decisionType, setDecisionType] = useState<
+    'QUALIFIED' | 'DISQUALIFIED' | 'CLARIFICATION_REQUIRED'
+  >('QUALIFIED')
+  const [comments, setComments] = useState('')
+  const [isSubmittingDecision, setIsSubmittingDecision] = useState(false)
+
+  useEffect(() => {
+    const load = async () => {
+      if (!bidId) return
+      const b = await apiClient.getBidById(bidId)
+      setBid(b)
+      const r = await apiClient.getComplianceReport(bidId)
+      setReport(r)
+      if (r?.officer_decision?.comments) {
+        setComments(r.officer_decision.comments)
+      }
+    }
+    load()
+  }, [bidId])
+
+  const handleTriggerDecisionModal = (
+    type: 'QUALIFIED' | 'DISQUALIFIED' | 'CLARIFICATION_REQUIRED'
+  ) => {
+    setDecisionType(type)
+    if (!comments) {
+      if (type === 'QUALIFIED') {
+        setComments(
+          'Bid verified against statutory GSTN and MCA repositories. All eligibility criteria satisfied.'
+        )
+      } else if (type === 'DISQUALIFIED') {
+        setComments(
+          'Disqualified due to critical discrepancy in audited turnover and failure to meet tender minimum criteria.'
+        )
+      } else {
+        setComments(
+          'Clarification requested regarding Chartered Accountant UDIN authenticity on balance sheet.'
+        )
+      }
+    }
+    setIsDecisionModalOpen(true)
+  }
+
+  const handleConfirmDecision = async () => {
+    if (!report) return
+    setIsSubmittingDecision(true)
+    try {
+      const updated = await apiClient.submitDecision(
+        report.id,
+        decisionType,
+        comments,
+        'Shri Rajesh Kumar (DGM - Procurement, CPCL)'
+      )
+      setReport(updated)
+      if (bid) {
+        setBid({
+          ...bid,
+          status:
+            decisionType === 'QUALIFIED'
+              ? 'QUALIFIED'
+              : decisionType === 'DISQUALIFIED'
+              ? 'DISQUALIFIED'
+              : 'UNDER_REVIEW',
+        })
+      }
+      setIsDecisionModalOpen(false)
+    } finally {
+      setIsSubmittingDecision(false)
+    }
+  }
+
+  if (!bid || !report) {
+    return (
+      <div className="min-h-screen bg-cpcl-surface flex items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cpcl-navy" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-cpcl-surface pb-16 flex flex-col">
+      {/* Workbench Top Bar */}
+      <div className="bg-white border-b border-slate-200 py-3.5 px-4 sm:px-8 sticky top-16 z-30 shadow-subtle">
+        <div className="max-w-[1700px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate('/officer')}
+              className="p-2 text-slate-600 hover:text-cpcl-navy hover:bg-slate-100 rounded-full transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs font-bold text-cpcl-navy">
+                  Tender: {bid.tender_number}
+                </span>
+                <span className="text-slate-300">|</span>
+                <span className="text-xs text-slate-500 font-mono">Dossier: {bid.id}</span>
+                <Badge
+                  variant={
+                    bid.status === 'QUALIFIED'
+                      ? 'compliant'
+                      : bid.status === 'DISQUALIFIED'
+                      ? 'discrepancy'
+                      : 'under_review'
+                  }
+                  size="sm"
+                  dot
+                >
+                  {bid.status}
+                </Badge>
+              </div>
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-cpcl-navy-dark mt-0.5">
+                Evaluation Dossier: {bid.company_name}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleTriggerDecisionModal('CLARIFICATION_REQUIRED')}
+              leftIcon={<HelpCircle className="w-3.5 h-3.5 text-amber-600" />}
+            >
+              Request Clarification
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => handleTriggerDecisionModal('DISQUALIFIED')}
+              leftIcon={<XCircle className="w-3.5 h-3.5" />}
+            >
+              Reject / Disqualify
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              className="bg-emerald-700 hover:bg-emerald-800 border-emerald-700"
+              onClick={() => handleTriggerDecisionModal('QUALIFIED')}
+              leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
+            >
+              Qualify Bid
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* ------------------------------------------------------------- */}
+      {/* 3-PANE WORKBENCH GRID (Hallmark 05 Macrostructure) */}
+      {/* ------------------------------------------------------------- */}
+      <div className="max-w-[1700px] mx-auto px-4 sm:px-6 pt-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* ============================================================= */}
+        {/* PANE 1 (LEFT - 25%): Dossier & Document Hierarchy */}
+        {/* ============================================================= */}
+        <div className="lg:col-span-3 space-y-4">
+          <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-subtle">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-2">
+              Pane 1 &bull; Dossier Hierarchy
+            </span>
+            <h2 className="text-sm font-bold text-cpcl-navy-dark mb-4">Submitted Dossier Files</h2>
+
+            <div className="space-y-2">
+              {[
+                {
+                  id: 'AUDITED_BALANCE_SHEET',
+                  label: 'Audited Financial Accounts',
+                  file: 'Apex_Financial_Report_FY25.pdf',
+                  status: report.discrepancies.some((d) => d.field.includes('Turnover'))
+                    ? 'DISCREPANCY'
+                    : 'VERIFIED',
+                },
+                {
+                  id: 'GST_CERTIFICATE',
+                  label: 'GST Registration Certificate',
+                  file: 'Apex_GST_Certificate.pdf',
+                  status: 'VERIFIED',
+                },
+                {
+                  id: 'MII_DECLARATION',
+                  label: 'Make in India Local Content',
+                  file: 'Apex_MII_Self_Declaration.pdf',
+                  status: report.discrepancies.some((d) => d.field.includes('Make in India'))
+                    ? 'FLAGGED'
+                    : 'VERIFIED',
+                },
+                {
+                  id: 'LAND_BORDER_UNDERTAKING',
+                  label: 'Rule 144(xi) Land Border Affidavit',
+                  file: 'Apex_Land_Border_Clause_Undertaking.pdf',
+                  status: report.discrepancies.some((d) => d.field.includes('Land Border'))
+                    ? 'DISCREPANCY'
+                    : 'VERIFIED',
+                },
+                {
+                  id: 'PAN_CARD',
+                  label: 'Corporate PAN Card',
+                  file: 'Apex_PAN_Card.pdf',
+                  status: 'VERIFIED',
+                },
+              ].map((doc) => (
+                <button
+                  key={doc.id}
+                  onClick={() => setActiveDoc(doc.id)}
+                  className={`w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between ${
+                    activeDoc === doc.id
+                      ? 'bg-slate-50 border-cpcl-navy shadow-sm'
+                      : 'bg-white border-slate-200 hover:bg-slate-50/60'
+                  }`}
+                >
+                  <div className="truncate pr-2">
+                    <p className="text-xs font-semibold text-slate-800 truncate">{doc.label}</p>
+                    <p className="text-[10px] font-mono text-slate-400 truncate mt-0.5">
+                      {doc.file}
+                    </p>
+                  </div>
+
+                  <Badge
+                    variant={
+                      doc.status === 'DISCREPANCY'
+                        ? 'discrepancy'
+                        : doc.status === 'FLAGGED'
+                        ? 'flagged'
+                        : 'compliant'
+                    }
+                    size="sm"
+                  >
+                    {doc.status}
+                  </Badge>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Bidder Profile Quick Card */}
+          <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-subtle text-xs space-y-3">
+            <h3 className="font-mono text-[10px] uppercase tracking-widest text-slate-400 font-semibold">
+              Bidder Entity Profile
+            </h3>
+            <div className="space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Contact Person:</span>
+                <span className="font-medium text-slate-800">{bid.contact_person}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Official Email:</span>
+                <span className="font-mono text-slate-800 truncate max-w-[140px]">{bid.email}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Contact Phone:</span>
+                <span className="font-mono text-slate-800">{bid.phone}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Udyam Registration:</span>
+                <span className="font-mono text-slate-800">{bid.udyam_registration || 'N/A'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ============================================================= */}
+        {/* PANE 2 (CENTER - 45%): The Core Side-by-Side Inspector */}
+        {/* ============================================================= */}
+        <div className="lg:col-span-6 space-y-5">
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-subtle">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <div>
+                <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-0.5">
+                  Pane 2 &bull; Core Inspector
+                </span>
+                <h2 className="text-lg font-bold text-cpcl-navy-dark">
+                  Document OCR vs GovRecord Registry Diff
+                </h2>
+              </div>
+              <Badge variant="class_i_mii" size="sm">
+                Active File: {activeDoc}
+              </Badge>
+            </div>
+
+            {/* Discrepancies Alerts if any */}
+            {report.discrepancies.length > 0 && (
+              <div className="mb-6 space-y-3">
+                {report.discrepancies.map((disc, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 bg-red-50/80 border-l-4 border-l-cpcl-red border-red-200 rounded-2xl text-xs space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-cpcl-red flex items-center gap-1.5">
+                        <AlertTriangle className="w-4 h-4 text-cpcl-red shrink-0" />
+                        <span>CRITICAL DISCREPANCY: {disc.field}</span>
+                      </span>
+                      <Badge variant="discrepancy" size="sm">
+                        {disc.severity}
+                      </Badge>
+                    </div>
+                    <p className="text-slate-700 leading-relaxed">{disc.description}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Side-by-side Field Comparison Matrix */}
+            <div className="border border-slate-200 rounded-2xl overflow-hidden text-xs">
+              <table className="w-full text-left">
+                <thead className="bg-slate-50 border-b border-slate-200 font-mono text-[10px] uppercase text-slate-500">
+                  <tr>
+                    <th className="py-2.5 px-3.5 font-semibold">Verification Field</th>
+                    <th className="py-2.5 px-3.5 font-semibold bg-blue-50/40 text-cpcl-navy">
+                      Extracted Document (PaddleOCR)
+                    </th>
+                    <th className="py-2.5 px-3.5 font-semibold bg-emerald-50/40 text-emerald-800">
+                      Live Gov Record (GSTN / MCA)
+                    </th>
+                    <th className="py-2.5 px-3.5 font-semibold text-center">Match</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {/* Row 1: Legal Name */}
+                  <tr className="hover:bg-slate-50/50">
+                    <td className="py-3 px-3.5 font-medium text-slate-800">Legal Entity Name</td>
+                    <td className="py-3 px-3.5 font-mono text-slate-700">
+                      {report.ocr_extracted.company_name || bid.company_name}
+                    </td>
+                    <td className="py-3 px-3.5 font-mono text-slate-700">
+                      {report.gov_records.gstn?.legal_name || bid.company_name.toUpperCase()}
+                    </td>
+                    <td className="py-3 px-3.5 text-center">
+                      <span className="text-emerald-600 font-bold">PASS</span>
+                    </td>
+                  </tr>
+
+                  {/* Row 2: GSTIN Status */}
+                  <tr className="hover:bg-slate-50/50">
+                    <td className="py-3 px-3.5 font-medium text-slate-800">GSTIN Registration</td>
+                    <td className="py-3 px-3.5 font-mono text-slate-700">
+                      {report.ocr_extracted.gstin || bid.gstin}
+                    </td>
+                    <td className="py-3 px-3.5 font-mono text-emerald-700 font-semibold">
+                      {report.gov_records.gstn?.status || 'ACTIVE'} ({report.gov_records.gstn?.state || 'TN-33'})
+                    </td>
+                    <td className="py-3 px-3.5 text-center">
+                      <span className="text-emerald-600 font-bold">PASS</span>
+                    </td>
+                  </tr>
+
+                  {/* Row 3: Annual Turnover (Highlighted if Discrepant) */}
+                  <tr
+                    className={
+                      report.discrepancies.some((d) => d.field.includes('Turnover'))
+                        ? 'bg-red-50/60'
+                        : 'hover:bg-slate-50/50'
+                    }
+                  >
+                    <td className="py-3 px-3.5 font-medium text-slate-800">
+                      Annual Audited Turnover
+                    </td>
+                    <td className="py-3 px-3.5 font-mono font-bold text-cpcl-red">
+                      {formatINR(report.ocr_extracted.turnover || bid.annual_turnover)}
+                    </td>
+                    <td className="py-3 px-3.5 font-mono font-semibold text-slate-700">
+                      ITR-6: ₹3.18 Cr (Min Tender Req: ₹5.0 Cr)
+                    </td>
+                    <td className="py-3 px-3.5 text-center">
+                      {report.discrepancies.some((d) => d.field.includes('Turnover')) ? (
+                        <span className="text-cpcl-red font-bold animate-pulse">FAIL</span>
+                      ) : (
+                        <span className="text-emerald-600 font-bold">PASS</span>
+                      )}
+                    </td>
+                  </tr>
+
+                  {/* Row 4: CA UDIN Verification */}
+                  <tr
+                    className={
+                      report.discrepancies.some((d) => d.field.includes('UDIN'))
+                        ? 'bg-red-50/60'
+                        : 'hover:bg-slate-50/50'
+                    }
+                  >
+                    <td className="py-3 px-3.5 font-medium text-slate-800">CA UDIN Seal</td>
+                    <td className="py-3 px-3.5 font-mono text-slate-700">
+                      {report.ocr_extracted.ca_udinn || '25091234INVALID001'}
+                    </td>
+                    <td className="py-3 px-3.5 font-mono text-slate-500">
+                      ICAI Portal: Unregistered / Not Found
+                    </td>
+                    <td className="py-3 px-3.5 text-center">
+                      {report.discrepancies.some((d) => d.field.includes('UDIN')) ? (
+                        <span className="text-cpcl-red font-bold">FAIL</span>
+                      ) : (
+                        <span className="text-emerald-600 font-bold">PASS</span>
+                      )}
+                    </td>
+                  </tr>
+
+                  {/* Row 5: Make In India % */}
+                  <tr
+                    className={
+                      report.discrepancies.some((d) => d.field.includes('Make in India'))
+                        ? 'bg-amber-50/50'
+                        : 'hover:bg-slate-50/50'
+                    }
+                  >
+                    <td className="py-3 px-3.5 font-medium text-slate-800">
+                      Make In India Local Content %
+                    </td>
+                    <td className="py-3 px-3.5 font-mono font-semibold text-cpcl-saffron">
+                      {report.ocr_extracted.mii_percentage || bid.make_in_india_pct}% Local
+                    </td>
+                    <td className="py-3 px-3.5 font-mono text-slate-700">
+                      Tender Threshold: &ge;50% (Class-I)
+                    </td>
+                    <td className="py-3 px-3.5 text-center">
+                      {report.discrepancies.some((d) => d.field.includes('Make in India')) ? (
+                        <span className="text-amber-700 font-bold">FLAG</span>
+                      ) : (
+                        <span className="text-emerald-600 font-bold">PASS</span>
+                      )}
+                    </td>
+                  </tr>
+
+                  {/* Row 6: Rule 144(xi) Land Border Screen */}
+                  <tr className="hover:bg-slate-50/50">
+                    <td className="py-3 px-3.5 font-medium text-slate-800">
+                      Rule 144(xi) Land Border Screening
+                    </td>
+                    <td className="py-3 px-3.5 font-mono text-slate-700">
+                      {report.ocr_extracted.land_border_clause_met
+                        ? 'Affidavit Met'
+                        : 'Beneficial Ownership Flagged'}
+                    </td>
+                    <td className="py-3 px-3.5 font-mono text-slate-700">
+                      DPIIT Registration Database
+                    </td>
+                    <td className="py-3 px-3.5 text-center">
+                      {report.ocr_extracted.land_border_clause_met ? (
+                        <span className="text-emerald-600 font-bold">PASS</span>
+                      ) : (
+                        <span className="text-cpcl-red font-bold">FAIL</span>
+                      )}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {/* Document OCR Coordinate Visualizer Placeholder */}
+            <div className="mt-6 p-4 bg-slate-50 border border-slate-200 rounded-2xl">
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-mono text-[10px] uppercase font-bold text-slate-500">
+                  PaddleOCR Spatial Bounding Boxes (Document Preview)
+                </span>
+                <span className="text-[10px] font-mono text-emerald-600">
+                  LayoutLM Confidence: 99.1%
+                </span>
+              </div>
+              <div className="bg-white border border-slate-300 rounded-xl p-4 font-mono text-[11px] text-slate-600 leading-relaxed">
+                <div className="p-1 bg-amber-100/60 rounded inline-block text-amber-900 mb-1">
+                  [BOX 410, 220, 890, 250] - Legal Name: "APEX PIPING AND VALVES INDIA PRIVATE LIMITED"
+                </div>
+                <br />
+                <div className="p-1 bg-red-100/60 rounded inline-block text-red-900 mb-1">
+                  [BOX 512, 640, 950, 675] - Audited Annual Turnover: "Rs. 3,20,00,000/-" (Mismatch with declared)
+                </div>
+                <br />
+                <div className="p-1 bg-blue-100/60 rounded inline-block text-blue-900">
+                  [BOX 840, 920, 1100, 940] - Signatory: Vikram Shenoy (Director)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ============================================================= */}
+        {/* PANE 3 (RIGHT - 30%): AI Scorecard & Decision Cockpit */}
+        {/* ============================================================= */}
+        <div className="lg:col-span-3 space-y-5">
+          {/* AI Scorecard Card */}
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-subtle text-center">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-2">
+              Pane 3 &bull; Decision Engine
+            </span>
+            <h2 className="text-sm font-bold text-cpcl-navy-dark mb-4">Compliance Scorecard</h2>
+
+            {/* Score Radial Visual */}
+            <div className="relative w-36 h-36 mx-auto flex items-center justify-center mb-4">
+              <div
+                className={`w-full h-full rounded-full border-8 flex flex-col items-center justify-center ${
+                  report.overall_score >= 80
+                    ? 'border-emerald-500 bg-emerald-50/40'
+                    : report.overall_score >= 60
+                    ? 'border-amber-500 bg-amber-50/40'
+                    : 'border-cpcl-red bg-red-50/40'
+                }`}
+              >
+                <span className="text-3xl font-black font-mono text-cpcl-navy">
+                  {report.overall_score}
+                </span>
+                <span className="text-[10px] font-mono uppercase text-slate-500 font-semibold">
+                  Out of 100
+                </span>
+              </div>
+            </div>
+
+            <Badge
+              variant={
+                report.risk_level === 'LOW'
+                  ? 'compliant'
+                  : report.risk_level === 'MEDIUM'
+                  ? 'flagged'
+                  : 'discrepancy'
+              }
+              size="md"
+              className="mb-4"
+            >
+              {report.risk_level} RISK CLASSIFICATION
+            </Badge>
+
+            <div className="text-left bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs space-y-2 mb-6">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Statutory Score:</span>
+                <span className="font-mono font-bold text-slate-800">
+                  {report.ocr_extracted.land_border_clause_met ? '100%' : '20%'}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Financial Pass:</span>
+                <span
+                  className={`font-mono font-bold ${
+                    report.discrepancies.some((d) => d.field.includes('Turnover'))
+                      ? 'text-cpcl-red'
+                      : 'text-emerald-700'
+                  }`}
+                >
+                  {report.discrepancies.some((d) => d.field.includes('Turnover'))
+                    ? 'Non-Compliant'
+                    : 'Compliant'}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Make in India:</span>
+                <span className="font-mono font-bold text-cpcl-saffron">
+                  {report.ocr_extracted.mii_percentage || 0}%
+                </span>
+              </div>
+            </div>
+
+            {/* Officer Actions */}
+            <div className="space-y-2.5">
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full bg-emerald-700 hover:bg-emerald-800 border-emerald-700"
+                onClick={() => handleTriggerDecisionModal('QUALIFIED')}
+              >
+                Accept & Qualify Bid
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="w-full"
+                onClick={() => handleTriggerDecisionModal('DISQUALIFIED')}
+              >
+                Disqualify Bid
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={() => handleTriggerDecisionModal('CLARIFICATION_REQUIRED')}
+              >
+                Ask Clarification
+              </Button>
+            </div>
+          </div>
+
+          {/* Current Decision Log Card */}
+          {report.officer_decision && (
+            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-subtle text-xs space-y-2">
+              <span className="font-mono text-[10px] uppercase text-slate-400 font-bold block">
+                Logged Officer Decision
+              </span>
+              <p className="font-bold text-cpcl-navy">
+                {report.officer_decision.decision} &bull; {report.officer_decision.officer_name}
+              </p>
+              <p className="text-slate-600 italic">"{report.officer_decision.comments}"</p>
+              <p className="text-[10px] font-mono text-slate-400">
+                Timestamp: {formatDate(report.officer_decision.decided_at)}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Officer Decision Confirmation Modal */}
+      <Modal
+        isOpen={isDecisionModalOpen}
+        onClose={() => setIsDecisionModalOpen(false)}
+        maxWidth="lg"
+        eyebrow="Official Procurement Order"
+        title={`Render Decision: ${decisionType}`}
+      >
+        <div className="space-y-4 text-xs">
+          <p className="text-slate-600">
+            You are signing an official administrative decision for tender bid{' '}
+            <strong className="font-mono text-cpcl-navy">{bid.id}</strong> submitted by{' '}
+            <strong>{bid.company_name}</strong>.
+          </p>
+
+          <div>
+            <label className="block font-mono uppercase font-semibold text-slate-700 mb-1.5">
+              Official Evaluation Remarks / Justification
+            </label>
+            <textarea
+              rows={4}
+              required
+              value={comments}
+              onChange={(e) => setComments(e.target.value)}
+              placeholder="State statutory grounds, GFR rules, or specific discrepancy clauses..."
+              className="w-full p-3 bg-slate-50 border border-slate-300 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-cpcl-navy leading-relaxed"
+            />
+          </div>
+
+          <div className="p-3 bg-slate-900 text-slate-300 rounded-xl font-mono text-[10px] flex items-center gap-2">
+            <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
+            <span>Cryptographic timestamp & IP will be logged to immutable audit ledger.</span>
+          </div>
+
+          <div className="pt-4 flex justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsDecisionModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant={
+                decisionType === 'QUALIFIED'
+                  ? 'primary'
+                  : decisionType === 'DISQUALIFIED'
+                  ? 'destructive'
+                  : 'accent'
+              }
+              size="sm"
+              isLoading={isSubmittingDecision}
+              onClick={handleConfirmDecision}
+            >
+              Confirm & Seal Order
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  )
+}

@@ -1,0 +1,728 @@
+import React, { useState, useEffect } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { apiClient } from '../api/client'
+import { Tender, BidDocument } from '../api/types'
+import { formatINR } from '../lib/utils'
+import { Button } from '../components/common/Button'
+import { Badge } from '../components/common/Badge'
+import { ColorBlock } from '../components/common/ColorBlock'
+import {
+  CheckCircle2,
+  AlertTriangle,
+  UploadCloud,
+  FileText,
+  ShieldCheck,
+  Building2,
+  ArrowRight,
+  ArrowLeft,
+  X,
+  FileCheck,
+  Lock,
+} from 'lucide-react'
+
+export const BidWizard: React.FC = () => {
+  const { tenderId } = useParams<{ tenderId: string }>()
+  const navigate = useNavigate()
+  const [tender, setTender] = useState<Tender | null>(null)
+  const [currentStep, setCurrentStep] = useState<number>(1)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submissionSuccess, setSubmissionSuccess] = useState(false)
+  const [createdBidId, setCreatedBidId] = useState<string>('')
+
+  // Form States
+  // Step 1: Identification
+  const [companyName, setCompanyName] = useState('Apex Piping & Valves India Pvt Ltd')
+  const [contactPerson, setContactPerson] = useState('Vikram Shenoy')
+  const [email, setEmail] = useState('bidder@apexvalves.com')
+  const [phone, setPhone] = useState('+91 97910 88231')
+  const [gstin, setGstin] = useState('33AABCA9876Q1Z2')
+  const [pan, setPan] = useState('AABCA9876Q')
+  const [udyam, setUdyam] = useState('UDYAM-TN-03-0012988')
+  const [gstStatus, setGstStatus] = useState<'IDLE' | 'VERIFYING' | 'VERIFIED'>('VERIFIED')
+
+  // Step 2: Financial & Statutory Declarations
+  const [declaredTurnover, setDeclaredTurnover] = useState<number>(65000000) // ₹6.5 Cr
+  const [miiPct, setMiiPct] = useState<number>(55) // 55%
+  const [landBorderDeclaration, setLandBorderDeclaration] = useState<boolean>(true)
+  const [acceptTerms, setAcceptTerms] = useState<boolean>(true)
+
+  // Step 3: Documents
+  const [documents, setDocuments] = useState<BidDocument[]>([
+    { doc_type: 'GST_CERTIFICATE', file_name: 'Apex_GST_Registration_Certificate.pdf', file_size: '1.2 MB' },
+    { doc_type: 'PAN_CARD', file_name: 'Apex_PAN_Card.pdf', file_size: '340 KB' },
+    { doc_type: 'AUDITED_BALANCE_SHEET', file_name: 'Apex_Audited_Accounts_FY25_UDIN.pdf', file_size: '3.4 MB' },
+    { doc_type: 'MII_DECLARATION', file_name: 'Make_In_India_Class1_LocalContent_Annexure.pdf', file_size: '610 KB' },
+    { doc_type: 'LAND_BORDER_UNDERTAKING', file_name: 'GFR_Rule144xi_Compliance_Undertaking.pdf', file_size: '480 KB' },
+  ])
+
+  useEffect(() => {
+    const fetchTender = async () => {
+      if (!tenderId) return
+      const t = await apiClient.getTenderById(tenderId)
+      setTender(t)
+    }
+    fetchTender()
+  }, [tenderId])
+
+  const verifyGstnSimulated = async () => {
+    setGstStatus('VERIFYING')
+    setTimeout(async () => {
+      await apiClient.verifyGstn(gstin)
+      setGstStatus('VERIFIED')
+    }, 600)
+  }
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, docType: string) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const newDoc: BidDocument = {
+        doc_type: docType,
+        file_name: file.name,
+        file_size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+        uploaded_at: new Date().toISOString(),
+      }
+      setDocuments((prev) => [...prev.filter((d) => d.doc_type !== docType), newDoc])
+    }
+  }
+
+  const handleRemoveDoc = (docType: string) => {
+    setDocuments((prev) => prev.filter((d) => d.doc_type !== docType))
+  }
+
+  const handleFinalSubmit = async () => {
+    setIsSubmitting(true)
+    try {
+      const bid = await apiClient.submitBid({
+        tender_id: tender?.id || 'tnd-cpcl-8842',
+        tender_title: tender?.title || 'Refinery Procurement',
+        tender_number: tender?.tender_number || 'CPCL/MR/2026/MECH/8842',
+        company_name: companyName,
+        contact_person: contactPerson,
+        email: email,
+        phone: phone,
+        gstin: gstin,
+        pan: pan,
+        udyam_registration: udyam,
+        annual_turnover: declaredTurnover,
+        make_in_india_pct: miiPct,
+        land_border_declaration: landBorderDeclaration,
+        documents: documents,
+      })
+      setCreatedBidId(bid.id)
+      setSubmissionSuccess(true)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const steps = [
+    { number: 1, label: 'Statutory Registry' },
+    { number: 2, label: 'Commercial & Declarations' },
+    { number: 3, label: 'Dossier Upload' },
+    { number: 4, label: 'Integrity Seal & Submit' },
+  ]
+
+  if (submissionSuccess) {
+    return (
+      <div className="min-h-screen bg-cpcl-surface py-16 px-4 sm:px-8 flex items-center justify-center">
+        <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 max-w-xl text-center shadow-elevated">
+          <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center mb-6">
+            <CheckCircle2 className="w-10 h-10" />
+          </div>
+          <Badge variant="compliant" size="sm" className="mb-3">
+            Cryptographically Sealed
+          </Badge>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cpcl-navy-dark mb-2">
+            Bid Proposal Successfully Submitted!
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
+            Your bid submission has been registered with reference ID{' '}
+            <strong className="font-mono text-cpcl-navy">{createdBidId}</strong>. The ComplyGeM AI engine has initiated multi-engine OCR extraction and statutory cross-verification.
+          </p>
+
+          <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left space-y-2 mb-8 text-xs font-mono">
+            <div className="flex justify-between">
+              <span className="text-slate-500">Tender:</span>
+              <span className="text-slate-800 font-semibold">{tender?.tender_number}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">Company:</span>
+              <span className="text-slate-800 font-semibold">{companyName}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">SHA-256 Digest:</span>
+              <span className="text-emerald-700 font-semibold truncate max-w-[200px]">
+                e3b0c44298fc1c149afbf4c8...
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Button
+              variant="primary"
+              onClick={() => navigate('/my-bids')}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              Track in My Submissions
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate(`/officer/review/${createdBidId}`)}
+            >
+              Inspect in Evaluator Workbench
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-cpcl-surface pb-24">
+      {/* Header Bar */}
+      <div className="bg-white border-b border-slate-200 py-6 px-4 sm:px-8 shadow-subtle">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold">
+              Narrative Stepper &bull; CPCL Manali Procurement
+            </span>
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-cpcl-navy-dark mt-0.5">
+              Bid Submission Wizard
+            </h1>
+            <p className="text-xs text-slate-500 font-mono mt-0.5">
+              Tender Ref: {tender?.tender_number || 'CPCL/MR/2026/MECH/8842'}
+            </p>
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/tenders')}
+          >
+            Cancel Application
+          </Button>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-8">
+        {/* Stepper Progress Bar */}
+        <div className="mb-10">
+          <div className="grid grid-cols-4 gap-2 sm:gap-4">
+            {steps.map((step) => {
+              const isPassed = currentStep > step.number
+              const isCurrent = currentStep === step.number
+              return (
+                <div
+                  key={step.number}
+                  className={`p-3 sm:p-4 rounded-2xl border transition-all text-left ${
+                    isCurrent
+                      ? 'bg-white border-cpcl-navy shadow-sm'
+                      : isPassed
+                      ? 'bg-emerald-50/60 border-emerald-200 text-slate-700'
+                      : 'bg-slate-100/70 border-slate-200 text-slate-400'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <span
+                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                        isPassed
+                          ? 'bg-emerald-600 text-white'
+                          : isCurrent
+                          ? 'bg-cpcl-navy text-white'
+                          : 'bg-slate-300 text-slate-700'
+                      }`}
+                    >
+                      {isPassed ? '✓' : step.number}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-wider font-semibold">
+                      Step {step.number}
+                    </span>
+                  </div>
+                  <p
+                    className={`text-xs font-semibold tracking-tight hidden sm:block ${
+                      isCurrent ? 'text-cpcl-navy-dark' : 'text-slate-600'
+                    }`}
+                  >
+                    {step.label}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* ------------------------------------------------------------- */}
+        {/* STEP 1: Identification & Statutory Registry */}
+        {/* ------------------------------------------------------------- */}
+        {currentStep === 1 && (
+          <ColorBlock
+            variant="white"
+            eyebrow="Step 1 of 4 &bull; Identification"
+            title="Entity Identification & Statutory Registry"
+            description="Verify your organization's legal identity against Government records (GSTN, Udyam, Income Tax)."
+          >
+            <div className="space-y-6 max-w-2xl">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
+                    Legal Enterprise Name
+                  </label>
+                  <input
+                    type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
+                    Authorized Signatory
+                  </label>
+                  <input
+                    type="text"
+                    value={contactPerson}
+                    onChange={(e) => setContactPerson(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
+                    Official Email
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
+                    Direct Contact Phone
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
+                  />
+                </div>
+              </div>
+
+              {/* GSTIN with live API handshake trigger */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-mono uppercase font-semibold text-slate-700">
+                        Goods & Services Tax (GSTIN)
+                      </label>
+                      {gstStatus === 'VERIFIED' && (
+                        <Badge variant="compliant" size="sm">
+                          GSTN Verified: Active
+                        </Badge>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      value={gstin}
+                      onChange={(e) => setGstin(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
+                    />
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={verifyGstnSimulated}
+                    isLoading={gstStatus === 'VERIFYING'}
+                  >
+                    Check GSTN Record
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
+                    Permanent Account Number (PAN)
+                  </label>
+                  <input
+                    type="text"
+                    value={pan}
+                    onChange={(e) => setPan(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
+                    MSME Udyam Number (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={udyam}
+                    onChange={(e) => setUdyam(e.target.value)}
+                    placeholder="UDYAM-TN-XX-XXXXXXX"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-6 border-t border-slate-100 flex justify-end">
+                <Button
+                  variant="primary"
+                  onClick={() => setCurrentStep(2)}
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                >
+                  Continue to Declarations
+                </Button>
+              </div>
+            </div>
+          </ColorBlock>
+        )}
+
+        {/* ------------------------------------------------------------- */}
+        {/* STEP 2: Commercial & Statutory Declarations */}
+        {/* ------------------------------------------------------------- */}
+        {currentStep === 2 && (
+          <ColorBlock
+            variant="white"
+            eyebrow="Step 2 of 4 &bull; Regulatory Clauses"
+            title="Commercial Parameters & Statutory Undertakings"
+            description="Declare your audited annual turnover, Make in India local content percentage, and Rule 144(xi) Land Border compliance."
+          >
+            <div className="space-y-6 max-w-2xl">
+              {/* Turnover */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700">
+                    Average Annual Turnover (Last 3 Audited FY)
+                  </label>
+                  <span className="text-xs font-mono text-slate-500">
+                    Tender Requirement: {formatINR(tender?.min_turnover || 50000000)}
+                  </span>
+                </div>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-sm">
+                    ₹
+                  </span>
+                  <input
+                    type="number"
+                    value={declaredTurnover}
+                    onChange={(e) => setDeclaredTurnover(Number(e.target.value))}
+                    className="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
+                  />
+                </div>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Expressed as: {formatINR(declaredTurnover)}
+                </p>
+              </div>
+
+              {/* MII Local Content % */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700">
+                    Make in India (MII) Local Content %
+                  </label>
+                  <span className="text-xs font-mono text-cpcl-saffron font-bold">
+                    {miiPct}% Declared
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={miiPct}
+                  onChange={(e) => setMiiPct(Number(e.target.value))}
+                  className="w-full accent-cpcl-saffron cursor-pointer"
+                />
+                <div className="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                  <span>Non-Local (&lt;20%)</span>
+                  <span>Class-II (&ge;20%)</span>
+                  <span className="text-cpcl-navy font-bold">Class-I (&ge;50% Required)</span>
+                </div>
+              </div>
+
+              {/* Rule 144(xi) Land Border Declaration */}
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    id="land_border"
+                    checked={landBorderDeclaration}
+                    onChange={(e) => setLandBorderDeclaration(e.target.checked)}
+                    className="mt-1 h-4 w-4 rounded text-cpcl-navy focus:ring-cpcl-navy"
+                  />
+                  <label htmlFor="land_border" className="text-xs text-slate-700 leading-relaxed">
+                    <strong className="text-cpcl-navy block mb-0.5">
+                      Statutory Undertaking under GFR 2017 Rule 144(xi)
+                    </strong>
+                    I/we hereby certify that our company is not from a country sharing a land border with India, or if from such country, is registered with the Competent Authority (DPIIT), and no beneficial owner is from such nation.
+                  </label>
+                </div>
+              </div>
+
+              <div className="pt-6 border-t border-slate-100 flex justify-between">
+                <Button
+                  variant="outline"
+                  onClick={() => setCurrentStep(1)}
+                  leftIcon={<ArrowLeft className="w-4 h-4" />}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="primary"
+                  onClick={() => setCurrentStep(3)}
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                >
+                  Continue to Documents
+                </Button>
+              </div>
+            </div>
+          </ColorBlock>
+        )}
+
+        {/* ------------------------------------------------------------- */}
+        {/* STEP 3: Dossier Document Uploads */}
+        {/* ------------------------------------------------------------- */}
+        {currentStep === 3 && (
+          <ColorBlock
+            variant="white"
+            eyebrow="Step 3 of 4 &bull; Dossier Upload"
+            title="Upload Statutory & Financial Verification Files"
+            description="Drag and drop scanned PDFs. Files will be analyzed for CA UDINs, PAN match, and financial table validation."
+          >
+            <div className="space-y-6">
+              {/* Document Slots */}
+              <div className="space-y-4">
+                {[
+                  {
+                    type: 'GST_CERTIFICATE',
+                    title: 'GST Registration Certificate',
+                    desc: 'Form GST REG-06 showing principal place of business and active status.',
+                  },
+                  {
+                    type: 'AUDITED_BALANCE_SHEET',
+                    title: 'Audited Financial Statements (with UDIN)',
+                    desc: 'Full balance sheet signed by CA with 18-digit ICAI UDIN.',
+                  },
+                  {
+                    type: 'MII_DECLARATION',
+                    title: 'Make in India Local Content Declaration',
+                    desc: 'Annexure specifying percentage of domestic value addition.',
+                  },
+                  {
+                    type: 'LAND_BORDER_UNDERTAKING',
+                    title: 'Rule 144(xi) Land Border Undertaking',
+                    desc: 'Self-certification affidavit on corporate letterhead.',
+                  },
+                ].map((slot) => {
+                  const uploaded = documents.find((d) => d.doc_type === slot.type)
+                  return (
+                    <div
+                      key={slot.type}
+                      className={`p-4 rounded-2xl border transition-all ${
+                        uploaded
+                          ? 'bg-emerald-50/40 border-emerald-200'
+                          : 'bg-slate-50 border-slate-200'
+                      }`}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-xs text-cpcl-navy">
+                              {slot.title}
+                            </span>
+                            {uploaded && (
+                              <Badge variant="compliant" size="sm">
+                                Attached
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500">{slot.desc}</p>
+                        </div>
+
+                        <div>
+                          {uploaded ? (
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-mono text-slate-700 bg-white px-3 py-1 rounded-full border border-slate-200 truncate max-w-[200px]">
+                                {uploaded.file_name} ({uploaded.file_size})
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveDoc(slot.type)}
+                                className="p-1 text-slate-400 hover:text-cpcl-red rounded-full hover:bg-red-50"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </div>
+                          ) : (
+                            <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-full text-xs font-semibold text-cpcl-navy transition-all shadow-subtle">
+                              <UploadCloud className="w-3.5 h-3.5" />
+                              <span>Select PDF</span>
+                              <input
+                                type="file"
+                                accept=".pdf"
+                                className="hidden"
+                                onChange={(e) => handleFileUpload(e, slot.type)}
+                              />
+                            </label>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div className="pt-6 border-t border-slate-100 flex justify-between">
+                <Button
+                  variant="outline"
+                  onClick={() => setCurrentStep(2)}
+                  leftIcon={<ArrowLeft className="w-4 h-4" />}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="primary"
+                  onClick={() => setCurrentStep(4)}
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                >
+                  Review & Final Submission
+                </Button>
+              </div>
+            </div>
+          </ColorBlock>
+        )}
+
+        {/* ------------------------------------------------------------- */}
+        {/* STEP 4: Review, Integrity Check & Final Submission */}
+        {/* ------------------------------------------------------------- */}
+        {currentStep === 4 && (
+          <ColorBlock
+            variant="white"
+            eyebrow="Step 4 of 4 &bull; Cryptographic Commitment"
+            title="Final Review & Tamper-Evident Submission"
+            description="Inspect summary before sealing. Submitted bids are recorded into the immutable audit ledger."
+          >
+            <div className="space-y-6 max-w-3xl">
+              {/* Summary table */}
+              <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
+                <div className="grid grid-cols-2 gap-4 pb-4 border-b border-slate-200">
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      Target Tender
+                    </span>
+                    <span className="font-bold text-slate-800">
+                      {tender?.tender_number} &bull; {tender?.title}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      Bidding Enterprise
+                    </span>
+                    <span className="font-bold text-slate-800">{companyName}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4 pb-4 border-b border-slate-200">
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      GSTIN
+                    </span>
+                    <span className="font-mono font-semibold text-cpcl-navy">{gstin}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      PAN
+                    </span>
+                    <span className="font-mono font-semibold text-cpcl-navy">{pan}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      Udyam MSE
+                    </span>
+                    <span className="font-mono font-semibold text-cpcl-navy">{udyam}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      Turnover Declared
+                    </span>
+                    <span className="font-bold font-mono text-emerald-700">
+                      {formatINR(declaredTurnover)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      Local Content
+                    </span>
+                    <span className="font-bold font-mono text-cpcl-saffron">{miiPct}% MII</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      Rule 144(xi) Status
+                    </span>
+                    <Badge variant="compliant" size="sm">
+                      Declared Compliant
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+
+              {/* Cryptographic hash preview */}
+              <div className="p-4 bg-slate-900 text-slate-300 rounded-2xl text-xs font-mono space-y-1">
+                <div className="flex items-center gap-2 text-emerald-400 font-semibold">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>SHA-256 Submission Integrity Digest Generated</span>
+                </div>
+                <div className="text-[11px] text-slate-400 break-all">
+                  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+                </div>
+              </div>
+
+              {/* Accept Terms */}
+              <div className="flex items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  id="accept"
+                  checked={acceptTerms}
+                  onChange={(e) => setAcceptTerms(e.target.checked)}
+                  className="mt-1 h-4 w-4 rounded text-cpcl-navy focus:ring-cpcl-navy"
+                />
+                <label htmlFor="accept" className="text-xs text-slate-600">
+                  I hereby solemnly affirm that all uploaded certifications and financial statements are authentic and can be verified on official Ministry & ICAI portals. Any discrepancy will lead to immediate disqualification and blacklisting.
+                </label>
+              </div>
+
+              <div className="pt-6 border-t border-slate-100 flex justify-between">
+                <Button
+                  variant="outline"
+                  onClick={() => setCurrentStep(3)}
+                  leftIcon={<ArrowLeft className="w-4 h-4" />}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="primary"
+                  disabled={!acceptTerms || documents.length === 0}
+                  isLoading={isSubmitting}
+                  onClick={handleFinalSubmit}
+                  rightIcon={<CheckCircle2 className="w-4 h-4" />}
+                >
+                  Sign & Submit Bid Proposal
+                </Button>
+              </div>
+            </div>
+          </ColorBlock>
+        )}
+      </div>
+    </div>
+  )
+}

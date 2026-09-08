@@ -722,7 +722,20 @@ export const apiClient = {
   // Bids
   async submitBid(bidData: Partial<Bid>): Promise<Bid> {
     try {
-      const res = await api.post('/bids/submit', bidData)
+      const payload = {
+        ...bidData,
+        bidder_id: bidData.bidder_id || 'usr-bidder-02',
+        tender_id: bidData.tender_id || 'tnd-cpcl-8842',
+        documents: (bidData.documents || []).map((d: any) => d.id || d._id || d.doc_type),
+        declared_attributes: {
+          is_msme: Boolean(bidData.udyam_registration),
+          is_startup_india: false,
+          annual_turnover_inr: Number(bidData.annual_turnover) || 0,
+          local_content_percent_claimed: Number(bidData.make_in_india_pct) || 0,
+          similar_work_experience_years: 5,
+        },
+      }
+      const res = await api.post('/bids/submit', payload)
       if (res.data?.data) {
         return res.data.data
       }
@@ -880,18 +893,24 @@ export const apiClient = {
   },
 
   // Compliance & Inspection
-  async getComplianceReport(bidId: string): Promise<ComplianceReport | null> {
+  async getComplianceReport(bidIdOrBidderId: string): Promise<ComplianceReport | null> {
     try {
-      const res = await api.get(`/compliance/report/${bidId}`)
+      const res = await api.get(`/compliance/report/${bidIdOrBidderId}`)
       if (res.data?.data) {
         return res.data.data
       }
     } catch {
-      // offline
+      try {
+        const bid = await this.getBidById(bidIdOrBidderId)
+        if (bid?.bidder_id) {
+          const res2 = await api.get(`/compliance/report/${bid.bidder_id}`)
+          if (res2.data?.data) return res2.data.data
+        }
+      } catch {}
     }
     const reports = getStored<Record<string, ComplianceReport>>(STORAGE_KEYS.REPORTS, INITIAL_REPORTS)
     // Lookup by bidId or direct key
-    const match = Object.values(reports).find((r) => r.bid_id === bidId || r.id === bidId)
+    const match = Object.values(reports).find((r) => r.bid_id === bidIdOrBidderId || r.id === bidIdOrBidderId)
     return match || reports['rep-002']
   },
 
@@ -902,7 +921,8 @@ export const apiClient = {
     officerName = 'Shri Rajesh Kumar (DGM Procurement)'
   ): Promise<ComplianceReport> {
     try {
-      const res = await api.patch(`/compliance/decision/${reportId}`, { decision, comments })
+      const finalDecision = decision === 'QUALIFIED' ? 'Qualified' : 'Disqualified'
+      const res = await api.patch(`/compliance/decision/${reportId}`, { finalDecision, decision, comments })
       if (res.data?.data) {
         return res.data.data
       }
@@ -1003,6 +1023,22 @@ export const apiClient = {
 
   // Audit Logs
   async getAuditLogs(): Promise<AuditLog[]> {
+    try {
+      const res = await api.get('/admin/audit-logs')
+      if (res.data?.data && Array.isArray(res.data.data)) {
+        return res.data.data.map((log: any) => ({
+          id: log._id || log.id || `log-${Date.now()}`,
+          timestamp: log.createdAt || log.timestamp || new Date().toISOString(),
+          action: log.action || 'SYSTEM_EVENT',
+          actor: log.actor?.name || (typeof log.actor === 'string' ? log.actor : 'Procurement Officer'),
+          actor_role: log.actor?.role || log.actor_role || 'officer',
+          entity_type: log.targetType || log.entity_type || 'SYSTEM',
+          entity_id: log.targetId || log.entity_id || '',
+          ip_address: log.ipAddress || log.ip_address || '10.14.22.84 (CPCL Intranet)',
+          details: log.details || (log.metadata ? JSON.stringify(log.metadata) : 'Logged system action'),
+        }))
+      }
+    } catch {}
     return getStored<AuditLog[]>(STORAGE_KEYS.AUDIT_LOGS, INITIAL_AUDIT_LOGS)
   },
 
@@ -1079,7 +1115,22 @@ export const apiClient = {
   async getShortlist(tenderId: string): Promise<any[]> {
     try {
       const res = await api.get(`/admin/shortlist/${tenderId}`)
-      if (res.data?.data) return res.data.data
+      if (res.data?.data && Array.isArray(res.data.data)) {
+        return res.data.data.map((item: any, idx: number) => {
+          if (item.bid && typeof item.bid === 'object') {
+            return {
+              rank: idx + 1,
+              bid: item.bid,
+              report: item,
+            }
+          }
+          return {
+            rank: idx + 1,
+            bid: item,
+            report: null,
+          }
+        })
+      }
     } catch {}
     const bids = getStored<Bid[]>(STORAGE_KEYS.BIDS, INITIAL_BIDS)
     const tenderBids = bids.filter(b => b.tender_id === tenderId)

@@ -107,7 +107,7 @@ export const BidReviewWorkbench: React.FC = () => {
         <div className="max-w-[1700px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => navigate('/officer')}
+              onClick={() => navigate('/')}
               className="p-2 text-slate-600 hover:text-cpcl-navy hover:bg-slate-100 rounded-full transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />

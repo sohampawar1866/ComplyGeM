@@ -23,6 +23,8 @@ export const App: React.FC = () => {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/login" element={<Auth />} />
+          <Route path="/bidder/login" element={<Auth />} />
           <Route path="/register" element={<Register />} />
           <Route path="/email-verified" element={<EmailVerified />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

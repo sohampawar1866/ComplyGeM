@@ -1,11 +1,13 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { apiClient } from '../api/client'
-import { Lock, ArrowRight, ShieldAlert, UserCheck, Mail, User } from 'lucide-react'
+import { Lock, ArrowRight, ShieldAlert, UserCheck, Mail, User, CheckCircle2, Info } from 'lucide-react'
 
 export const OfficerAuth: React.FC = () => {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const verified = searchParams.get('verified')
   const { login } = useAuth()
 
   const [mode, setMode] = useState<'LOGIN' | 'REGISTER' | 'FORGOT'>('LOGIN')
@@ -166,6 +168,26 @@ export const OfficerAuth: React.FC = () => {
               msg.type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
             }`}>
               {msg.text}
+            </div>
+          )}
+
+          {/* Verification parameter banner from email redirect */}
+          {verified === 'true' && (
+            <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-bold text-emerald-900">Officer Account Verified</p>
+                <p className="text-xs text-emerald-700 mt-0.5">Your official institutional credentials have been verified. Please sign in below.</p>
+              </div>
+            </div>
+          )}
+          {verified === 'already' && (
+            <div className="mb-6 p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-start gap-3">
+              <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-bold text-blue-900">Account Already Verified</p>
+                <p className="text-xs text-blue-700 mt-0.5">Your officer account was previously activated. You may sign in directly.</p>
+              </div>
             </div>
           )}
 

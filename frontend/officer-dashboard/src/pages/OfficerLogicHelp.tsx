@@ -39,8 +39,8 @@ export const OfficerLogicHelp: React.FC = () => {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-500 mb-3">
             <button
-              onClick={() => navigate('/officer')}
-              className="hover:text-cpcl-navy font-semibold flex items-center gap-1"
+              onClick={() => navigate('/')}
+              className="hover:text-cpcl-navy font-semibold flex items-center gap-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Officer Cockpit
@@ -66,14 +66,14 @@ export const OfficerLogicHelp: React.FC = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigate('/officer/audit')}
+                onClick={() => navigate('/audit')}
               >
                 Inspect Audit Trail
               </Button>
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => navigate('/officer')}
+                onClick={() => navigate('/')}
               >
                 Return to Cockpit
               </Button>
@@ -638,7 +638,7 @@ export const OfficerLogicHelp: React.FC = () => {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => navigate('/officer/audit')}
+                    onClick={() => navigate('/audit')}
                   >
                     View Live Audit Trail
                   </Button>

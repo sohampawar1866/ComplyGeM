@@ -1,10 +1,12 @@
 import React, { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Lock, ArrowRight, Sparkles } from 'lucide-react'
+import { Lock, ArrowRight, Sparkles, CheckCircle2, Info } from 'lucide-react'
 
 export const Auth: React.FC = () => {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const verified = searchParams.get('verified')
   const { login } = useAuth()
   
   const [email, setEmail] = useState('bidder@apexvalves.com')
@@ -99,6 +101,25 @@ export const Auth: React.FC = () => {
               Access active tender opportunities, submit proposals, and monitor compliance status.
             </p>
           </div>
+
+          {verified === 'true' && (
+            <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-bold text-emerald-900">Email Successfully Verified!</p>
+                <p className="text-xs text-emerald-700 mt-0.5">Your vendor account is active. Please sign in below.</p>
+              </div>
+            </div>
+          )}
+          {verified === 'already' && (
+            <div className="mb-6 p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-start gap-3">
+              <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-bold text-blue-900">Account Already Verified</p>
+                <p className="text-xs text-blue-700 mt-0.5">Your email was previously verified. You can sign in directly.</p>
+              </div>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>

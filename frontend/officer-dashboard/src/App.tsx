@@ -21,16 +21,24 @@ export const App: React.FC = () => {
       <main className="flex-grow">
         <Routes>
           <Route path="/" element={<OfficerDashboard />} />
+          <Route path="/officer" element={<OfficerDashboard />} />
+          <Route path="/officer/dashboard" element={<OfficerDashboard />} />
           <Route path="/tenders" element={<TenderManagement />} />
+          <Route path="/officer/tenders" element={<TenderManagement />} />
           <Route path="/tenders/:tenderId/bids" element={<TenderBidList />} />
           <Route path="/tenders/:tenderId/shortlist" element={<ShortlistPage />} />
           <Route path="/review/:bidId" element={<BidReviewWorkbench />} />
           <Route path="/bids/:bidId/report" element={<ComplianceReportDetail />} />
           <Route path="/create-tender" element={<TenderCreate />} />
+          <Route path="/officer/create-tender" element={<TenderCreate />} />
           <Route path="/logic" element={<OfficerLogicHelp />} />
+          <Route path="/officer/logic" element={<OfficerLogicHelp />} />
           <Route path="/audit" element={<AuditLogs />} />
+          <Route path="/officer/audit" element={<AuditLogs />} />
           <Route path="/login" element={<OfficerAuth />} />
+          <Route path="/officer/login" element={<OfficerAuth />} />
           <Route path="/set-password" element={<OfficerSetPassword />} />
+          <Route path="/officer/set-password" element={<OfficerSetPassword />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

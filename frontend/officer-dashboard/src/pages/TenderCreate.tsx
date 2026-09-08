@@ -69,7 +69,7 @@ export const TenderCreate: React.FC = () => {
         required_documents: requiredDocs,
         closing_date: new Date(Date.now() + 15 * 86400000).toISOString(),
       })
-      navigate(`/tenders/${created.id}`)
+      navigate(`/tenders/${created.id}/bids`)
     } finally {
       setIsSubmitting(false)
     }
@@ -82,7 +82,7 @@ export const TenderCreate: React.FC = () => {
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => navigate('/officer')}
+              onClick={() => navigate('/tenders')}
               className="p-2 text-slate-600 hover:text-cpcl-navy hover:bg-slate-100 rounded-full transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -347,7 +347,7 @@ export const TenderCreate: React.FC = () => {
               type="button"
               variant="outline"
               className="w-full sm:w-auto"
-              onClick={() => navigate('/officer')}
+              onClick={() => navigate('/tenders')}
             >
               Discard Draft
             </Button>

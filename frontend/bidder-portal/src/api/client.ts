@@ -722,7 +722,20 @@ export const apiClient = {
   // Bids
   async submitBid(bidData: Partial<Bid>): Promise<Bid> {
     try {
-      const res = await api.post('/bids/submit', bidData)
+      const payload = {
+        ...bidData,
+        bidder_id: bidData.bidder_id || 'usr-bidder-02',
+        tender_id: bidData.tender_id || 'tnd-cpcl-8842',
+        documents: (bidData.documents || []).map((d: any) => d.id || d._id || d.doc_type),
+        declared_attributes: {
+          is_msme: Boolean(bidData.udyam_registration),
+          is_startup_india: false,
+          annual_turnover_inr: Number(bidData.annual_turnover) || 0,
+          local_content_percent_claimed: Number(bidData.make_in_india_pct) || 0,
+          similar_work_experience_years: 5,
+        },
+      }
+      const res = await api.post('/bids/submit', payload)
       if (res.data?.data) {
         return res.data.data
       }

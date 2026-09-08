@@ -59,7 +59,7 @@ export const AuditLogs: React.FC = () => {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/officer')}
+              onClick={() => navigate('/')}
               leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}
             >
               Back to Cockpit

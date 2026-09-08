@@ -104,6 +104,26 @@ const complianceReportSchema = new mongoose.Schema(
             type: String,
             enum: AI_RECOMMENDATIONS,
         },
+        metadata: {
+            type: mongoose.Schema.Types.Mixed,
+            default: {},
+        },
+        section_1_legal_requirements: {
+            type: mongoose.Schema.Types.Mixed,
+            default: {},
+        },
+        section_2_additional_documents: {
+            type: mongoose.Schema.Types.Mixed,
+            default: {},
+        },
+        section_3_final_summary: {
+            type: mongoose.Schema.Types.Mixed,
+            default: {},
+        },
+        full_report: {
+            type: mongoose.Schema.Types.Mixed,
+            default: {},
+        },
         finalDecision: {
             type: String,
             enum: FINAL_DECISIONS,

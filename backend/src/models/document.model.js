@@ -1,32 +1,21 @@
 import mongoose from "mongoose";
 import { DOCUMENT_VERIFICATION_STATUSES } from "../constants.js";
 
-const boundingBoxSchema = new mongoose.Schema(
-    {
-        x1: { type: Number, required: true },
-        y1: { type: Number, required: true },
-        x2: { type: Number, required: true },
-        y2: { type: Number, required: true },
-    },
-    { _id: false }
-);
-
 const textChunkSchema = new mongoose.Schema(
     {
         chunk_id: {
             type: String,
-            required: true,
             trim: true,
         },
         page: {
             type: Number,
-            required: true,
         },
         text: {
             type: String,
-            required: true,
         },
-        bounding_box: boundingBoxSchema,
+        bounding_box: {
+            type: mongoose.Schema.Types.Mixed,
+        },
     },
     { _id: false }
 );

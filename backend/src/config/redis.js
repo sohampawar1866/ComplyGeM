@@ -7,6 +7,10 @@ const redisOptions = {
     lazyConnect: true
 }
 
-const redisConnection = new Redis(redisOptions)
+const redisConnection = new Redis(redisOptions);
 
-export { redisConnection, redisOptions }
+redisConnection.on("error", (err) => {
+    // Suppress unhandled error crash when Redis is offline
+});
+
+export { redisConnection, redisOptions };

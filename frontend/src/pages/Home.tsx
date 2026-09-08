@@ -53,15 +53,15 @@ export const Home: React.FC = () => {
             <div className="lg:col-span-7 space-y-5">
 
 
-              {/* Bold Editorial Headline (No Awkward Red Underline) */}
+              {/* Clear, Approachable Editorial Headline */}
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-cpcl-navy-dark leading-[1.12]">
-                Autonomous Bid Compliance for{' '}
-                <span className="text-cpcl-navy">Navratna PSU</span> Procurement.
+                CPCL Tender Portal &{' '}
+                <span className="text-cpcl-red">Instant Bid Verification.</span>
               </h1>
 
-              {/* Authoritative Subtext */}
+              {/* Approachable Bidder-Friendly Subtext */}
               <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl font-normal">
-                Eliminate manual tender evaluation bottlenecks. ComplyGeM unifies multi-engine OCR, deep layout parsing, and real-time statutory registry lookups (GSTN, Udyam, MCA-21, PAN) to verify bids against GFR Rule 144(xi) and Make-in-India mandates in seconds.
+                Find active tenders from Chennai Petroleum Corporation Limited. Submit your bid proposals online with instant, automated verification of your GST, PAN, MSME Udyam, and Make in India certificates — fast, fair, and transparent.
               </p>
 
               {/* Interactive Quick Tender Search Box */}
@@ -90,7 +90,7 @@ export const Home: React.FC = () => {
                 </form>
               </div>
 
-              {/* Action Buttons */}
+              {/* Action Buttons: Prioritizing Bidders */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
                 <Button
                   size="md"
@@ -99,17 +99,28 @@ export const Home: React.FC = () => {
                   onClick={() => navigate('/tenders')}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                 >
-                  Browse Active Tenders
+                  Browse Open Tenders
                 </Button>
                 <Button
                   size="md"
                   variant="outline"
                   className="w-full sm:w-auto"
-                  onClick={() => navigate('/officer')}
-                  leftIcon={<ShieldCheck className="w-4 h-4 text-cpcl-navy" />}
+                  onClick={() => navigate('/auth')}
                 >
-                  Officer Evaluation Cockpit
+                  Vendor Login &amp; Submission
                 </Button>
+              </div>
+
+              {/* Discreet Officer Login Link */}
+              <div className="text-xs text-slate-400 font-mono pt-1">
+                CPCL Procurement Official?{' '}
+                <button
+                  type="button"
+                  onClick={() => navigate('/auth?role=officer')}
+                  className="text-slate-600 hover:text-cpcl-navy font-semibold underline ml-1"
+                >
+                  Officer Portal Sign-In &rarr;
+                </button>
               </div>
 
               {/* Structured Trust Metrics Panel */}
@@ -201,7 +212,7 @@ export const Home: React.FC = () => {
                     Crude Distillation & Hydrocracker Units
                   </h3>
                   <p className="text-xs text-slate-300 mt-1 line-clamp-2">
-                    ComplyGeM verifies high-stakes EPC contractors for critical hydrocarbon refining assets with zero tolerance for counterfeit certifications.
+                    ComplyGeM connects registered contractors and engineering suppliers directly with CPCL procurement for refinery turnaround, equipment supply, and technical maintenance.
                   </p>
                 </div>
               </div>
@@ -211,49 +222,50 @@ export const Home: React.FC = () => {
       </section>
 
       {/* ------------------------------------------------------------- */}
-      {/* BENTO GRID: 5 Structural Capability Pillars */}
+      {/* ------------------------------------------------------------- */}
+      {/* 5 SIMPLE ADVANTAGES FOR BIDDERS & SUPPLIERS */}
       {/* ------------------------------------------------------------- */}
       <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-20">
         <div className="mb-12 max-w-3xl">
           <span className="font-mono text-xs uppercase tracking-widest font-semibold text-cpcl-navy/80 block mb-2">
-            Verification Architecture - Hallmark 01 Bento
+            Automated Bid Evaluation - How It Works
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cpcl-navy-dark">
-            Zero-Compromise Automated Compliance Verification
+            Simple, Transparent &amp; Fair for Every Supplier
           </h2>
           <p className="text-slate-600 text-base mt-3 leading-relaxed">
-            Five synchronized AI inspection engines protect CPCL procurement from fraudulent turnover declarations, foreign land-border breaches, and expired statutory credentials.
+            ComplyGeM verifies your statutory documents and eligibility upfront, eliminating weeks of manual paperwork and ensuring a transparent evaluation process for all bidders.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          {/* Bento Tile 1: Multi-Engine OCR & Document Parsing (Large: 8 cols) */}
+          {/* Bento Tile 1: Document Upload (Large: 8 cols) */}
           <div className="md:col-span-8">
             <ColorBlock
               variant="white"
-              eyebrow="Engine 01 - Document Intelligence"
-              title="Multi-Engine OCR with Spatial LayoutLM"
-              description="Extracts unstructured tables, CA UDIN codes, balance sheets, and GST registration certificates with pixel-level coordinate mapping and signature detection."
+              eyebrow="Capability 01 - Smart Document Upload"
+              title="Instant Certificate Reading"
+              description="Simply upload your balance sheet, PAN card, and GST certificate. The system reads and fills key figures automatically so you don't have to enter them manually."
               accentBar="navy"
               className="h-full"
             >
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                  <div className="font-mono text-xs font-bold text-cpcl-navy mb-1">PaddleOCR + Tesseract</div>
+                  <div className="font-mono text-xs font-bold text-cpcl-navy mb-1">Financial Statements</div>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    Dual-pass recognition for complex tables and stamped scanned PDFs.
+                    Automatically extracts audited annual turnover and net worth from balance sheet PDFs.
                   </p>
                 </div>
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                  <div className="font-mono text-xs font-bold text-cpcl-navy mb-1">ICAI UDIN Parser</div>
+                  <div className="font-mono text-xs font-bold text-cpcl-navy mb-1">CA UDIN Check</div>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    Automated 18-digit UDIN pattern extraction on CA Turnover Certificates.
+                    Reads the 18-digit Chartered Accountant UDIN code on audit certificates instantly.
                   </p>
                 </div>
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                  <div className="font-mono text-xs font-bold text-cpcl-navy mb-1">Confidence Heatmap</div>
+                  <div className="font-mono text-xs font-bold text-cpcl-navy mb-1">Immediate Feedback</div>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    Flags illegible stamps and tampered text layers automatically.
+                    Flags any blurry scans or missing pages before you submit your final bid proposal.
                   </p>
                 </div>
               </div>
@@ -264,24 +276,24 @@ export const Home: React.FC = () => {
           <div className="md:col-span-4">
             <ColorBlock
               variant="navy-tint"
-              eyebrow="Engine 02 - Verification"
-              title="Live Registry Match"
-              description="Direct API handshake against simulated GSTN, Udyam, and Income Tax PAN databases."
+              eyebrow="Capability 02 - Direct Verification"
+              title="Official Registry Check"
+              description="Directly confirms your active status with official government databases to avoid administrative disqualifications."
               accentBar="saffron"
               className="h-full flex flex-col justify-between"
             >
               <div className="space-y-3 mt-4">
                 <div className="flex items-center justify-between p-3 bg-white rounded-xl border border-slate-200 text-xs">
-                  <span className="font-mono font-semibold text-slate-700">GSTN Status</span>
-                  <Badge variant="compliant" size="sm">Active (33)</Badge>
+                  <span className="font-semibold text-slate-700">GSTN Status</span>
+                  <Badge variant="compliant" size="sm">Active (33-TN)</Badge>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-white rounded-xl border border-slate-200 text-xs">
-                  <span className="font-mono font-semibold text-slate-700">Udyam MSE</span>
-                  <Badge variant="msme" size="sm">Class-I Small</Badge>
+                  <span className="font-semibold text-slate-700">MSME Udyam</span>
+                  <Badge variant="msme" size="sm">Class-I Small Enterprise</Badge>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-white rounded-xl border border-slate-200 text-xs">
-                  <span className="font-mono font-semibold text-slate-700">ITR-6 PAN</span>
-                  <Badge variant="compliant" size="sm">Operative</Badge>
+                  <span className="font-semibold text-slate-700">Income Tax PAN</span>
+                  <Badge variant="compliant" size="sm">Operative &amp; Verified</Badge>
                 </div>
               </div>
             </ColorBlock>
@@ -291,17 +303,17 @@ export const Home: React.FC = () => {
           <div className="md:col-span-4">
             <ColorBlock
               variant="white"
-              eyebrow="Engine 03 - National Security"
-              title="GFR Rule 144(xi) Screening"
-              description="Screens beneficial owners and consortium members against nations sharing a land border with India as ordered by Ministry of Finance OM F.18/37/2020."
+              eyebrow="Capability 03 - National Security"
+              title="Rule 144(xi) Compliance"
+              description="A guided undertaking confirms compliance with Ministry of Finance Land-Border rules, protecting public security."
               accentBar="red"
               className="h-full"
             >
-              <div className="mt-4 p-4 bg-red-50/50 border border-red-200 rounded-2xl">
+              <div className="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-2xl">
                 <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="w-5 h-5 text-cpcl-red shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                   <p className="text-xs text-slate-700 leading-relaxed">
-                    Mandatory Competent Authority (DPIIT) Registration certificate required if beneficial ownership exceeds statutory threshold.
+                    Indian manufacturers and registered suppliers complete this statutory requirement with a standard digital declaration.
                   </p>
                 </div>
               </div>
@@ -312,22 +324,22 @@ export const Home: React.FC = () => {
           <div className="md:col-span-4">
             <ColorBlock
               variant="slate"
-              eyebrow="Engine 04 - Make In India"
-              title="MII Local Content Audit"
-              description="Evaluates declared local value addition against Class-I (&ge;50%) and Class-II (&ge;20%) thresholds under DPIIT Public Procurement Order."
+              eyebrow="Capability 04 - Domestic Supplier Support"
+              title="Make in India Preference"
+              description="Calculates local content percentage automatically, ensuring eligible Class-I Indian suppliers receive their lawful procurement benefits."
               accentBar="saffron"
               className="h-full"
             >
               <div className="mt-4 space-y-2">
                 <div className="flex justify-between text-xs font-semibold text-slate-700">
-                  <span>Class-I Threshold Met</span>
-                  <span className="font-mono text-cpcl-navy">68% / 50%</span>
+                  <span>Class-I Local Content</span>
+                  <span className="font-mono text-cpcl-navy">68% / Min 50%</span>
                 </div>
                 <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
                   <div className="bg-cpcl-saffron h-full rounded-full w-[68%]" />
                 </div>
                 <p className="text-[11px] text-slate-500 pt-1">
-                  Verified with Bill of Materials (BoM) itemized import analysis.
+                  Higher domestic value addition qualifies your firm for tender purchase preference.
                 </p>
               </div>
             </ColorBlock>
@@ -337,14 +349,20 @@ export const Home: React.FC = () => {
           <div className="md:col-span-4">
             <ColorBlock
               variant="white"
-              eyebrow="Engine 05 - Transparency"
-              title="Immutable Audit Hash"
-              description="Every OCR extraction, field comparison, and officer decision is cryptographically sealed with SHA-256 for CAG and CVC compliance."
+              eyebrow="Capability 05 - Transparency"
+              title="Fair &amp; Traceable Results"
+              description="Every verification check is digitally signed and logged. Bidders can view their exact compliance status with zero guesswork."
               accentBar="navy"
               className="h-full flex flex-col justify-between"
             >
-              <div className="mt-4 p-3 bg-slate-900 text-slate-200 rounded-2xl font-mono text-[11px] leading-relaxed break-all border border-slate-800">
-                <span className="text-emerald-400">SHA-256:</span> e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+              <div className="mt-4 p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-1.5">
+                <div className="flex items-center gap-2 text-emerald-700 font-semibold text-xs">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span>Transparent Evaluation Scorecard</span>
+                </div>
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  Full visibility into criteria satisfaction, statutory registry checks, and officer qualification orders.
+                </p>
               </div>
             </ColorBlock>
           </div>
@@ -358,10 +376,10 @@ export const Home: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest font-semibold text-cpcl-navy/80 block mb-1">
-              Manali Refinery Procurement Desk
+              Current Solicitations - CPCL Manali Refinery
             </span>
             <h2 className="text-3xl font-extrabold tracking-tight text-cpcl-navy-dark">
-              Open CPCL Tenders Requiring Verification
+              Active CPCL Tenders Open for Bidding
             </h2>
           </div>
 

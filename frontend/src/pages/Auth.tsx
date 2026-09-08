@@ -1,15 +1,28 @@
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import React, { useState, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Lock, ArrowRight, ShieldAlert, Sparkles, UserCheck } from 'lucide-react'
 
 export const Auth: React.FC = () => {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { login, switchDemoRole } = useAuth()
-  const [activeTab, setActiveTab] = useState<'bidder' | 'officer'>('bidder')
-  const [email, setEmail] = useState('bidder@apexvalves.com')
+  
+  const initialRole = searchParams.get('role') === 'officer' ? 'officer' : 'bidder'
+  const [activeTab, setActiveTab] = useState<'bidder' | 'officer'>(initialRole)
+  const [email, setEmail] = useState(
+    initialRole === 'officer' ? 'rajesh.kumar@cpcl.co.in' : 'bidder@apexvalves.com'
+  )
   const [password, setPassword] = useState('••••••••')
   const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    const roleParam = searchParams.get('role')
+    if (roleParam === 'officer' || roleParam === 'bidder') {
+      setActiveTab(roleParam)
+      setEmail(roleParam === 'officer' ? 'rajesh.kumar@cpcl.co.in' : 'bidder@apexvalves.com')
+    }
+  }, [searchParams])
 
   const handleTabChange = (tab: 'bidder' | 'officer') => {
     setActiveTab(tab)
@@ -103,51 +116,28 @@ export const Auth: React.FC = () => {
       {/* ------------------------------------------------------------- */}
       <div className="w-full md:w-1/2 bg-white flex flex-col justify-center items-center p-6 sm:p-10 lg:p-16 min-h-[calc(100vh-140px)] relative border-l border-slate-200">
         <div className="w-full max-w-md">
-          {/* Segmented Controller (Pill Shape) */}
-          <div className="flex bg-slate-100 rounded-full p-1 border border-slate-200 mb-8">
-            <button
-              type="button"
-              id="btn-bidder"
-              onClick={() => handleTabChange('bidder')}
-              className={`flex-1 text-center py-2 px-2 sm:px-4 rounded-full font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all whitespace-nowrap ${
-                activeTab === 'bidder'
-                  ? 'bg-cpcl-navy text-white shadow-sm'
-                  : 'text-slate-600 hover:text-cpcl-navy'
-              }`}
-            >
-              Bidder Login
-            </button>
-            <button
-              type="button"
-              id="btn-officer"
-              onClick={() => handleTabChange('officer')}
-              className={`flex-1 text-center py-2 px-2 sm:px-4 rounded-full font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all whitespace-nowrap ${
-                activeTab === 'officer'
-                  ? 'bg-cpcl-navy text-white shadow-sm'
-                  : 'text-slate-600 hover:text-cpcl-navy'
-              }`}
-            >
-              <span className="sm:hidden">Officer Portal</span>
-              <span className="hidden sm:inline">Procurement Officer Portal</span>
-            </button>
+          {/* Header Area */}
+          <div className="mb-8">
+            <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-1">
+              {activeTab === 'bidder' ? 'CPCL e-Procurement Portal' : 'Restricted CPCL Administration'}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cpcl-navy-dark mb-1.5">
+              {activeTab === 'bidder' ? 'Bidder & Supplier Sign-In' : 'Procurement Officer Sign-In'}
+            </h2>
+            <p className="text-sm text-slate-500 leading-relaxed">
+              {activeTab === 'bidder'
+                ? 'Sign in to access your tender applications, bid compliance checks, and submission status.'
+                : 'Restricted login for authorized CPCL tender evaluation officers.'}
+            </p>
           </div>
 
           {/* Form Area Container */}
           <div className="relative w-full">
             {/* ========================================================= */}
-            {/* VIEW 1: BIDDER LOGIN */}
+            {/* VIEW 1: BIDDER LOGIN (Default & Primary) */}
             {/* ========================================================= */}
             {activeTab === 'bidder' && (
               <div className="w-full animate-fadeIn">
-                <div className="mb-6">
-                  <h2 className="text-2xl font-bold tracking-tight text-cpcl-navy-dark mb-1.5">
-                    Bidder Console
-                  </h2>
-                  <p className="text-sm text-slate-500">
-                    Sign in to manage your public solicitations and submissions.
-                  </p>
-                </div>
-
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
                     <label
@@ -233,24 +223,29 @@ export const Auth: React.FC = () => {
                       New vendor on GeM? Register entity
                     </a>
                   </div>
+
+                  {/* Discreet Officer Login Link */}
+                  <div className="pt-6 mt-4 border-t border-slate-100 text-center">
+                    <p className="text-xs text-slate-400">
+                      CPCL Procurement Officer?{' '}
+                      <button
+                        type="button"
+                        onClick={() => handleTabChange('officer')}
+                        className="text-slate-600 hover:text-cpcl-navy font-semibold underline ml-1"
+                      >
+                        Official login here
+                      </button>
+                    </p>
+                  </div>
                 </form>
               </div>
             )}
 
             {/* ========================================================= */}
-            {/* VIEW 2: PROCUREMENT OFFICER PORTAL */}
+            {/* VIEW 2: PROCUREMENT OFFICER PORTAL (Secondary / Hidden) */}
             {/* ========================================================= */}
             {activeTab === 'officer' && (
               <div className="w-full animate-fadeIn">
-                <div className="mb-6">
-                  <h2 className="text-2xl font-bold tracking-tight text-cpcl-navy-dark mb-1.5">
-                    Officer Portal
-                  </h2>
-                  <p className="text-sm text-slate-500">
-                    Secure access for authorized CPCL and MoPNG personnel.
-                  </p>
-                </div>
-
                 {/* Restricted Access Alert Box */}
                 <div className="bg-[#f0f5fa] border border-blue-100 rounded-2xl p-5 mb-6 flex gap-3.5 items-start">
                   <ShieldAlert className="w-5 h-5 text-cpcl-navy mt-0.5 shrink-0" />
@@ -305,6 +300,17 @@ export const Auth: React.FC = () => {
                     <UserCheck className="w-4 h-4 text-white" />
                     <span>Demo Officer: Shri Rajesh Kumar (DGM)</span>
                   </button>
+
+                  {/* Link back to Bidder login */}
+                  <div className="pt-6 mt-4 border-t border-slate-100 text-center">
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('bidder')}
+                      className="text-xs text-cpcl-navy font-semibold hover:underline inline-flex items-center gap-1"
+                    >
+                      &larr; Back to Bidder &amp; Supplier Login
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

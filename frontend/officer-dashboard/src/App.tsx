@@ -13,7 +13,6 @@ import { TenderManagement } from './pages/TenderManagement'
 import { TenderBidList } from './pages/TenderBidList'
 import { ShortlistPage } from './pages/ShortlistPage'
 import { ComplianceReportDetail } from './pages/ComplianceReportDetail'
-import { OfficerSetPassword } from './pages/OfficerSetPassword'
 
 export const App: React.FC = () => {
   return (
@@ -24,8 +23,6 @@ export const App: React.FC = () => {
           {/* Public Auth Routes */}
           <Route path="/login" element={<OfficerAuth />} />
           <Route path="/officer/login" element={<OfficerAuth />} />
-          <Route path="/set-password" element={<OfficerSetPassword />} />
-          <Route path="/officer/set-password" element={<OfficerSetPassword />} />
 
           {/* Protected Officer Cockpit Routes */}
           <Route path="/" element={<ProtectedRoute><OfficerDashboard /></ProtectedRoute>} />

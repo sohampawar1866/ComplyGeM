@@ -170,19 +170,7 @@ export const apiClient = {
     return { user, message: res.data?.message || 'Authentication successful' }
   },
 
-  async registerOfficer(data: { name: string; email: string; password: string; confirmPassword: string }): Promise<{ success: boolean; message: string }> {
-    const res = await api.post('/auth/officer/register', {
-      name: data.name,
-      email: data.email,
-      password: data.password,
-    })
-    return { success: true, message: res.data?.message || 'Officer registration successful.' }
-  },
 
-  async setOfficerPassword(data: { password: string; confirmPassword: string }): Promise<{ success: boolean; message: string }> {
-    const res = await api.post('/auth/officer/set-password', data)
-    return { success: true, message: res.data?.message || 'Password set successfully.' }
-  },
 
   async getCurrentUser(): Promise<User | null> {
     try {
@@ -207,13 +195,7 @@ export const apiClient = {
     await api.post('/auth/logout')
   },
 
-  async forgotPassword(email: string): Promise<void> {
-    try {
-      await api.post('/auth/forgot-password', { email })
-    } catch {
-      // Keep silent for user privacy / security
-    }
-  },
+
 
   // Tenders
   async getAllTenders(status?: string): Promise<Tender[]> {

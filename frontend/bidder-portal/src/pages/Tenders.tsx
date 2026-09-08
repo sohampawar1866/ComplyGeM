@@ -22,8 +22,12 @@ export const Tenders: React.FC = () => {
 
   useEffect(() => {
     const load = async () => {
-      const list = await apiClient.getTenders()
-      setTenders(list)
+      try {
+        const list = await apiClient.getTenders()
+        setTenders(list)
+      } catch (err) {
+        console.warn('Could not load tenders:', err)
+      }
     }
     load()
   }, [])

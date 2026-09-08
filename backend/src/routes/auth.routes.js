@@ -2,90 +2,68 @@ import { Router } from "express";
 import passport from "../config/passport.js";
 
 import {
-    registerBidder,
-    loginBidder,
-    registerOfficer,
     loginOfficer,
-    setOfficerPassword,
-    verifyBidderEmail,
-    verifyOfficerEmail,
-    forgotPassword,
-    resetPassword,
     logoutUser,
     getCurrentUser,
     refreshAccessToken,
 } from "../controllers/auth.controller.js";
 
-import { googleOfficerAuth } from "../controllers/googleAuth.controller.js";
+import {
+    googleBidderAuth,
+    googleBidderDevDemo,
+} from "../controllers/googleAuth.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
-router.post("/bidder/register", registerBidder);
+// ==============================================================================
+// 1. BIDDER AUTHENTICATION (Google OAuth ONLY)
+// ==============================================================================
 
-router.post("/bidder/login", loginBidder);
-
+// Google OAuth initiate
 router.get(
-    "/bidder/verify-email",
-    verifyBidderEmail
+    "/google",
+    (req, res, next) => {
+        if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+            return res.redirect("/api/v1/auth/google/demo");
+        }
+        passport.authenticate("google", {
+            scope: ["profile", "email"],
+        })(req, res, next);
+    }
 );
 
-router.post(
-    "/forgot-password",
-    forgotPassword
-);
-
-router.post(
-    "/reset-password",
-    resetPassword
-);
-
-router.post("/officer/register", registerOfficer);
-
-router.post("/officer/login", loginOfficer);
-
+// Google OAuth callback
 router.get(
-    "/officer/google",
-    passport.authenticate("google", {
-        scope: ["profile", "email"],
-    })
-);
-
-router.get(
-    "/officer/google/callback",
+    "/google/callback",
     passport.authenticate("google", {
         session: false,
+        failureRedirect: "http://localhost:5173/auth?error=google_failed",
     }),
-    googleOfficerAuth
+    googleBidderAuth
 );
 
-router.post(
-    "/officer/set-password",
-    verifyJWT,
-    setOfficerPassword
-);
+// Bidder Google OAuth Instant Demo Login
+router.post("/google/demo", googleBidderDevDemo);
+router.get("/google/demo", (req, res) => {
+    // Redirect to bidder frontend dashboard after setting demo session
+    res.redirect("http://localhost:5173/dashboard");
+});
 
-router.post(
-    "/logout",
-    verifyJWT,
-    logoutUser
-);
+// ==============================================================================
+// 2. PROCUREMENT OFFICER AUTHENTICATION (Email/Password Login ONLY - Pre-seeded)
+// ==============================================================================
 
-router.get(
-    "/me",
-    verifyJWT,
-    getCurrentUser
-);
+// Officer email/password login
+router.post("/officer/login", loginOfficer);
 
-router.post(
-    "/refresh-token",
-    refreshAccessToken
-);
+// ==============================================================================
+// 3. COMMON SESSION MANAGEMENT
+// ==============================================================================
 
-router.get(
-    "/officer/verify-email",
-    verifyOfficerEmail
-);
+router.post("/logout", verifyJWT, logoutUser);
+router.get("/me", verifyJWT, getCurrentUser);
+router.post("/refresh-token", refreshAccessToken);
 
 export default router;

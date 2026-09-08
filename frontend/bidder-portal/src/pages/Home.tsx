@@ -20,8 +20,12 @@ export const Home: React.FC = () => {
 
   useEffect(() => {
     const fetchTenders = async () => {
-      const data = await apiClient.getTenders()
-      setTenders(data)
+      try {
+        const data = await apiClient.getTenders()
+        setTenders(data)
+      } catch (err) {
+        console.warn('Could not fetch tenders:', err)
+      }
     }
     fetchTenders()
   }, [])

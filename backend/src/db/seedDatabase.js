@@ -14,6 +14,7 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 import bcrypt from "bcrypt";
+import mongoose from "mongoose";
 import connectDB from "./index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,62 +36,80 @@ export async function seedDatabase() {
     await connectDB();
 
     console.log("[Seed] Cleaning existing collections...");
-    await Promise.all([
-        User.deleteMany({}),
-        Tender.deleteMany({}),
-        Bid.deleteMany({}),
-        Document.deleteMany({}),
-        ComplianceReport.deleteMany({}),
-        GovRecord.deleteMany({}),
-        AuditLog.deleteMany({}),
-    ]);
+    try {
+        await mongoose.connection.db.dropDatabase();
+    } catch {
+        await Promise.all([
+            User.deleteMany({}),
+            Tender.deleteMany({}),
+            Bid.deleteMany({}),
+            Document.deleteMany({}),
+            ComplianceReport.deleteMany({}),
+            GovRecord.deleteMany({}),
+            AuditLog.deleteMany({}),
+        ]);
+    }
 
     console.log("[Seed] Creating default users...");
-    const hashedPassword = await bcrypt.hash("Password@123", 10);
-    const officerPassword = await bcrypt.hash("Officer@123", 10);
-    const adminPassword = await bcrypt.hash("Admin@123", 10);
 
     const officer = await User.create({
         name: "Shri R. Venkatraman",
         email: "officer@cpcl.co.in",
-        password: officerPassword,
+        password: "password",
         role: "PROCUREMENT_OFFICER",
         officer_department: "Materials & Contracts Directorate",
         officer_designation: "Chief Manager (Procurement)",
+        isVerified: true,
+        isEmailVerified: true,
+    });
+
+    const officer2 = await User.create({
+        name: "Shri Rajesh Kumar",
+        email: "rajesh.kumar@cpcl.co.in",
+        password: "password",
+        role: "PROCUREMENT_OFFICER",
+        officer_department: "Materials & Contracts Directorate",
+        officer_designation: "DGM (Procurement)",
+        isVerified: true,
         isEmailVerified: true,
     });
 
     const admin = await User.create({
         name: "Dr. K. Swaminathan",
         email: "admin@cpcl.co.in",
-        password: adminPassword,
+        password: "password",
         role: "ADMIN",
         officer_department: "Directorate of Vigilance & Integrity",
         officer_designation: "Chief Vigilance Officer (CVO)",
+        isVerified: true,
         isEmailVerified: true,
     });
 
     const bidder1 = await User.create({
         name: "Anand Sundaram",
-        email: "bidder@apexvalves.com",
-        password: hashedPassword,
-        role: "BIDDER",
+        companyName: "Apex Valves & Automation Ltd.",
         company_name: "Apex Valves & Automation Ltd.",
+        email: "bidder@apexvalves.com",
+        password: "password",
+        role: "BIDDER",
         pan_number: "AAACA1234F",
         gstin: "33AAACA1234F1Z5",
         phone: "+91 98401 23456",
+        isVerified: true,
         isEmailVerified: true,
     });
 
     const bidder2 = await User.create({
         name: "Vikram Malhotra",
-        email: "bidder@chennai-infra.co.in",
-        password: hashedPassword,
-        role: "BIDDER",
+        companyName: "Chennai Petro-Engineering Services Ltd.",
         company_name: "Chennai Petro-Engineering Services Ltd.",
+        email: "bidder@chennai-infra.co.in",
+        password: "password",
+        role: "BIDDER",
         pan_number: "AABCC5678K",
         gstin: "33AABCC5678K1Z2",
         phone: "+91 98402 98765",
+        isVerified: true,
         isEmailVerified: true,
     });
 

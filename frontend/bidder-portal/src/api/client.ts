@@ -126,12 +126,16 @@ function mapBackendReport(r: any): ComplianceReport {
 // -------------------------------------------------------------
 
 export const apiClient = {
-  // Authentication
-  async login(credentials: { email: string; password: string }): Promise<{ user: User; message: string }> {
-    const res = await api.post('/auth/bidder/login', credentials)
+  // Authentication (Google OAuth ONLY)
+  loginWithGoogle(): void {
+    window.location.href = 'http://localhost:8000/api/v1/auth/google'
+  },
+
+  async loginWithGoogleDemo(): Promise<{ user: User; message: string }> {
+    const res = await api.post('/auth/google/demo')
     const data = res.data?.data
     if (!data?.user) {
-      throw new Error(res.data?.message || 'Login failed. Invalid credentials.')
+      throw new Error(res.data?.message || 'Google authentication failed.')
     }
     const u = data.user
     const user: User = {
@@ -143,31 +147,13 @@ export const apiClient = {
       pan_number: u.pan_number,
       gstin: u.gstin,
       phone: u.phone,
-      is_verified: u.isEmailVerified,
+      is_verified: u.is_verified || u.isEmailVerified || true,
     }
-    return { user, message: res.data?.message || 'Login successful' }
+    return { user, message: res.data?.message || 'Signed in via Google OAuth successfully' }
   },
 
-  async register(data: { companyName: string; email: string; password: string; confirmPassword: string }): Promise<{ success: boolean; message: string }> {
-    const res = await api.post('/auth/bidder/register', {
-      name: data.companyName,
-      company_name: data.companyName,
-      email: data.email,
-      password: data.password,
-    })
-    return {
-      success: true,
-      message: res.data?.message || 'Registration successful. Please check your email to verify your account.',
-    }
-  },
-
-  async forgotPassword(email: string): Promise<void> {
-    await api.post('/auth/forgot-password', { email })
-  },
-
-  async resetPassword(data: { token: string; email: string; password: string; confirmPassword: string }): Promise<{ success: boolean; message: string }> {
-    const res = await api.post('/auth/reset-password', data)
-    return { success: true, message: res.data?.message || 'Password reset successfully.' }
+  async login(): Promise<{ user: User; message: string }> {
+    return this.loginWithGoogleDemo()
   },
 
   async getCurrentUser(): Promise<User | null> {

@@ -692,8 +692,8 @@ const loginOfficer = asyncHandler(async (req, res) => {
         );
     }
 
-    // Make sure this login endpoint is only for officers
-    if (user.role !== "PROCUREMENT_OFFICER") {
+    // Make sure this login endpoint is for officers and administrators
+    if (user.role !== "PROCUREMENT_OFFICER" && user.role !== "ADMIN") {
         throw new ApiError(
             403,
             "Access denied"

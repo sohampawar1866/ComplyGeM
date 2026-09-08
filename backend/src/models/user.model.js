@@ -45,8 +45,38 @@ const userSchema = new mongoose.Schema(
 
         role: {
             type: String,
-            enum: ["BIDDER", "PROCUREMENT_OFFICER"],
+            enum: ["BIDDER", "PROCUREMENT_OFFICER", "ADMIN", "SUPERADMIN"],
             required: true,
+        },
+
+        officer_department: {
+            type: String,
+            trim: true,
+        },
+
+        officer_designation: {
+            type: String,
+            trim: true,
+        },
+
+        company_name: {
+            type: String,
+            trim: true,
+        },
+
+        pan_number: {
+            type: String,
+            trim: true,
+        },
+
+        gstin: {
+            type: String,
+            trim: true,
+        },
+
+        phone: {
+            type: String,
+            trim: true,
         },
 
         googleId: {
@@ -57,6 +87,11 @@ const userSchema = new mongoose.Schema(
         },
 
         isVerified: {
+            type: Boolean,
+            default: false,
+        },
+
+        isEmailVerified: {
             type: Boolean,
             default: false,
         },
@@ -87,6 +122,11 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.pre("save", async function () {
+    if (this.isVerified && !this.isEmailVerified) this.isEmailVerified = true;
+    if (this.isEmailVerified && !this.isVerified) this.isVerified = true;
+    if (this.companyName && !this.company_name) this.company_name = this.companyName;
+    if (this.company_name && !this.companyName) this.companyName = this.company_name;
+
     if (!this.password) {
         return;
     }

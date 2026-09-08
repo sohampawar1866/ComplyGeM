@@ -35,9 +35,6 @@ export const govApiVerificationSchema = new mongoose.Schema(
     {
         verification_id: {
             type: String,
-            required: true,
-            unique: true,
-            index: true,
             trim: true,
         },
         type: {

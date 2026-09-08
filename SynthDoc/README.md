@@ -1,4 +1,4 @@
-# GeM SynthDoc Studio — Supplementary Input Document & Test Oracle Suite
+# GeM SynthDoc Studio - Supplementary Input Document & Test Oracle Suite
 
 [![SIH 2026](https://img.shields.io/badge/SIH-2026-orange.svg)](https://github.com/sohampawar1866)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://python.org)

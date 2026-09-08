@@ -1,7 +1,7 @@
 # ComplyGeM
 
 > **AI-Powered Integrated Bid Compliance Verification Platform for GeM Procurement**  
-> *Smart India Hackathon 2026 — Problem Statement ID: 26100*  
+> *Smart India Hackathon 2026 - Problem Statement ID: 26100*  
 > *Organization: Ministry of Petroleum & Natural Gas | Department: Chennai Petroleum Corporation Limited (CPCL)*
 
 ---

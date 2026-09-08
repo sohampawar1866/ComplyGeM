@@ -2,7 +2,7 @@
 set -e
 
 echo "================================================================"
-echo " GeM SynthDoc Studio — Automated Setup for Debian/Ubuntu Cloud VM"
+echo " GeM SynthDoc Studio - Automated Setup for Debian/Ubuntu Cloud VM"
 echo "================================================================"
 
 # 1. Update OS packages and install Python & virtualenv tools

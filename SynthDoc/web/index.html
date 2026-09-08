@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GeM SynthDoc Studio — Supplementary Input Document & Test Oracle Studio</title>
+  <title>GeM SynthDoc Studio - Supplementary Input Document & Test Oracle Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1002,7 +1002,7 @@
         const opt = document.createElement("option");
         opt.value = idx;
         const tag = b.expected_score < 40 ? "[Disqualified]" : (b.expected_score < 85 ? "[Scrutiny]" : "[Clean]");
-        opt.innerText = `${tag} ${b.bidder_id} — ${b.name}`;
+        opt.innerText = `${tag} ${b.bidder_id} - ${b.name}`;
         select.appendChild(opt);
       });
       document.getElementById("bidderTotalCount").innerText = `${appState.bidders.length} Test Cases`;
@@ -2012,7 +2012,7 @@
           localStorage.setItem("synthdoc_member_name", enteredName);
           document.getElementById("passkeyModal").classList.add("hidden");
           document.getElementById("lockStudioBtn")?.classList.remove("hidden");
-          showToast(`Studio Unlocked — Welcome ${enteredName}`);
+          showToast(`Studio Unlocked - Welcome ${enteredName}`);
           await init();
         } else {
           errEl.innerText = data.error || "Incorrect passkey. Access denied.";

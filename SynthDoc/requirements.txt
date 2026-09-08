@@ -1,5 +1,5 @@
 # =============================================================================
-# GeM SynthDoc Studio — Python Dependencies
+# GeM SynthDoc Studio - Python Dependencies
 # SIH 2026 Problem Statement 26100 (Ministry of Petroleum & Natural Gas / CPCL)
 # =============================================================================
 

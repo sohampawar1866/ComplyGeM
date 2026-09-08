@@ -1,4 +1,4 @@
-# AI-Powered Bid Compliance Verification Platform — Full Architecture
+# AI-Powered Bid Compliance Verification Platform - Full Architecture
 
 ## 1. High-Level Stack
 

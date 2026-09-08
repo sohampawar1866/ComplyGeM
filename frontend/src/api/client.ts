@@ -31,7 +31,7 @@ export const INITIAL_TENDERS: Tender[] = [
   {
     id: 'tnd-cpcl-8842',
     tender_number: 'CPCL/MR/2026/MECH/8842',
-    title: 'Annual Turnaround & Hydrocracker Maintenance — Manali Refinery Phase III',
+    title: 'Annual Turnaround & Hydrocracker Maintenance - Manali Refinery Phase III',
     description:
       'Comprehensive mechanical overhaul, catalyst skimming, high-pressure exchanger tube bundle hydro-jetting, and turnaround inspection for Hydrocracker Unit (HCU) at CPCL Manali Refinery.',
     category: 'Mechanical & Turnaround',
@@ -139,7 +139,7 @@ export const INITIAL_BIDS: Bid[] = [
   {
     id: 'bid-001-lt',
     tender_id: 'tnd-cpcl-8842',
-    tender_title: 'Annual Turnaround & Hydrocracker Maintenance — Manali Refinery Phase III',
+    tender_title: 'Annual Turnaround & Hydrocracker Maintenance - Manali Refinery Phase III',
     tender_number: 'CPCL/MR/2026/MECH/8842',
     bidder_id: 'usr-bidder-01',
     company_name: 'Larsen & Toubro Heavy Engineering Ltd',
@@ -168,7 +168,7 @@ export const INITIAL_BIDS: Bid[] = [
   {
     id: 'bid-002-apex',
     tender_id: 'tnd-cpcl-8842',
-    tender_title: 'Annual Turnaround & Hydrocracker Maintenance — Manali Refinery Phase III',
+    tender_title: 'Annual Turnaround & Hydrocracker Maintenance - Manali Refinery Phase III',
     tender_number: 'CPCL/MR/2026/MECH/8842',
     bidder_id: 'usr-bidder-02',
     company_name: 'Apex Piping & Valves India Pvt Ltd',

@@ -16,7 +16,8 @@ const getShortlistSuggestions = asyncHandler(async (req, res) => {
     const reports = await ComplianceReport.find({
         $or: [{ tender_id: targetTenderId }, { tender_id: param }]
     })
-        .populate("bid decidedBy")
+        .populate({ path: "bid", populate: { path: "bidder documents" } })
+        .populate("decidedBy")
         .sort({ overallScore: -1 })
 
     return res.status(200).json(new ApiResponse(200, reports, "Shortlist suggestions generated"))

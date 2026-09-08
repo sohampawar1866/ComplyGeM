@@ -23,6 +23,7 @@ if str(OCR_DIR) not in sys.path:
     sys.path.insert(0, str(OCR_DIR))
 
 from dotenv import load_dotenv
+load_dotenv(PROJECT_ROOT / ".env")
 load_dotenv(AI_DIR / ".env")
 
 

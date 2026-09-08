@@ -59,9 +59,41 @@ cleanup() {
 
 trap cleanup SIGINT SIGTERM
 
-PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv_mac/bin/python"
+PYTHON_VENV="$PROJECT_ROOT/venv/bin/python"
+if [ ! -f "$PYTHON_VENV" ]; then
+  PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv_mac/bin/python"
+fi
 if [ ! -f "$PYTHON_VENV" ]; then
   PYTHON_VENV="python3"
+fi
+
+# 0. Environment Check & Interactive Prompt
+if [ ! -f "$PROJECT_ROOT/.env" ]; then
+  if [ -f "$PROJECT_ROOT/.env.example" ]; then
+    echo -e "${CLR_YELLOW}[WARN] Root .env not found. Initializing from .env.example...${CLR_RESET}"
+    cp "$PROJECT_ROOT/.env.example" "$PROJECT_ROOT/.env"
+  else
+    touch "$PROJECT_ROOT/.env"
+  fi
+fi
+
+# Ensure sub-packages have symlinks to root .env
+[ -e "$PROJECT_ROOT/backend/.env" ] || ln -sfn ../.env "$PROJECT_ROOT/backend/.env" 2>/dev/null || true
+[ -e "$PROJECT_ROOT/ai-engine/.env" ] || ln -sfn ../.env "$PROJECT_ROOT/ai-engine/.env" 2>/dev/null || true
+
+GROQ_VAL=$(grep -E "^GROQ_API_KEY=" "$PROJECT_ROOT/.env" | cut -d'=' -f2- | tr -d ' "' || true)
+if [ -z "$GROQ_VAL" ] || [ "$GROQ_VAL" = "your_groq_api_key_here" ]; then
+  echo -e "${CLR_YELLOW}${CLR_BOLD}[ACTION REQUIRED] GROQ_API_KEY is not configured in root .env!${CLR_RESET}"
+  echo -e "${CLR_YELLOW}The AI compliance engine requires at least one Groq API key (free at https://console.groq.com).${CLR_RESET}"
+  if [ -t 0 ]; then
+    read -r -p "Enter your GROQ_API_KEY (or press Enter to continue with fallback): " USER_KEY
+    if [ -n "$USER_KEY" ]; then
+      sed -i '' "s|^GROQ_API_KEY=.*|GROQ_API_KEY=$USER_KEY|" "$PROJECT_ROOT/.env" 2>/dev/null || sed -i "s|^GROQ_API_KEY=.*|GROQ_API_KEY=$USER_KEY|" "$PROJECT_ROOT/.env"
+      echo -e "${CLR_GREEN}[OK] Saved GROQ_API_KEY to root .env!${CLR_RESET}"
+    fi
+  else
+    echo -e "${CLR_YELLOW}[WARN] Running non-interactively. Please configure GROQ_API_KEY in .env.${CLR_RESET}"
+  fi
 fi
 
 # 1. Start Python Bridge Service (Port 8001)

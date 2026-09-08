@@ -1,79 +1,122 @@
-# ComplyGeM - Problem Statement Details
+# ComplyGeM: AI-Powered Integrated Bid Compliance Verification Platform
+
+## Problem Statement Details (Smart India Hackathon 2026)
 
 | Field | Details |
 |---|---|
 | **Problem Statement ID** | 26100 |
 | **Problem Statement Title** | AI-Powered Integrated Bid Compliance Verification Platform for GeM Procurement |
-| **Organization** | Ministry of Petroleum & Natural Gas |
-| **Department** | Chennai Petroleum Corporation Limited (CPCL) |
+| **Ministry / Organization** | Ministry of Petroleum & Natural Gas (MoPNG) |
+| **Department / Entity** | Chennai Petroleum Corporation Limited (CPCL) — Navratna CPSE |
 | **Category** | Software |
-| **Theme** | Smart Automation |
-| **Youtube Link** | (Not provided) |
-| **Dataset Link** | To be provided / Dummy bidder and tender datasets may be used for development and testing. |
-| **Contact Info** | (Not provided) |
+| **Theme** | Smart Automation / GovTech / AI Decision Support |
+| **Target Infrastructure** | CPCL Manali Refinery (10.5 MMTPA) & Cauvery Basin Refinery |
+| **Annual Procurement Scale** | ₹14,800+ Crore through Government e-Marketplace (GeM) & CPPP |
 
 ---
 
-## Description
+## 1. Executive Summary
 
-### Background
+Public procurement in India through the Government e-Marketplace (GeM) and Central Public Procurement Portal (CPPP) mandates rigorous statutory, technical, and regulatory compliance evaluations. For high-stakes public sector enterprises like Chennai Petroleum Corporation Limited (CPCL), procurement officers evaluate hundreds of technical bids involving complex statutory mandates:
+- **Statutory Tax & Corporate Compliance**: GST Registration & 3-year return filing status (GSTR-1, GSTR-3B), PAN entity verification, MCA21 corporate registry status.
+- **Labor & Social Security**: EPFO active establishment verification, ESIC registration & electronic contribution compliance.
+- **Socio-Economic & Industrial Policies**:
+  - **Udyam / MSME Registration**: Micro/Small enterprise status, Sambandh monitoring, purchase preference eligibility.
+  - **Public Procurement (Preference to Make in India) Order 2017**: Class-I Local Supplier (>=50% local content) and Class-II Local Supplier (>=20% local content) certification.
+  - **Rule 144(xi) of General Financial Rules (GFR) 2017**: Land border sharing country compliance declaration and DPIIT registration.
+- **Financial & Technical Due Diligence**:
+  - Minimum average annual turnover over 3 consecutive financial years.
+  - Chartered Accountant certified balance sheets with Unique Document Identification Number (UDIN) verification.
+  - Debarment and blacklisting status checks across GeM and Central Vigilance Commission (CVC) registries.
 
-Government procurement through the Government e-Marketplace (GeM) involves verification of multiple statutory, regulatory and eligibility requirements of bidders.
-
-Procurement officers are required to examine and validate documents and information related to Udyam/MSME registration, GST registration and return filing, PAN and Income Tax compliance, Make in India/local content, EPFO/ESIC compliance, Startup India, NSIC, OEM authorization, DigiLocker, blacklisting/debarment and other applicable statutory requirements.
-
-The verification process is largely document-intensive and requires cross-checking information across multiple government portals and databases. This results in significant manual effort, longer tender evaluation time and the possibility of inconsistencies or human errors.
-
-### Proposed Solution
-
-The problem statement envisages development of an AI-powered integrated bid compliance verification platform that can automatically verify the eligibility and compliance status of bidders participating in GeM procurement.
-
-The proposed platform shall integrate with relevant Government portals and databases and retrieve/verify bidder information such as Udyam Registration, GSTN, Income Tax, PAN, MCA21, Startup India, NSIC, EPFO, ESIC, DigiLocker, Make in India, BIS/DPIIT and other applicable sources.
-
-An AI Verification Engine shall analyse the submitted bidder documents and portal-derived information, identify missing or inconsistent information, validate applicable compliance requirements and generate an overall compliance assessment. The system shall provide a Compliance Dashboard displaying the compliance score, risk level, document verification status, pending requirements and AI-generated recommendations. The final decision regarding qualification/disqualification shall remain with the Procurement Officer.
+Historically, this evaluation has been manual, paper-intensive, and prone to oversight. **ComplyGeM** automates this entire verification lifecycle using high-speed document OCR, deterministic compliance algorithms, and a multi-agent LangGraph cognitive architecture, reducing tender evaluation time by 60–80% while providing an immutable, auditable evidence trail.
 
 ---
 
-## Expected Solution
+## 2. System Architecture & Port Allocations
 
-An AI-enabled integrated platform shall be developed for automated verification of bidder compliance in GeM procurement. The solution shall:
+ComplyGeM operates as a unified modular platform:
 
-1. Integrate with relevant Government portals/databases for automated verification.
-2. Verify Udyam/MSME status and other applicable statutory registrations.
-3. Verify GST registration and return filing status.
-4. Verify PAN and Income Tax compliance.
-5. Check Make in India/local content requirements.
-6. Verify EPFO/ESIC compliance wherever applicable.
-7. Verify Startup India, NSIC and OEM authorization requirements.
-8. Perform DigiLocker/document verification.
-9. Identify blacklisting and debarment status.
-10. Check other applicable statutory and tender-specific compliance requirements.
-11. Use AI to identify missing, inconsistent or non-compliant information.
-12. Generate an overall Compliance Score and Risk Level.
-13. Provide an AI-generated recommendation to the Procurement Officer.
-14. Maintain an auditable record of verification and compliance checks.
-
-The final qualification/disqualification decision shall remain with the Procurement Officer, with the AI system functioning as a decision-support and verification tool.
+| Component | Port | Technology Stack | Purpose |
+|---|---|---|---|
+| **Bidder Portal** | `5173` | React 18, Vite, TailwindCSS, Socket.io-client | Vendor onboarding, tender discovery, multi-step application wizard, live GST/Udyam check, bid status tracker |
+| **Officer Dashboard** | `5174` | React 18, Vite, TailwindCSS, 3-Pane Workbench | Procurement officer cockpit, 3-pane side-by-side discrepancy workbench, shortlist ranking, audit log inspector |
+| **Backend API** | `8000` | Node.js (Express 5), MongoDB, Mongoose, Socket.io | Core REST API, role-based access control (RBAC), WebSocket notifications, document uploads |
+| **Python Service Bridge** | `8001` | FastAPI, Uvicorn, Python 3.13 | High-speed REST bridge connecting Node.js with Python OCR and LangGraph multi-agent loop; includes CLI subprocess fallback |
+| **Background Queues** | `6379` | BullMQ + Redis (with in-memory async fallback) | Asynchronous non-blocking queue processing for document OCR extraction and AI verification |
+| **MongoDB Database** | `27017` | MongoDB Community Server | Document store for users, tenders, bids, OCR text chunks, compliance reports, simulated registries, and audit logs |
 
 ---
 
-## Key Capabilities
+## 3. Core Capabilities
 
-1. **Multi-Portal Integration** - Udyam, GSTN, PAN, GeM, etc.
-2. **AI Document Verification** - Automated extraction, validation & cross-verification.
-3. **Automated Compliance Engine** - Tender-specific eligibility & statutory compliance checks.
-4. **Risk & Compliance Scoring** - Overall compliance score with bidder risk classification.
-5. **AI Recommendation Engine** - Identifies gaps, discrepancies & recommends compliance status.
-6. **Audit Trail & Dashboard** - Centralized verification status, evidence & decision support.
+1. **Dual-Portal Experience (Zero-Fallback Architecture)**:
+   - Dedicated bidder interface with zero AI jargon, transparent document checklists, and submission progress.
+   - Dedicated procurement officer workbench featuring side-by-side OCR extracted values vs. simulated government registry records with CPCL Red discrepancy highlights.
+   - 100% dynamic API integration with no mock local-storage caches or static fallback fixtures.
+
+2. **Asynchronous Non-Blocking Pipeline**:
+   - `ocrQueue`: Extracts multi-page scanned PDF certificates and balance sheets via PyMuPDF and Tesseract.
+   - `aiVerificationQueue`: Hands off structured OCR payloads directly to the multi-agent cognitive loop.
+   - Real-time WebSockets dispatch instant status updates (`new_bid`, `ocr_progress`, `compliance_ready`, `bid_status_changed`).
+
+3. **Multi-Agent Cognitive Loop (LangGraph 1.2+)**:
+   - **Requirement Parser Agent**: Parses tender text and legal presets into structured evaluation rules.
+   - **Evidence Retrieval Agent**: Extracts candidate key-value chunks from bidder documents.
+   - **Compliance Engine**: Performs deterministic threshold and regex validations against official registries.
+   - **Investigator Agent**: Resolves benign formatting differences (e.g. "Pvt Ltd" vs "Private Limited") and escalates true contradictions.
+   - **Scoring Engine**: Calculates mathematically deterministic compliance scores and flags mandatory shortfalls.
+   - **Recommendation LLM**: Drafts human-readable executive narratives with committee recommendations.
+   - **Critic Agent**: Validates the executive narrative against ground-truth facts to eliminate hallucination.
+
+4. **Groq Multi-Key Rotator**:
+   - Thread-safe round-robin API key pool (`GROQ_API_KEY` / `GROQ_API_KEYS`).
+   - 429 rate-limit cooldown tracking that quarantines exhausted keys and auto-recovers after expiration.
+   - Live key health diagnostics reported on `GET /health`.
+
+5. **Unified Environment & Execution Suite**:
+   - Master root `.env` and `.env.example` consolidating backend, queue, bridge, and AI keys.
+   - Unified root virtual environment (`venv/`) and single root `requirements.txt`.
+   - Master operational launcher (`./run.sh` and `scripts/start-all.sh`) with automated pre-flight environment prompts.
 
 ---
 
-## Expected Impact
+## 4. Operational Instructions
 
-- 60-80% reduction in verification effort
-- Faster tender evaluation & award
-- Improved compliance & transparency
-- Reduced human errors & inconsistencies
-- Better bidder screening & risk identification
-- Standardized verification across CPSEs
-- Complete auditability & traceability
+### Prerequisites
+- Node.js 18+ & npm
+- Python 3.10+
+- Tesseract OCR (`brew install tesseract` on macOS / `apt-get install tesseract-ocr` on Linux)
+- MongoDB running on port 27017 (optional: backend uses graceful connection state)
+- Redis running on port 6379 (optional: falls back to in-memory queues)
+
+### Setup & Startup
+```bash
+# 1. Run complete automated setup
+bash scripts/setup.sh
+
+# 2. Start all platform services
+./run.sh
+# (or: bash scripts/start-all.sh)
+
+# 3. Access portals in your browser:
+#    - Bidder Portal:       http://localhost:5173
+#    - Officer Dashboard:   http://localhost:5174
+#    - Backend REST API:    http://localhost:8000/api/v1/health
+#    - Python Bridge:       http://localhost:8001/health
+```
+
+### Running Test Suites
+```bash
+# Run comprehensive Phase 5 verification test suite
+bash scripts/test-phase5.sh
+
+# Run full Python agentic unit tests
+./venv/bin/pytest ai-engine/tests/
+
+# Run Groq Key Rotator concurrency test
+./venv/bin/python ai-engine/test_key_rotator.py
+
+# Run backend logic audit
+cd backend && npm run audit
+```

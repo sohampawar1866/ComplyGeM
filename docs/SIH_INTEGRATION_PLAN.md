@@ -1,21 +1,24 @@
-# ComplyGeM: Master Integration Plan & System Architecture
+# ComplyGeM: Master Integration Plan & System Specification
 
-**Document Version:** 2.3.0  
-**Status:** Phase 1, Phase 2 & Phase 3 Complete | Ready for Phase 4 (Dual Frontend Live Integration)  
+**Document Version:** 5.0.0  
+**Status:** Phase 1, Phase 2, Phase 3, Phase 4 & Phase 5 Complete (100% Verified)  
 **Target:** CPCL / SIH 2026 Procurement Directorate Automation Platform  
+**Authority:** Ministry of Petroleum & Natural Gas / Chennai Petroleum Corporation Limited (CPCL)  
 
 ---
 
-## 1. Executive Summary & Repository Organization
+## 1. Monorepo Organization & Architecture
 
-The repository has been restructured into a modular, production-ready monorepo consisting of:
+The ComplyGeM repository is structured into a streamlined, high-performance monorepo:
 - **`frontend/bidder-portal`**: Dedicated vendor application portal (Port `5173`).
 - **`frontend/officer-dashboard`**: Dedicated CPCL procurement officer workbench (Port `5174`).
 - **`backend`**: Node.js (Express 5 + Mongoose + BullMQ + Redis + Socket.io on Port `8000`).
-- **`ocr-engine`**: Unified PyMuPDF + Tesseract OCR document extraction subsystem.
+- **`ocr-engine`**: High-speed PyMuPDF + Tesseract OCR document extraction subsystem.
 - **`ai-engine`**: Multi-agent LangGraph 1.2+ compliance state graph (5 LLM agents + 2 deterministic rule engines).
-- **`scripts` & `./run.sh`**: Unified execution suite with live visual ASCII health monitoring.
-- **`SynthDoc`**: Python statutory document test oracle studio (Port `8080`).
+- **`venv/`**: Unified Python virtual environment at root serving both OCR and AI Engine.
+- **`requirements.txt`**: Consolidated Python dependencies at root.
+- **`.env` & `.env.example`**: Consolidated master environment files at root with automated startup prompts.
+- **`scripts` & `./run.sh`**: Unified operational suite with live ASCII service health monitoring.
 - **`docs`**: Authoritative system architectural specifications and integration roadmaps.
 
 ---
@@ -25,208 +28,124 @@ The repository has been restructured into a modular, production-ready monorepo c
 ```text
 /Volumes/MyData/ComplyGeM/
 ├── run.sh                          # Root launcher shortcut -> scripts/start-all.sh
+├── requirements.txt                # Unified Python requirements
+├── .env.example                    # Authoritative master environment configuration template
+├── .env                            # Active master secrets (gitignored)
+├── venv/                           # Unified root Python virtual environment
 ├── scripts/                        # Operational and management scripts suite
 │   ├── setup.sh                    # Complete environment installer (Node + Python venv + tools)
 │   ├── health-check.sh             # Live ASCII port & service monitor
-│   ├── start-all.sh                # Graceful all-in-one runner with health table
+│   ├── start-all.sh                # Graceful all-in-one runner with health table & env validation
 │   ├── run-backend.sh              # Backend server launcher (:8000)
 │   ├── run-frontend.sh             # Dual-portal launcher (:5173 & :5174)
+│   ├── run-bridge.sh               # Python FastAPI bridge runner (:8001)
 │   ├── run-ocr.sh                  # OCR extraction pipeline runner
-│   └── run-ai.sh                   # AI compliance multi-agent evaluator
+│   ├── run-ai.sh                   # AI compliance multi-agent evaluator
+│   ├── test-phase2.sh              # Bridge service test suite
+│   ├── test-phase3.sh              # Worker queue integration test suite
+│   └── test-phase5.sh              # Comprehensive Phase 5 verification and audit runner
 │
 ├── frontend/
-│   ├── bidder-portal/              # Port 5173 — Vendor / Contractor facing portal
-│   └── officer-dashboard/          # Port 5174 — Procurement Officer Cockpit & Workbench
+│   ├── bidder-portal/              # Port 5173 — Vendor facing portal (Light Mode, Pill Buttons)
+│   │   ├── src/pages/              # Register, Login, Dashboard, Wizard, Bids, Tenders
+│   │   └── src/api/client.ts       # Zero-fallback dynamic Axios client
+│   └── officer-dashboard/          # Port 5174 — Procurement Officer Cockpit & 3-Pane Workbench
+│       ├── src/pages/              # Workbench, Tenders, Shortlists, Reports, AuditLogs
+│       └── src/api/client.ts       # Zero-fallback dynamic Axios client
 │
 ├── backend/                        # Port 8000 — Express REST API, BullMQ queues, Socket.io
 │   ├── src/
 │   │   ├── controllers/            # Bid, Tender, Compliance, Document, Auth controllers
-│   │   ├── models/                 # Bid, Tender, ComplianceReport, Document, User models
-│   │   ├── routes/                 # Express API routers
+│   │   ├── models/                 # Bid, Tender, ComplianceReport, Document, User, AuditLog models
+│   │   ├── routes/                 # Express API routers mounted under /api/v1
+│   │   ├── db/
+│   │   │   ├── index.js            # MongoDB connection lifecycle
+│   │   │   └── seedDatabase.js     # Master database seeder with authentic CPCL data
 │   │   ├── jobs/
-│   │   │   ├── queues/             # ocrQueue, aiVerificationQueue (BullMQ)
+│   │   │   ├── queues/             # ocrQueue, aiVerificationQueue (BullMQ / In-Memory adapter)
 │   │   │   └── workers/            # ocrWorker, verificationWorker
-│   │   ├── sockets/                # Real-time WebSocket gateway
-│   │   └── services/               # Bridge services calling OCR and AI engines
-│   └── package.json
+│   │   ├── sockets/                # Real-time WebSocket event gateway
+│   │   └── services/
+│   │       └── pythonBridge.service.js # Dual-mode Python Bridge client (HTTP + Subprocess)
+│   └── scripts/
+│       ├── audit-backend-logic.js  # 30-check backend sanity audit
+│       ├── test-phase3-integration.js # Worker queue pipeline integration test
+│       └── test-phase5-verification.js# Comprehensive Phase 5 verification test suite
 │
 ├── ocr-engine/                     # Unified Document Extraction Engine
 │   ├── pipeline.py                 # PyMuPDF + Tesseract multi-doc & table extractor
-│   ├── requirements.txt            # OCR Python dependencies
 │   ├── company_1/ ... company_3/   # Benchmark test dossiers (PDF certificates)
 │   └── outputs/                    # Standardized compliance JSON outputs
 │
 ├── ai-engine/                      # LangGraph Agentic Intelligence System
+│   ├── bridge_service.py           # FastAPI service bridge on port 8001
+│   ├── bridge_cli.py               # Subprocess CLI runner for offline fallback
 │   ├── orchestrator.py             # StateGraph pipeline runner
 │   ├── run_profile.py              # Multi-profile test runner (profiles 1 to 4)
+│   ├── test_key_rotator.py         # Key rotator unit & concurrency test suite
 │   ├── agents/                     # 5 AI Agents (Requirement, Evidence, Investigator, Rec, Critic)
+│   │   └── key_rotator.py          # Thread-safe Groq key rotator with 429 cooldown
 │   ├── engine/                     # Deterministic engines (ComplianceEngine, ScoringEngine)
 │   ├── models/                     # Pydantic schemas (AgentState, EvaluationReport)
-│   ├── data/                       # legal_presets.json, profile definitions
-│   ├── requirements.txt            # AI Python dependencies (LangGraph, Groq, etc.)
-│   ├── venv_mac/                   # Verified Python 3.13 virtual environment
-│   └── .env                        # Groq API keys with key rotation
+│   ├── data/                       # legal_presets.json and profile datasets
+│   └── tests/                      # 83-test pytest suite
 │
-├── SynthDoc/                       # Ground-Truth Synthetic Test Studio (Port 8080)
-│   ├── generate.py                 # CLI generator for test bundles & oracle feeds
-│   └── server.py                   # Interactive web defect injection studio
-│
-├── docs/                           # Architecture diagrams, specifications, user flows
-│   ├── SIH_INTEGRATION_PLAN.md
-│   ├── GeM-Bid-Compliance-Architecture.md
-│   └── ComplyGeM.md
-│
-└── archive/                        # Safely preserved legacy files
-    └── legacy_ocr/
+└── docs/                           # Architecture specifications, diagrams, and user flows
+    ├── SIH_INTEGRATION_PLAN.md
+    ├── GeM-Bid-Compliance-Architecture.md
+    ├── ComplyGeM.md
+    └── UserFlow.md
 ```
 
 ---
 
-## 3. Redis Deep Dive: Role, Timing & Lifecycle
+## 3. Implementation Phases Summary
 
-### Is Redis being used?
-**Yes.** Redis is used as the high-throughput, in-memory queue broker for **BullMQ** in the backend.
+### Phase 1: Environment & Virtualenv Orchestration (Completed)
+- Cleaned and restructured directories.
+- Established Python 3.13 virtual environment with PyMuPDF, pytesseract, LangGraph, and FastAPI.
+- Authored unified operations scripts suite in `scripts/` and master quick runner `./run.sh`.
 
-### What is Redis used for?
-1. **Asynchronous Non-Blocking Execution**:
-   - Extracting text and tables from 10+ scanned PDFs (GST, PAN, Audited Balance Sheets, UDIN) takes **2 to 8 seconds**.
-   - Running the multi-agent LangGraph workflow (5 LLM agents + compliance engine + critic loop) takes **5 to 15 seconds**.
-   - If executed synchronously in an Express HTTP route, the bidder's browser would freeze, HTTP connections would time out after 30 seconds, and the server would choke under multiple simultaneous submissions.
-2. **Reliable Job Retries & Backoff**:
-   - If Groq hits a temporary rate limit or an OCR worker restarts, Redis preserves the job state and automatically retries with exponential backoff (configured in `attempts: 3`).
-3. **Queue Prioritization & Isolation**:
-   - Heavy OCR work is decoupled from LLM inference, preventing OCR document rendering from exhausting LLM worker threads.
+### Phase 2: Python Service Bridge (Completed)
+- Implemented high-performance FastAPI daemon on Port `8001` (`ai-engine/bridge_service.py`).
+- Implemented robust CLI subprocess runner (`ai-engine/bridge_cli.py`).
+- Created dual-mode execution client (`backend/src/services/pythonBridge.service.js`) with automatic, transparent subprocess fallback.
 
-### Where does Redis sit? Is it before OCR or after?
-**Redis is used BOTH before OCR and between OCR and AI.**
+### Phase 3: Background Queues & Pipeline Automation (Completed)
+- Designed dual-mode queue adapter (`queueAdapter.js`) supporting BullMQ + Redis when available, with seamless in-memory fallback when offline.
+- Implemented asynchronous workers:
+  - `ocrWorker.js`: Manages OCR extraction and dispatches progress updates.
+  - `verificationWorker.js`: Automates LangGraph compliance evaluation and persists reports.
+- Automated pipeline handoff: `ocrQueue` $\rightarrow$ `aiVerificationQueue` with real-time Socket.io push notifications (`new_bid`, `ocr_progress`, `compliance_ready`, `bid_status_changed`).
 
-Here is the exact lifecycle:
+### Phase 4: Zero-Fallback Dynamic Frontend Wiring & Database Seeder (Completed)
+- Created master database seeder (`backend/src/db/seedDatabase.js`) with authentic CPCL Manali Refinery data:
+  - 4 Tenders, 4 Users (Officer, Admin, 2 Bidders), 2 Sample Bids & 3-Section Reports, Simulated GovRecords, and AuditLogs.
+- Completely removed >2,040 lines of mock fixtures, fake `localStorage` stores, and fallback constants.
+- Rewrote API clients for both portals (`frontend/bidder-portal` and `frontend/officer-dashboard`) to interface purely with live backend endpoints.
+- Built missing portal pages:
+  - Bidder: `Register`, `EmailVerified`, `ForgotPassword`, `ResetPassword`, `BidderDashboard`, `BidStatus`.
+  - Officer: `TenderManagement`, `TenderBidList`, `ShortlistPage`, `ComplianceReportDetail`, `OfficerSetPassword`.
 
-```text
-[ BIDDER CLICKS "SUBMIT BID" ]
-            │
-            ▼
- 1. HTTP POST /bids/submit (takes ~50ms)
-    - Express saves Bid in MongoDB with status: "submitted"
-    - Express enqueues job into Redis: 'ocrQueue'
-    - Express immediately returns HTTP 201 to Bidder with bidId
-    - Bidder UI transitions to "Application Received - Being Reviewed"
-            │
-            ▼
- 2. REDIS: 'ocrQueue' (BEFORE OCR)
-    - Redis holds the pending OCR job.
-    - 'ocrWorker' pops the job from Redis.
-    - 'ocrWorker' executes ocr-engine/pipeline.py on the uploaded PDF files.
-    - Extracted chunks, tables, and fields are saved into MongoDB Document model.
-            │
-            ▼
- 3. REDIS: 'aiVerificationQueue' (AFTER OCR / BEFORE AI)
-    - Once OCR finishes, 'ocrWorker' enqueues the next job into Redis: 'aiVerificationQueue'.
-    - Redis holds the pending AI evaluation job.
-    - 'verificationWorker' pops the job from Redis.
-    - 'verificationWorker' passes extracted chunks and tender text into ai-engine/orchestrator.py.
-            │
-            ▼
- 4. AI AGENTIC EXECUTION
-    - LangGraph runs: Requirement Agent -> Evidence Agent -> Compliance Engine ->
-      Investigator Agent -> Scoring Engine -> Recommendation Agent -> Critic Agent.
-    - Output: 3-Section EvaluationReport.
-            │
-            ▼
- 5. FINALIZATION & WEBSOCKET EMIT
-    - Backend saves ComplianceReport to MongoDB.
-    - Backend updates Bid status to "verified" or "flagged".
-    - Backend emits WebSocket event to Officer Cockpit & Bidder status screen.
-    - Job is marked completed in Redis.
-```
-
-### Development Fallback (Zero-Dependency Mode)
-To ensure the platform can always be demonstrated even on machines where Redis is not running:
-- The backend includes a **Dual-Mode Queue Adapter**:
-  - **If Redis is running**: Uses standard BullMQ for enterprise asynchronous queueing.
-  - **If Redis is offline**: Automatically falls back to an in-memory asynchronous queue runner so all background processing runs without crashing.
+### Phase 5: Verification, Profile Testing & System Hardening (Completed)
+- Live LangGraph verification across all 4 benchmark profiles:
+  - `profile_1_perfect_match`: Score 35.0/40.0 (87.5%), Critic passed 14/14 checks.
+  - `profile_2_incorrect_data`: Score 15.0/35.0 (42.9%), flagged GSTIN mismatch and turnover contradiction.
+  - `profile_3_missing_fields`: Score 20.0/25.0 (80.0%), flagged missing financial turnover and project experience.
+  - `profile_4_complex_scenario`: Score 10.0/40.0 (25.0%), multi-registry contradictions escalated.
+- Upgraded Groq Key Rotator with 429 rate-limit cooldown tracking, thread-safe round-robin, and live health diagnostics.
+- Authored automated verification suites (`scripts/test-phase5.sh` and `backend/scripts/test-phase5-verification.js`).
+- Cleaned repository: removed `archive/`, unified `.env` / `.env.example`, consolidated `requirements.txt`, and unified root `venv/`.
 
 ---
 
-## 4. End-to-End Pipelining Specification
+## 4. Test & Verification Matrix
 
-The OCR pipeline and AI Agent system are **independent Python modules**. The **Node.js Backend** is the pipeline orchestrator.
-
-### The 4 Standardized Data Contracts
-
-1. **`tender.json`**:
-   - Extracted by OCR or read from MongoDB Tender model.
-   - Contains: `tender_id`, `title`, `department`, `estimated_value_inr`, `tender_text`, `eligibility_criteria`.
-2. **`bidder_documents.json`**:
-   - Generated by `ocr-engine/pipeline.py`.
-   - Contains list of documents with: `document_id`, `doc_type`, `pages`, `extracted_fields`, `parsed_text_chunks`.
-3. **`verification.json`**:
-   - Generated by Government API verification mock service.
-   - Contains simulated registry outputs: GSTN (Active/Regular), PAN (Operative/Company), EPFO, ESIC, Udyam MSME.
-4. **`selected_presets.json`**:
-   - Selected by procurement officer during tender creation, or inferred from required document checklist.
-   - Contains statutory preset IDs: `["LEG_GST", "LEG_PAN", "LEG_UDYAM", "LEG_EPFO", "LEG_ESIC", "LEG_LAND_BORDER"]`.
-
----
-
-## 5. Phased Roadmap & Current Status
-
-```text
-┌─────────────────────────────────────────────────────────────┐
-│ PHASE 1: Directory Reorganization & Environment [COMPLETED] │
-│ • Moved SIH/OCR -> ocr-engine/                              │
-│ • Moved SIH core -> ai-engine/                              │
-│ • Archived legacy OCR -> archive/legacy_ocr/                │
-│ • Created Python 3.13 venv at ai-engine/venv_mac            │
-│ • Verified OCR smoke test (2.1s execution time)             │
-│ • Verified AI smoke test (11.23s execution time)            │
-│ • Created scripts suite: setup, health-check, runners       │
-│ • Created root run.sh and live ASCII port health monitor    │
-└──────────────────────────────┬──────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│ PHASE 2: Python Service Bridge (FastAPI / Subprocess) [DONE]│
-│ • FastAPI bridge daemon on Port 8001 (/health, /ocr, /ai)   │
-│ • Subprocess CLI fallback wrapper (bridge_cli.py)           │
-│ • Node.js client (pythonBridge.service.js) with dual mode   │
-│ • Automated test suite (scripts/test-phase2.sh, all passed) │
-└──────────────────────────────┬──────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│ PHASE 3: Backend Workers, Queues & DB Wiring [COMPLETED]    │
-│ • Configured queueAdapter.js (BullMQ + In-Memory Fallback)  │
-│ • Configured ocrWorker.js and verificationWorker.js         │
-│ • Automated OCR-to-AI verification handoff                  │
-│ • Persist 3-section EvaluationReport to MongoDB models      │
-│ • Emit real-time Socket.io events (new_bid, ocr, score)     │
-│ • Verified end-to-end integration via test-phase3.sh        │
-└──────────────────────────────┬──────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│ PHASE 4: Dual Frontend Live Connection                     │
-│ • Connect bidder-portal (5173) Axios client to live API     │
-│ • Connect officer-dashboard (5174) Axios client to live API │
-│ • Test Bidder submission & real-time timeline on /bids/:id  │
-│ • Test Officer Cockpit, Shortlist, and Inspection Workbench │
-└──────────────────────────────┬──────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│ PHASE 5: Demo Verification & Edge Case Hardening            │
-│ • Verify Profile 1 (Compliant -> Score > 85 -> Qualified)   │
-│ • Verify Profile 2 (Turnover Discrepancy -> Manual Review)  │
-│ • Verify Profile 3 (Rule 144(xi) Missing -> Disqualified)   │
-│ • Verify Groq key_rotator resilience under load             │
-└─────────────────────────────────────────────────────────────┘
-```
-
----
-
-## 6. Implementation Readiness
-- All frontend pages, routing aliases, and audit discrepancies are resolved.
-- Both portals build with **0 errors**.
-- Phase 1 scripts and environment verified.
-- **Phase 2 will begin only upon explicit user confirmation.**
+| Test Suite | Command | Coverage | Result |
+|---|---|---|---|
+| **Python Pytest Suite** | `./venv/bin/pytest ai-engine/tests/` | 83 unit tests (Engines, Presets, Orchestrator) | **83 / 83 PASS (100%)** |
+| **Key Rotator Concurrency** | `./venv/bin/python ai-engine/test_key_rotator.py` | 5 tests (Round-robin, 30 threads, 429 cooldown, recovery) | **5 / 5 PASS (100%)** |
+| **Phase 5 Verification** | `bash scripts/test-phase5.sh` | 6 stages (Rotator, Bridge, Profiles, Subprocess, Queues, Audit) | **PASS (100%)** |
+| **Backend Sanity Audit** | `node backend/scripts/audit-backend-logic.js` | 30 checks (Models, Routes, JWT, Sockets, Queues, Bridge) | **30 / 30 PASS (100%)** |
+| **Bidder Portal Build** | `npm --prefix frontend/bidder-portal run build` | TypeScript compilation & Vite bundle | **0 ERRORS** (2.31s) |
+| **Officer Dashboard Build** | `npm --prefix frontend/officer-dashboard run build` | TypeScript compilation & Vite bundle | **0 ERRORS** (2.28s) |

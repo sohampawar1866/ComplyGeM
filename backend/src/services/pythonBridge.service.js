@@ -26,9 +26,10 @@ const BRIDGE_BASE_URL = `http://${BRIDGE_HOST}:${BRIDGE_PORT}`;
 // Resolve Python Virtualenv binary
 function getPythonExecutable() {
     const candidates = [
+        path.join(PROJECT_ROOT, "venv/bin/python"),
+        path.join(PROJECT_ROOT, ".venv/bin/python"),
         path.join(PROJECT_ROOT, "ai-engine/venv_mac/bin/python"),
         path.join(PROJECT_ROOT, "ai-engine/venv/bin/python"),
-        path.join(PROJECT_ROOT, "venv/bin/python"),
         "python3",
     ];
     for (const c of candidates) {

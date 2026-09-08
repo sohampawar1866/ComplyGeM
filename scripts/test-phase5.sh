@@ -18,7 +18,10 @@ cd "$PROJECT_ROOT"
 export NO_PROXY="localhost,127.0.0.1,::1"
 export no_proxy="localhost,127.0.0.1,::1"
 
-PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv_mac/bin/python"
+PYTHON_VENV="$PROJECT_ROOT/venv/bin/python"
+if [ ! -f "$PYTHON_VENV" ]; then
+  PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv_mac/bin/python"
+fi
 if [ ! -f "$PYTHON_VENV" ]; then
   PYTHON_VENV="python3"
 fi

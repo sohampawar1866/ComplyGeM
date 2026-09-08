@@ -5,11 +5,12 @@
 # ==============================================================================
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv_mac/bin/python"
+PYTHON_VENV="$PROJECT_ROOT/venv/bin/python"
 
-# If venv_mac doesn't exist, check standard venv
 if [ ! -f "$PYTHON_VENV" ]; then
-  if [ -f "$PROJECT_ROOT/ai-engine/venv/bin/python" ]; then
+  if [ -f "$PROJECT_ROOT/ai-engine/venv_mac/bin/python" ]; then
+    PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv_mac/bin/python"
+  elif [ -f "$PROJECT_ROOT/ai-engine/venv/bin/python" ]; then
     PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv/bin/python"
   else
     PYTHON_VENV="python3"

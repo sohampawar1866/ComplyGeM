@@ -14,9 +14,14 @@ import os
 import threading
 import time
 from typing import Dict, List, Optional
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+_ROOT_ENV = Path(__file__).resolve().parent.parent.parent / ".env"
+if _ROOT_ENV.exists():
+    load_dotenv(_ROOT_ENV)
+else:
+    load_dotenv()
 
 _lock = threading.RLock()
 _key_cycle: Optional[itertools.cycle] = None

@@ -117,14 +117,22 @@ install_npm "$PROJECT_ROOT/frontend/officer-dashboard" "Officer Dashboard"
 # 3. Python Virtual Environment Setup
 log_info "3/5 Configuring Python 3 virtual environment for OCR & AI Engine..."
 
-VENV_DIR="$PROJECT_ROOT/ai-engine/venv_mac"
+VENV_DIR="$PROJECT_ROOT/venv"
 if [ ! -d "$VENV_DIR" ]; then
-  echo "  -> Creating virtual environment at $VENV_DIR..."
-  python3 -m venv "$VENV_DIR"
-  log_ok "Python virtual environment created."
+  if [ -d "$PROJECT_ROOT/ai-engine/venv_mac" ]; then
+    echo "  -> Found existing ai-engine virtual environment, moving to root venv..."
+    mv "$PROJECT_ROOT/ai-engine/venv_mac" "$VENV_DIR"
+  else
+    echo "  -> Creating virtual environment at $VENV_DIR..."
+    python3 -m venv "$VENV_DIR"
+  fi
+  log_ok "Python virtual environment configured at $VENV_DIR."
 else
   log_ok "Python virtual environment already exists at $VENV_DIR."
 fi
+
+# Ensure backwards-compatibility symlink for ai-engine/venv_mac
+[ -e "$PROJECT_ROOT/ai-engine/venv_mac" ] || ln -sfn ../venv "$PROJECT_ROOT/ai-engine/venv_mac" 2>/dev/null || true
 
 VENV_PIP="$VENV_DIR/bin/pip"
 VENV_PY="$VENV_DIR/bin/python"
@@ -136,40 +144,35 @@ else
   echo "  -> Upgrading pip & wheel..."
   "$VENV_PIP" install --quiet --upgrade pip setuptools wheel || true
 
-  echo "  -> Installing OCR Engine requirements..."
-  if [ -f "$PROJECT_ROOT/ocr-engine/requirements.txt" ]; then
-    "$VENV_PIP" install --quiet -r "$PROJECT_ROOT/ocr-engine/requirements.txt" || true
-    log_ok "OCR Engine requirements step finished."
-  fi
-
-  echo "  -> Installing AI Compliance Engine requirements..."
-  if [ -f "$PROJECT_ROOT/ai-engine/requirements.txt" ]; then
-    "$VENV_PIP" install --quiet -r "$PROJECT_ROOT/ai-engine/requirements.txt" || true
-    log_ok "AI Compliance Engine requirements step finished."
+  echo "  -> Installing unified requirements from requirements.txt..."
+  if [ -f "$PROJECT_ROOT/requirements.txt" ]; then
+    "$VENV_PIP" install --quiet -r "$PROJECT_ROOT/requirements.txt" || true
+    log_ok "Unified Python dependencies installed."
   fi
 fi
 
-# 4. Environment (.env) Files Setup
-log_info "4/5 Checking environment configuration files..."
+# 4. Master Environment (.env) Setup
+log_info "4/5 Checking master environment configuration (.env)..."
 
-# Backend .env
-if [ ! -f "$PROJECT_ROOT/backend/.env" ]; then
-  if [ -f "$PROJECT_ROOT/backend/.env.sample" ]; then
-    cp "$PROJECT_ROOT/backend/.env.sample" "$PROJECT_ROOT/backend/.env"
-    log_ok "Created backend/.env from .env.sample"
+if [ ! -f "$PROJECT_ROOT/.env" ]; then
+  if [ -f "$PROJECT_ROOT/.env.example" ]; then
+    cp "$PROJECT_ROOT/.env.example" "$PROJECT_ROOT/.env"
+    log_ok "Created root .env from .env.example"
   fi
 else
-  log_ok "backend/.env is present."
+  log_ok "Root .env is present."
 fi
 
-# AI Engine .env
-if [ ! -f "$PROJECT_ROOT/ai-engine/.env" ]; then
-  if [ -f "$PROJECT_ROOT/ai-engine/.env.example" ]; then
-    cp "$PROJECT_ROOT/ai-engine/.env.example" "$PROJECT_ROOT/ai-engine/.env"
-    log_ok "Created ai-engine/.env from .env.example"
-  fi
-else
-  log_ok "ai-engine/.env is present."
+# Create symlinks in sub-packages so all scripts find .env
+[ -e "$PROJECT_ROOT/backend/.env" ] || ln -sfn ../.env "$PROJECT_ROOT/backend/.env" 2>/dev/null || true
+[ -e "$PROJECT_ROOT/ai-engine/.env" ] || ln -sfn ../.env "$PROJECT_ROOT/ai-engine/.env" 2>/dev/null || true
+log_ok "Linked backend/.env and ai-engine/.env to root .env"
+
+# Validate Groq API key
+GROQ_VAL=$(grep -E "^GROQ_API_KEY=" "$PROJECT_ROOT/.env" | cut -d'=' -f2- | tr -d ' "' || true)
+if [ -z "$GROQ_VAL" ] || [ "$GROQ_VAL" = "your_groq_api_key_here" ]; then
+  log_warn "GROQ_API_KEY is not configured in root .env!"
+  log_warn "  -> Please edit .env and provide your Groq API key."
 fi
 
 # 5. Make all scripts executable

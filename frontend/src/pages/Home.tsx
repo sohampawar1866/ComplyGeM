@@ -51,15 +51,7 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Col: Official Copy & Action Controls */}
             <div className="lg:col-span-7 space-y-5">
-              {/* Provenance Ribbon */}
-              <div className="inline-flex items-center gap-2.5 bg-white border border-slate-200/90 rounded-full px-4 py-1.5 shadow-subtle">
-                <span className="w-2 h-2 rounded-full bg-[#de2d26] animate-pulse shrink-0" />
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-cpcl-navy">
-                  SIH 2026 Problem #26100
-                </span>
-                <span className="text-slate-300">•</span>
-                <span className="text-xs text-slate-700 font-medium">CPCL Manali Refinery</span>
-              </div>
+
 
               {/* Bold Editorial Headline (No Awkward Red Underline) */}
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-cpcl-navy-dark leading-[1.12]">

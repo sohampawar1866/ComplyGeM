@@ -17,9 +17,11 @@ pydantic>=2.0.0
 # --- Environment & Config ---
 python-dotenv>=1.0.0
 
-# --- Utilities ---
+# --- Utilities & Web Bridge ---
 httpx>=0.27.0                  # Async HTTP for verification API mocks
 tenacity>=8.0.0                # Retry logic for LLM and API calls
+fastapi>=0.115.0               # High-performance REST service bridge
+uvicorn[standard]>=0.30.0      # ASGI server for FastAPI
 
 # --- Testing ---
 pytest>=8.0.0

@@ -130,8 +130,8 @@ VENV_PIP="$VENV_DIR/bin/pip"
 VENV_PY="$VENV_DIR/bin/python"
 
 # Check if key python packages are already installed
-if "$VENV_PY" -c "import pymupdf, pytesseract, langgraph, langchain_groq" 2>/dev/null; then
-  log_ok "Python OCR and AI dependencies are already installed and verified."
+if "$VENV_PY" -c "import pymupdf, pytesseract, langgraph, langchain_groq, fastapi, uvicorn" 2>/dev/null; then
+  log_ok "Python OCR, AI, and FastAPI Bridge dependencies are already installed and verified."
 else
   echo "  -> Upgrading pip & wheel..."
   "$VENV_PIP" install --quiet --upgrade pip setuptools wheel || true

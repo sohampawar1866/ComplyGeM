@@ -32,10 +32,14 @@ echo -e "${CLR_RESET}"
 # Cleanup handler on exit or Ctrl+C
 BACKEND_PID=""
 FRONTEND_PID=""
+BRIDGE_PID=""
 
 cleanup() {
   echo ""
   echo -e "${CLR_YELLOW}[INFO] Stopping all background services...${CLR_RESET}"
+  if [ -n "$BRIDGE_PID" ] && kill -0 "$BRIDGE_PID" 2>/dev/null; then
+    kill -TERM "$BRIDGE_PID" 2>/dev/null || true
+  fi
   if [ -n "$BACKEND_PID" ] && kill -0 "$BACKEND_PID" 2>/dev/null; then
     kill -TERM "$BACKEND_PID" 2>/dev/null || true
   fi
@@ -44,6 +48,7 @@ cleanup() {
   fi
   
   # Ensure child processes on ports are cleaned up
+  lsof -ti :8001 | xargs kill -9 2>/dev/null || true
   lsof -ti :8000 | xargs kill -9 2>/dev/null || true
   lsof -ti :5173 | xargs kill -9 2>/dev/null || true
   lsof -ti :5174 | xargs kill -9 2>/dev/null || true
@@ -54,18 +59,28 @@ cleanup() {
 
 trap cleanup SIGINT SIGTERM
 
-# 1. Start Backend Server (Port 8000)
-echo -e "${CLR_CYAN}[1/3] Launching Backend REST API on port 8000...${CLR_RESET}"
+PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv_mac/bin/python"
+if [ ! -f "$PYTHON_VENV" ]; then
+  PYTHON_VENV="python3"
+fi
+
+# 1. Start Python Bridge Service (Port 8001)
+echo -e "${CLR_CYAN}[1/4] Launching Python FastAPI Bridge on port 8001...${CLR_RESET}"
+(cd "$PROJECT_ROOT/ai-engine" && "$PYTHON_VENV" -m uvicorn bridge_service:app --host 0.0.0.0 --port 8001 > "$LOGS_DIR/bridge.log" 2>&1) &
+BRIDGE_PID=$!
+
+# 2. Start Backend Server (Port 8000)
+echo -e "${CLR_CYAN}[2/4] Launching Backend REST API on port 8000...${CLR_RESET}"
 (cd "$PROJECT_ROOT/backend" && npm run dev > "$LOGS_DIR/backend.log" 2>&1) &
 BACKEND_PID=$!
 
-# 2. Start Frontend Portals (Bidder on 5173, Officer on 5174)
-echo -e "${CLR_CYAN}[2/3] Launching Frontend Portals (Bidder :5173, Officer :5174)...${CLR_RESET}"
+# 3. Start Frontend Portals (Bidder on 5173, Officer on 5174)
+echo -e "${CLR_CYAN}[3/4] Launching Frontend Portals (Bidder :5173, Officer :5174)...${CLR_RESET}"
 (cd "$PROJECT_ROOT/frontend" && npm run dev > "$LOGS_DIR/frontend.log" 2>&1) &
 FRONTEND_PID=$!
 
-# 3. Wait briefly for services to spin up and bind ports
-echo -e "${CLR_CYAN}[3/3] Probing module ports and verifying health status...${CLR_RESET}"
+# 4. Wait briefly for services to spin up and bind ports
+echo -e "${CLR_CYAN}[4/4] Probing module ports and verifying health status...${CLR_RESET}"
 sleep 3
 
 # Run the health check script to render the visual table
@@ -75,6 +90,7 @@ fi
 
 echo -e "${CLR_GREEN}${CLR_BOLD}All services are running!${CLR_RESET}"
 echo -e "Logs are streaming to:"
+echo -e "  - Bridge log:   ${CLR_GRAY}tail -f logs/bridge.log${CLR_RESET}"
 echo -e "  - Backend log:  ${CLR_GRAY}tail -f logs/backend.log${CLR_RESET}"
 echo -e "  - Frontend log: ${CLR_GRAY}tail -f logs/frontend.log${CLR_RESET}"
 echo ""

@@ -91,7 +91,18 @@ else
 fi
 printf "%-26s %-16s %-25b %-40s\n" "Backend REST API" "8000 (HTTP)" "$STATUS" "$DETAILS"
 
-# 4. Bidder Portal UI
+# 4. Python Bridge API (FastAPI)
+BRIDGE_CODE=$(check_http "http://localhost:8001/health")
+if [ "$BRIDGE_CODE" = "200" ] || check_port "127.0.0.1" "8001"; then
+  STATUS="${CLR_GREEN}[ ONLINE  ]${CLR_RESET}"
+  DETAILS="http://localhost:8001/ (FastAPI OCR & AI bridge)"
+else
+  STATUS="${CLR_YELLOW}[ CLI-MODE]${CLR_RESET}"
+  DETAILS="Subprocess fallback active; run scripts/run-bridge.sh"
+fi
+printf "%-26s %-16s %-25b %-40s\n" "Python Bridge API" "8001 (HTTP)" "$STATUS" "$DETAILS"
+
+# 5. Bidder Portal UI
 if check_port "127.0.0.1" "5173"; then
   STATUS="${CLR_GREEN}[ ONLINE  ]${CLR_RESET}"
   DETAILS="http://localhost:5173 (React / Vite)"
@@ -178,6 +189,7 @@ echo -e "${CLR_BOLD}Quick Navigation & Action Links:${CLR_RESET}"
 echo -e "  - Bidder Portal:       ${CLR_CYAN}http://localhost:5173${CLR_RESET}"
 echo -e "  - Officer Dashboard:   ${CLR_CYAN}http://localhost:5174${CLR_RESET}"
 echo -e "  - Backend REST API:    ${CLR_CYAN}http://localhost:8000${CLR_RESET}"
+echo -e "  - Python Bridge Docs:  ${CLR_CYAN}http://localhost:8001/docs${CLR_RESET}"
 echo -e "  - Start all services:  ${CLR_WHITE}bash scripts/start-all.sh${CLR_RESET} or ${CLR_WHITE}./run.sh${CLR_RESET}"
 echo -e "  - Run OCR pipeline:    ${CLR_WHITE}bash scripts/run-ocr.sh --company company_1${CLR_RESET}"
 echo -e "  - Run AI evaluation:   ${CLR_WHITE}bash scripts/run-ai.sh --profile profile_1_perfect_match${CLR_RESET}"

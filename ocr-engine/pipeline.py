@@ -109,8 +109,8 @@ def convert_tender(tender_file, output_json_path):
         os.makedirs(clean_out_dir, exist_ok=True)
         dest_paths.append(os.path.join(clean_out_dir, "tender.json"))
         comp_name = os.path.basename(os.path.normpath(parent_dir))
-        if comp_name not in ("OCR", ".", ""):
-            agg_out_dir = os.path.join("OCR", "outputs", comp_name)
+        if comp_name not in ("ocr-engine", "OCR", ".", ""):
+            agg_out_dir = os.path.join(Path(__file__).parent.resolve(), "outputs", comp_name)
             os.makedirs(agg_out_dir, exist_ok=True)
             dest_paths.append(os.path.join(agg_out_dir, "tender.json"))
 

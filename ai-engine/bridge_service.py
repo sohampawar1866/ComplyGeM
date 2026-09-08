@@ -1,0 +1,346 @@
+"""
+ComplyGeM Python Service Bridge (FastAPI)
+Port: 8001
+Provides REST API endpoints connecting Express Backend with OCR Engine and LangGraph AI Engine.
+"""
+
+from __future__ import annotations
+
+import argparse
+from datetime import date, datetime, timezone
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import time
+from typing import Any, Dict, List, Optional
+
+# Setup import paths
+AI_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = AI_DIR.parent
+OCR_DIR = PROJECT_ROOT / "ocr-engine"
+
+if str(AI_DIR) not in sys.path:
+    sys.path.insert(0, str(AI_DIR))
+if str(OCR_DIR) not in sys.path:
+    sys.path.insert(0, str(OCR_DIR))
+
+from dotenv import load_dotenv
+load_dotenv(AI_DIR / ".env")
+
+from fastapi import FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+# Import AI Engine Orchestrator
+from orchestrator import run_pipeline
+from models.schemas import EvaluationReport
+
+# Import OCR Engine Pipeline
+import pytesseract
+try:
+    import pipeline as ocr_pipeline
+except ImportError:
+    ocr_pipeline = None
+
+# Configure Tesseract path
+tess_cmd = shutil.which("tesseract")
+if not tess_cmd:
+    for candidate in [
+        "/opt/homebrew/bin/tesseract",
+        "/usr/local/bin/tesseract",
+        "/usr/bin/tesseract",
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+    ]:
+        if os.path.isfile(candidate):
+            tess_cmd = candidate
+            break
+if tess_cmd:
+    pytesseract.pytesseract.tesseract_cmd = tess_cmd
+
+START_TIME = time.time()
+
+app = FastAPI(
+    title="ComplyGeM Python Service Bridge",
+    version="1.0.0",
+    description="Bridge API connecting ComplyGeM Node.js Backend with OCR extraction & LangGraph AI verification.",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ---------------------------------------------------------------------------
+# Request / Response Schemas
+# ---------------------------------------------------------------------------
+
+class OcrExtractRequest(BaseModel):
+    folder_path: str = Field(..., description="Path to folder containing bidder PDF certificates (relative to project or absolute)")
+    tender_id: Optional[str] = Field("TENDER-MOWR-2025-089", description="Tender ID")
+    bidder_id: Optional[str] = Field(None, description="Optional bidder ID override")
+    submission_date: Optional[str] = Field(str(date.today()), description="Submission date (YYYY-MM-DD)")
+    mock_mode: Optional[str] = Field("altered", description="Mock government registry mode: altered, match, discrepancy")
+    tender_file: Optional[str] = Field(None, description="Path to tender file (.json, .pdf, or .docx)")
+
+
+class AiEvaluateRequest(BaseModel):
+    tender_id: str
+    bidder_id: str
+    bidder_name: str
+    tender_text: str
+    selected_legal_preset_ids: List[str]
+    bidder_documents: List[Dict[str, Any]]
+    raw_api_responses: List[Dict[str, Any]]
+
+
+class ProcessBidRequest(BaseModel):
+    folder_path: str
+    tender_id: str
+    bidder_id: Optional[str] = None
+    bidder_name: Optional[str] = None
+    tender_text: Optional[str] = None
+    selected_legal_preset_ids: Optional[List[str]] = None
+    mock_mode: Optional[str] = "altered"
+
+
+# ---------------------------------------------------------------------------
+# Helper to resolve folder path
+# ---------------------------------------------------------------------------
+
+def resolve_folder_path(folder_path: str) -> Path:
+    p = Path(folder_path)
+    if p.is_absolute() and p.exists():
+        return p
+    candidates = [
+        PROJECT_ROOT / folder_path,
+        OCR_DIR / folder_path,
+        PROJECT_ROOT / "backend" / folder_path,
+        PROJECT_ROOT / "backend" / "uploads" / folder_path,
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Bidder folder not found: {folder_path}. Tried: {[str(c) for c in candidates]}",
+    )
+
+
+# ---------------------------------------------------------------------------
+# API Endpoints
+# ---------------------------------------------------------------------------
+
+@app.get("/")
+def get_root():
+    return {
+        "service": "ComplyGeM Python Service Bridge",
+        "status": "running",
+        "port": 8001,
+        "docs_url": "/docs",
+    }
+
+
+@app.get("/health")
+def get_health():
+    uptime = time.time() - START_TIME
+    tess_path = getattr(pytesseract.pytesseract, "tesseract_cmd", "not configured")
+    tess_installed = bool(tess_path and os.path.exists(tess_path))
+    groq_configured = bool(os.getenv("GROQ_API_KEY"))
+
+    return {
+        "status": "ok",
+        "service": "complygem-python-bridge",
+        "port": 8001,
+        "uptime_seconds": round(uptime, 2),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "ocr_engine": {
+            "ready": tess_installed,
+            "tesseract_binary": tess_path,
+        },
+        "ai_engine": {
+            "ready": groq_configured,
+            "groq_model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            "groq_api_key_set": groq_configured,
+        },
+    }
+
+
+@app.post("/api/v1/ocr/extract")
+def extract_ocr(req: OcrExtractRequest):
+    """Executes PyMuPDF + Tesseract extraction on bidder dossier PDFs and outputs standardized JSONs."""
+    target_folder = resolve_folder_path(req.folder_path)
+
+    if not ocr_pipeline:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="OCR pipeline module could not be imported from ocr-engine/pipeline.py",
+        )
+
+    # Prepare OCR args namespace
+    ocr_args = argparse.Namespace(
+        folder=str(target_folder),
+        tender_file=req.tender_file,
+        bidder_file=None,
+        bidder_id=req.bidder_id,
+        tender_id=req.tender_id,
+        submission_date=req.submission_date,
+        mock_mode=req.mock_mode,
+        tesseract=getattr(pytesseract.pytesseract, "tesseract_cmd", None),
+    )
+
+    try:
+        t0 = time.time()
+        # Execute folder processing
+        bidder_output = ocr_pipeline.process_folder(str(target_folder), ocr_args)
+
+        # Handle tender file conversion if available
+        tender_source = req.tender_file
+        if not tender_source:
+            for candidate in [
+                target_folder / "tender.json",
+                target_folder / "tender.docx",
+                OCR_DIR / "tender.docx",
+                OCR_DIR / "tender.json",
+                OCR_DIR / "actual_data" / "tender.json",
+            ]:
+                if candidate.exists():
+                    tender_source = str(candidate)
+                    break
+
+        if tender_source:
+            out_tender_path = str(target_folder / "tender.json")
+            ocr_pipeline.convert_tender(tender_source, out_tender_path)
+
+        # Load output files
+        clean_out = target_folder / "output"
+        clean_out.mkdir(parents=True, exist_ok=True)
+
+        def read_json_if_exists(p: Path) -> Any:
+            if p.exists():
+                with open(p, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            return None
+
+        bidder_docs = read_json_if_exists(clean_out / "bidder_documents.json") or bidder_output
+        verification = read_json_if_exists(clean_out / "verification.json")
+        presets = read_json_if_exists(clean_out / "selected_presets.json")
+        tender = read_json_if_exists(target_folder / "tender.json")
+
+        latency = round(time.time() - t0, 3)
+
+        return {
+            "status": "success",
+            "latency_seconds": latency,
+            "folder": str(target_folder),
+            "bidder_documents": bidder_docs,
+            "verification": verification,
+            "selected_presets": presets,
+            "tender": tender,
+        }
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"OCR extraction failed: {str(e)}",
+        )
+
+
+@app.post("/api/v1/ai/evaluate")
+def evaluate_compliance(req: AiEvaluateRequest):
+    """Executes LangGraph multi-agent compliance evaluation and returns 3-section EvaluationReport."""
+    try:
+        t0 = time.time()
+        report: EvaluationReport = run_pipeline(
+            tender_id=req.tender_id,
+            bidder_id=req.bidder_id,
+            bidder_name=req.bidder_name,
+            tender_text=req.tender_text,
+            selected_legal_preset_ids=req.selected_legal_preset_ids,
+            bidder_documents=req.bidder_documents,
+            raw_api_responses=req.raw_api_responses,
+        )
+        latency = round(time.time() - t0, 3)
+
+        payload = report.to_ui_payload()
+        sc = report.score_report
+        rec = report.recommendation
+
+        return {
+            "status": "success",
+            "latency_seconds": latency,
+            "report": payload,
+            "summary": {
+                "overall_score": getattr(sc, "total_score", 0.0) if sc else 0.0,
+                "score_percentage": getattr(sc, "score_percentage", 0.0) if sc else 0.0,
+                "risk_level": report.final_status,
+                "recommendation": getattr(rec, "overall_assessment", "") if rec else "",
+                "mandatory_requirements_met": getattr(sc, "mandatory_requirements_met", False) if sc else False,
+            },
+        }
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"AI compliance evaluation failed: {str(e)}",
+        )
+
+
+@app.post("/api/v1/pipeline/process-bid")
+def process_bid_end_to_end(req: ProcessBidRequest):
+    """Composite pipeline: Executes OCR on uploaded folder, then evaluates compliance with LangGraph."""
+    # 1. OCR Extraction
+    ocr_req = OcrExtractRequest(
+        folder_path=req.folder_path,
+        tender_id=req.tender_id,
+        bidder_id=req.bidder_id,
+        mock_mode=req.mock_mode or "altered",
+    )
+    ocr_res = extract_ocr(ocr_req)
+
+    bidder_docs = ocr_res.get("bidder_documents", {})
+    verification = ocr_res.get("verification", {})
+    presets = req.selected_legal_preset_ids or ocr_res.get("selected_presets", [])
+    tender = ocr_res.get("tender", {})
+
+    # Determine bidder name and ID
+    b_id = req.bidder_id or bidder_docs.get("bidder_id", "BIDDER-AUTO")
+    b_name = req.bidder_name or bidder_docs.get("bidder_name", "Vendor Submissions")
+    t_text = req.tender_text or (tender.get("tender_text") if tender else "Standard GeM Tender Procurement Specifications")
+
+    raw_verifications = verification.get("verifications", []) if isinstance(verification, dict) else []
+    all_docs = bidder_docs.get("documents", []) if isinstance(bidder_docs, dict) else []
+
+    # 2. AI Compliance Evaluation
+    ai_req = AiEvaluateRequest(
+        tender_id=req.tender_id,
+        bidder_id=b_id,
+        bidder_name=b_name,
+        tender_text=t_text,
+        selected_legal_preset_ids=presets,
+        bidder_documents=all_docs,
+        raw_api_responses=raw_verifications,
+    )
+    ai_res = evaluate_compliance(ai_req)
+
+    return {
+        "status": "success",
+        "ocr_latency_seconds": ocr_res.get("latency_seconds"),
+        "ai_latency_seconds": ai_res.get("latency_seconds"),
+        "report": ai_res.get("report"),
+        "summary": ai_res.get("summary"),
+        "extracted_documents_count": len(all_docs),
+        "registry_verifications_count": len(raw_verifications),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Direct runner
+# ---------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("bridge_service:app", host="0.0.0.0", port=8001, reload=True)

@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
-    "seed": "node src/db/seedGovRecords.js"
+    "seed": "node src/db/seedDatabase.js",
+    "seed:gov": "node src/db/seedGovRecords.js"
   },
   "keywords": [],
   "author": "",

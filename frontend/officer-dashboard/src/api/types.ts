@@ -124,6 +124,8 @@ export interface ComplianceReport {
     comments: string
     decided_at: string
   }
+  ai_recommendation?: string
+  final_decision?: string
 }
 
 export interface AuditLog {
@@ -136,4 +138,8 @@ export interface AuditLog {
   entity_id: string
   ip_address: string
   details: string
+  actor_id?: string
+  actor_name?: string
+  target_entity?: string
+  target_id?: string
 }

@@ -25,7 +25,7 @@ export const TenderManagement: React.FC = () => {
   const [confirmClose, setConfirmClose] = useState<Tender | null>(null)
 
   useEffect(() => {
-    apiClient.getTenders().then(t => {
+    apiClient.getTenders().then((t: Tender[]) => {
       setTenders(t)
       setIsLoading(false)
     })

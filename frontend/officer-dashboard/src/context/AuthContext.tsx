@@ -1,15 +1,14 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { User, UserRole } from '../api/types'
-import { apiClient, DEMO_OFFICER, DEMO_BIDDER } from '../api/client'
+import { apiClient } from '../api/client'
 
 interface AuthContextType {
   user: User | null
   role: UserRole | null
   isAuthenticated: boolean
   isLoading: boolean
-  login: (role: 'bidder' | 'officer', credentials: { email: string; password?: string }) => Promise<void>
+  login: (credentials: { email: string; password?: string } | string, maybeCreds?: { email: string; password?: string }) => Promise<void>
   logout: () => Promise<void>
-  switchDemoRole: (role: 'bidder' | 'officer') => void
   refreshUser: () => Promise<void>
 }
 
@@ -23,9 +22,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const initAuth = async () => {
       try {
         const currentUser = await apiClient.getCurrentUser()
-        setUser(currentUser || DEMO_OFFICER) // default to Demo Officer for immediate full-featured preview
+        setUser(currentUser)
       } catch {
-        setUser(DEMO_OFFICER)
+        setUser(null)
       } finally {
         setIsLoading(false)
       }
@@ -33,11 +32,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     initAuth()
   }, [])
 
-  const login = async (role: 'bidder' | 'officer', credentials: { email: string; password?: string }) => {
+  const login = async (
+    credentialsOrRole: { email: string; password?: string } | string,
+    maybeCreds?: { email: string; password?: string }
+  ) => {
     setIsLoading(true)
     try {
-      const loggedInUser = await apiClient.login(role, credentials)
-      setUser(loggedInUser)
+      const creds = (typeof credentialsOrRole === 'object' ? credentialsOrRole : maybeCreds) || { email: '', password: '' }
+      const res = await apiClient.loginOfficer({ email: creds.email, password: creds.password || '' })
+      setUser(res.user)
     } finally {
       setIsLoading(false)
     }
@@ -51,11 +54,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setIsLoading(false)
     }
-  }
-
-  const switchDemoRole = (targetRole: 'bidder' | 'officer') => {
-    const nextUser = apiClient.switchDemoUser(targetRole)
-    setUser(nextUser)
   }
 
   const refreshUser = async () => {
@@ -72,7 +70,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         login,
         logout,
-        switchDemoRole,
         refreshUser,
       }}
     >
@@ -81,7 +78,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   )
 }
 
-export function useAuth(): AuthContextType {
+export const useAuth = () => {
   const context = useContext(AuthContext)
   if (!context) {
     throw new Error('useAuth must be used within an AuthProvider')

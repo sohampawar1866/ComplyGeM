@@ -85,9 +85,15 @@ const getBidById = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, bid, "Bid details fetched"));
 });
 
+const getAllBids = asyncHandler(async (req, res) => {
+    const bids = await Bid.find({}).populate("documents complianceReport tender bidder").sort({ createdAt: -1 });
+    return res.status(200).json(new ApiResponse(200, bids, "All bids retrieved successfully"));
+});
+
 export {
     submitBid,
     getMyBids,
     getBidsByTenderId,
-    getBidById
+    getBidById,
+    getAllBids
 }

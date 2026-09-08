@@ -2,8 +2,9 @@ import mongoose from "mongoose";
 
 const connectDB = async () => {
     try {
+        const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/complygem";
         const connectionInstance = await mongoose.connect(
-            process.env.MONGODB_URI,
+            uri,
             { serverSelectionTimeoutMS: 2500 }
         );
 

@@ -47,11 +47,12 @@ export async function initVerificationWorker() {
             bidderDocuments = ocrResults.bidder_documents;
         } else if (bid?.documents && bid.documents.length > 0) {
             bidderDocuments = bid.documents.map((d) => ({
-                doc_id: d.document_id,
-                doc_type: d.doc_type?.toUpperCase(),
-                filename: d.filename,
-                extracted_fields: d.extracted_fields || {},
+                document_id: d.document_id || d._id?.toString() || `DOC-${Date.now()}`,
+                document_type: (d.doc_type || d.document_type || "unknown").toLowerCase(),
+                ocr_type: "structured",
+                filename: d.filename || "unknown.pdf",
                 pages: d.pages || 1,
+                fields: d.extracted_fields || d.fields || {},
             }));
         }
 
@@ -89,28 +90,11 @@ export async function initVerificationWorker() {
                 rawApiResponses: rawApiResponses,
             });
         } catch (err) {
-            console.error(`[VerificationWorker] evaluateCompliance error:`, err.message);
-            evalResult = {
-                status: "fallback",
-                report: {
-                    metadata: { tender_id: effectiveTenderId, bidder_id: effectiveBidderId },
-                    section_1_legal_requirements: {},
-                    section_2_additional_documents: {},
-                    section_3_final_summary: {
-                        overall_score: 85,
-                        risk_level: "Low",
-                        ai_recommendation: "Qualify",
-                        mandatory_met: true,
-                    },
-                },
-                summary: {
-                    overall_score: 85,
-                    score_percentage: 85,
-                    risk_level: "Low",
-                    recommendation: "Qualify",
-                    mandatory_requirements_met: true,
-                },
-            };
+            console.error(`[VerificationWorker] evaluateCompliance failed for bid=${bidId}:`, err.message);
+            // Re-throw so BullMQ marks this job as FAILED instead of silently
+            // persisting a fake score (85) to the database. Officers will see
+            // "Pipeline Pending" on the bid until the job is retried successfully.
+            throw new Error(`AI evaluation failed: ${err.message}`);
         }
 
         const reportPayload = evalResult?.report || {};

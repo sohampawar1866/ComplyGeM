@@ -34,50 +34,10 @@ export const ComplianceReportDetail: React.FC = () => {
       setBid(b)
       if (r) {
         setReport(r)
-      } else if (b) {
-        setReport({
-          id: b.compliance_report_id || `REP-${b.id}`,
-          bid_id: b.id,
-          tender_id: b.tender_id,
-          overall_score: b.compliance_score || 85,
-          status: (b.risk_level === 'HIGH' ? 'FLAGGED' : (b.status === 'QUALIFIED' ? 'COMPLIANT' : 'COMPLIANT')),
-          risk_level: b.risk_level || 'LOW',
-          verified_at: new Date().toISOString(),
-          ocr_extracted: {
-            company_name: b.company_name,
-            gstin: b.gstin,
-            pan: b.pan,
-            udyam: b.udyam_registration,
-            turnover: b.annual_turnover,
-            turnover_fy: '2024-25',
-            ca_membership_no: '048912',
-            ca_udinn: '24048912BKYZ8901',
-            mii_percentage: b.make_in_india_pct,
-            land_border_clause_met: b.land_border_declaration,
-          },
-          gov_records: {
-            gstn: {
-              legal_name: b.company_name.toUpperCase(),
-              status: 'ACTIVE',
-              taxpayer_type: 'Regular',
-              registration_date: '2017-07-01',
-              state: 'TN-33',
-            },
-            pan: {
-              holder_name: b.company_name.toUpperCase(),
-              status: 'OPERATIVE',
-              pan_type: 'Company',
-              aadhaar_linked: true,
-            },
-            udyam: {
-              enterprise_name: b.company_name.toUpperCase(),
-              category: 'MANUFACTURING',
-              major_activity: 'Petrochemical Equipment & Engineering',
-              valid: true,
-            },
-          },
-          discrepancies: [],
-        })
+      } else {
+        // No report yet — AI pipeline hasn't completed for this bid.
+        // Do NOT fabricate fake scores or registry data.
+        setReport(null)
       }
       setIsLoading(false)
     })
@@ -101,6 +61,48 @@ export const ComplianceReportDetail: React.FC = () => {
     return (
       <div className="min-h-screen bg-cpcl-surface flex items-center justify-center">
         <p className="text-sm font-mono text-slate-500 animate-pulse">Loading compliance dossier...</p>
+      </div>
+    )
+  }
+
+  if (!report) {
+    return (
+      <div className="min-h-screen bg-cpcl-surface flex items-center justify-center p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center max-w-md shadow-subtle">
+          <div className="flex items-center justify-center w-16 h-16 bg-amber-50 rounded-full mx-auto mb-4">
+            <Clock className="w-8 h-8 text-amber-500" />
+          </div>
+          <p className="text-lg font-bold text-slate-800">AI Compliance Report Pending</p>
+          <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+            The automated AI verification pipeline is still processing this submission.
+            Document scores and registry cross-checks will appear here once complete.
+          </p>
+          {bid && (
+            <div className="mt-4 bg-slate-50 rounded-xl p-3 text-left text-xs font-mono text-slate-600">
+              <span className="font-semibold">Bid:</span> {bid.id}<br />
+              <span className="font-semibold">Company:</span> {bid.company_name}<br />
+              <span className="font-semibold">Status:</span> {bid.status}
+            </div>
+          )}
+          <div className="flex items-center justify-center gap-2 mt-6">
+            <button
+              className="text-xs font-mono text-cpcl-navy underline underline-offset-2 hover:text-cpcl-navy-dark"
+              onClick={async () => {
+                const r = await apiClient.getComplianceReport(bidId!)
+                if (r) setReport(r)
+              }}
+            >
+              Check Again
+            </button>
+            <span className="text-slate-300">|</span>
+            <button
+              className="text-xs font-mono text-slate-500 underline underline-offset-2 hover:text-slate-700"
+              onClick={() => navigate(-1)}
+            >
+              Go Back
+            </button>
+          </div>
+        </div>
       </div>
     )
   }

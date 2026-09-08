@@ -107,18 +107,6 @@ export const Home: React.FC = () => {
                   Bidder Portal Sign-In
                 </Button>
               </div>
-
-              {/* Discreet officer login link at bottom */}
-              <div className="pt-2 text-xs text-slate-500">
-                Are you a CPCL Procurement Officer?{' '}
-                <button
-                  type="button"
-                  onClick={() => navigate('/auth?role=officer')}
-                  className="text-slate-600 hover:text-cpcl-navy font-semibold underline ml-1"
-                >
-                  Officer Portal Sign-In &rarr;
-                </button>
-              </div>
             </div>
 
             {/* Right Col: High-Res Vibrant Daylight CPCL Refinery Showcase */}

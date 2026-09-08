@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-cpcl-border;
+  }
+  
+  html,
+  body {
+    @apply bg-cpcl-surface text-slate-900;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: clip;
+  }
+
+  /* Custom clean scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+}
+
+@layer utilities {
+  /* Hallmark Editorial & Figma tokens */
+  .pill-button {
+    @apply inline-flex items-center justify-center font-medium transition-all duration-200 rounded-full whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+
+  .eyebrow-mono {
+    @apply font-mono text-xs uppercase tracking-widest font-semibold text-slate-500;
+  }
+
+  .story-panel {
+    @apply rounded-3xl bg-white border border-slate-200/80 p-8 lg:p-12 shadow-card;
+  }
+
+  .hairline-border {
+    @apply border border-slate-200;
+  }
+}

@@ -4,9 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
+    "dev": "node dev.js",
+    "dev:bidder": "npm --prefix bidder-portal run dev",
+    "dev:officer": "npm --prefix officer-dashboard run dev",
+    "build": "npm --prefix bidder-portal run build && npm --prefix officer-dashboard run build",
+    "build:bidder": "npm --prefix bidder-portal run build",
+    "build:officer": "npm --prefix officer-dashboard run build"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.1.4",

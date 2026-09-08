@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { ShieldCheck, ExternalLink, MapPin, Phone, Mail, FileCheck } from 'lucide-react'
+import { ShieldCheck, ExternalLink, MapPin, Phone, Mail, FileCheck, Lock } from 'lucide-react'
 
 export const Footer: React.FC = () => {
   return (
@@ -9,7 +9,7 @@ export const Footer: React.FC = () => {
         {/* Tier 1: Partner Portals & Government Ecosystem */}
         <div className="border-b border-slate-800/80 pb-10 mb-12">
           <p className="text-xs font-mono uppercase tracking-widest text-slate-400 text-center mb-6">
-            Integrated Public Procurement & Statutory Compliance Ecosystem
+            Integrated Public Procurement &amp; Statutory Compliance Ecosystem
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 opacity-85 grayscale hover:grayscale-0 transition-all duration-300">
             <div className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-2xl border border-white/10">
@@ -61,15 +61,15 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 2: Quick Links */}
+          {/* Column 2: Bidder Portal Navigation */}
           <div>
             <h4 className="text-white text-sm font-semibold tracking-wider uppercase font-mono mb-4 border-l-2 border-cpcl-saffron pl-2.5">
-              Portal Navigation
+              Bidder Navigation
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
                 <Link to="/" className="hover:text-white transition-colors">
-                  Overview & AI Architecture
+                  Vendor Portal Home
                 </Link>
               </li>
               <li>
@@ -78,19 +78,25 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/officer" className="hover:text-white transition-colors">
-                  Procurement Officer Cockpit
-                </Link>
-              </li>
-              <li>
-                <Link to="/officer/audit" className="hover:text-white transition-colors">
-                  Cryptographic Audit Trail
+                <Link to="/my-bids" className="hover:text-white transition-colors">
+                  My Submissions &amp; Status
                 </Link>
               </li>
               <li>
                 <Link to="/auth" className="hover:text-white transition-colors">
-                  Bidder & Officer Single Sign-On
+                  Bidder Account Sign In
                 </Link>
+              </li>
+              <li className="pt-2 border-t border-slate-800">
+                <a
+                  href="http://localhost:5174/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-slate-400 hover:text-white inline-flex items-center gap-1.5 transition-colors font-mono text-[11px]"
+                >
+                  <Lock className="w-3 h-3 text-slate-400" />
+                  <span>CPCL Officer / Internal Portal &rarr;</span>
+                </a>
               </li>
             </ul>
           </div>
@@ -102,38 +108,38 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li className="flex items-center gap-1.5">
-                <FileCheck className="w-3.5 h-3.5 text-cpcl-red" />
-                <span>GFR Rule 144(xi) Land Border Order</span>
+                <FileCheck className="w-3.5 h-3.5 text-cpcl-saffron shrink-0" />
+                <span>GFR Rule 144(xi) Land Border Policy</span>
               </li>
               <li className="flex items-center gap-1.5">
-                <FileCheck className="w-3.5 h-3.5 text-cpcl-saffron" />
-                <span>Class-I Local Supplier (MII &ge; 50%)</span>
+                <FileCheck className="w-3.5 h-3.5 text-cpcl-saffron shrink-0" />
+                <span>Make in India (MII) Local Content &ge; 50%</span>
               </li>
               <li className="flex items-center gap-1.5">
-                <FileCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>MSME Public Procurement Policy (25%)</span>
+                <FileCheck className="w-3.5 h-3.5 text-cpcl-saffron shrink-0" />
+                <span>MSME Sambandh 25% Procurement Order</span>
               </li>
               <li className="flex items-center gap-1.5">
-                <FileCheck className="w-3.5 h-3.5 text-sky-400" />
-                <span>ICAI Mandatory UDIN Verification</span>
+                <FileCheck className="w-3.5 h-3.5 text-cpcl-saffron shrink-0" />
+                <span>ICAI UDIN Mandatory Validation</span>
               </li>
               <li className="flex items-center gap-1.5">
-                <FileCheck className="w-3.5 h-3.5 text-purple-400" />
-                <span>Integrity Pact & RTI Act 2005</span>
+                <FileCheck className="w-3.5 h-3.5 text-cpcl-saffron shrink-0" />
+                <span>Integrity Pact &amp; Vigilance Clearance</span>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Manali Refinery Office */}
+          {/* Column 4: Manali Refinery Secretariat */}
           <div>
-            <h4 className="text-white text-sm font-semibold tracking-wider uppercase font-mono mb-4 border-l-2 border-emerald-400 pl-2.5">
-              Manali Refinery Unit
+            <h4 className="text-white text-sm font-semibold tracking-wider uppercase font-mono mb-4 border-l-2 border-slate-500 pl-2.5">
+              Refinery Contact
             </h4>
             <div className="space-y-3 text-xs text-slate-400">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-slate-300 shrink-0 mt-0.5" />
                 <span>
-                  Chennai Petroleum Corporation Ltd, Manali, Chennai - 600 068, Tamil Nadu, India.
+                  Chennai Petroleum Corporation Limited, Manali Complex, Chennai, Tamil Nadu - 600 068
                 </span>
               </div>
               <div className="flex items-center gap-2">

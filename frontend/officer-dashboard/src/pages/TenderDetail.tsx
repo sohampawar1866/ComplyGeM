@@ -1,0 +1,290 @@
+import React, { useState, useEffect } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { apiClient } from '../api/client'
+import { Tender } from '../api/types'
+import { formatINR, formatDate } from '../lib/utils'
+import { Button } from '../components/common/Button'
+import { Badge } from '../components/common/Badge'
+import { ColorBlock } from '../components/common/ColorBlock'
+import {
+  ArrowLeft,
+  Calendar,
+  Building2,
+  ShieldCheck,
+  CheckCircle2,
+  Download,
+  Send,
+  Lock,
+} from 'lucide-react'
+
+export const TenderDetail: React.FC = () => {
+  const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+  const [tender, setTender] = useState<Tender | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchTender = async () => {
+      if (!id) return
+      setIsLoading(true)
+      try {
+        const data = await apiClient.getTenderById(id)
+        setTender(data)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    fetchTender()
+  }, [id])
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-cpcl-surface flex items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cpcl-navy" />
+      </div>
+    )
+  }
+
+  if (!tender) {
+    return (
+      <div className="min-h-screen bg-cpcl-surface flex items-center justify-center p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center max-w-md">
+          <p className="text-lg font-bold text-slate-800">Tender Not Found</p>
+          <p className="text-xs text-slate-500 mt-2">
+            The requested tender identifier does not exist or has expired.
+          </p>
+          <Button
+            variant="primary"
+            size="sm"
+            className="mt-6"
+            onClick={() => navigate('/tenders')}
+          >
+            Back to Catalog
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-cpcl-surface pb-24">
+      {/* Top Breadcrumb & Actions Bar */}
+      <div className="bg-white border-b border-slate-200 py-6 px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate('/tenders')}
+              className="p-2 text-slate-600 hover:text-cpcl-navy hover:bg-slate-100 rounded-full transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs font-bold text-cpcl-navy">
+                  {tender.tender_number}
+                </span>
+                <Badge variant="compliant" size="sm" dot>
+                  {tender.status}
+                </Badge>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-cpcl-navy-dark mt-1">
+                {tender.title}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <Button
+              variant="primary"
+              size="md"
+              className="w-full sm:w-auto"
+              onClick={() => navigate(`/submit-bid/${tender.id}`)}
+              rightIcon={<Send className="w-4 h-4" />}
+            >
+              Submit Bid Proposal
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Left 8 Cols: Detailed Specifications & Clauses */}
+        <div className="lg:col-span-8 space-y-8">
+          {/* Scope of Work */}
+          <ColorBlock
+            variant="white"
+            eyebrow="Tender Description & Work Scope"
+            title="Overview of Requirements"
+          >
+            <p className="text-slate-700 text-sm sm:text-base leading-relaxed mb-6">
+              {tender.description}
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+              <div className="flex items-start gap-2">
+                <Building2 className="w-4 h-4 text-cpcl-saffron shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-slate-800 block">Operating Unit</span>
+                  <span className="text-slate-600 font-mono">{tender.refinery_unit}</span>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <Calendar className="w-4 h-4 text-cpcl-navy shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-slate-800 block">Bid Submission Deadline</span>
+                  <span className="text-slate-600 font-mono">
+                    {formatDate(tender.closing_date)} (17:00 IST)
+                  </span>
+                </div>
+              </div>
+            </div>
+          </ColorBlock>
+
+          {/* Statutory Compliance Directives */}
+          <ColorBlock
+            variant="white"
+            eyebrow="National Statutory Mandates"
+            title="Public Procurement Eligibility Framework"
+            accentBar="red"
+          >
+            <div className="space-y-4 text-xs sm:text-sm">
+              <div className="p-4 bg-red-50/60 border border-red-200 rounded-2xl">
+                <div className="flex items-start gap-3">
+                  <ShieldCheck className="w-5 h-5 text-cpcl-red shrink-0 mt-0.5" />
+                  <div>
+                    <h2 className="font-bold text-cpcl-navy">
+                      Rule 144(xi) General Financial Rules (GFR 2017)
+                    </h2>
+                    <p className="text-slate-600 mt-1 leading-relaxed text-xs">
+                      Any bidder from a country sharing a land border with India will be eligible to bid only if registered with the Competent Authority (Registration Committee constituted by the Department for Promotion of Industry and Internal Trade - DPIIT). Bidders must provide a notarized compliance certificate.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 bg-orange-50/60 border border-orange-200 rounded-2xl">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-cpcl-saffron shrink-0 mt-0.5" />
+                  <div>
+                    <h2 className="font-bold text-cpcl-navy">
+                      Make in India (Class-I Local Supplier Preference)
+                    </h2>
+                    <p className="text-slate-600 mt-1 leading-relaxed text-xs">
+                      This tender mandates a minimum of <strong>{tender.min_make_in_india_pct}%</strong> local domestic content under DPIIT Order P-45021/2/2017-PP (BE-II). Self-declaration or Statutory Auditor Certificate detailing local value addition must be uploaded.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {tender.mse_preference && (
+                <div className="p-4 bg-indigo-50/60 border border-indigo-200 rounded-2xl">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-indigo-700 shrink-0 mt-0.5" />
+                    <div>
+                      <h2 className="font-bold text-cpcl-navy">
+                        MSME Sambandh Procurement Policy Exemption
+                      </h2>
+                      <p className="text-slate-600 mt-1 leading-relaxed text-xs">
+                        Micro and Small Enterprises registered under Udyam Registration are entitled to exemption from payment of EMD / Tender Fees and receive purchase preference up to 25% allocation subject to matching L1 price.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </ColorBlock>
+
+          {/* Mandatory Submission Checklist */}
+          <ColorBlock
+            variant="white"
+            eyebrow="Submission Protocol"
+            title="Required Dossier Documents"
+          >
+            <p className="text-xs text-slate-500 mb-4">
+              All documents are scanned via ComplyGeM PaddleOCR and cross-referenced with live Government registers.
+            </p>
+            <div className="space-y-2.5">
+              {tender.required_documents.map((docName, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-cpcl-navy/10 text-cpcl-navy font-bold flex items-center justify-center text-[10px]">
+                      {idx + 1}
+                    </span>
+                    <span className="font-semibold text-slate-800">{docName}</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-slate-400 uppercase">
+                    PDF - Max 10MB
+                  </span>
+                </div>
+              ))}
+            </div>
+          </ColorBlock>
+        </div>
+
+        {/* Right 4 Cols: Commercial Summary & Action Card */}
+        <div className="lg:col-span-4 space-y-6">
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-subtle sticky top-24">
+            <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400 font-bold mb-4">
+              Procurement Parameters
+            </h2>
+
+            <div className="space-y-4 text-xs pb-6 border-b border-slate-100">
+              <div>
+                <span className="text-slate-500 block">Estimated Tender Value</span>
+                <span className="text-2xl font-bold font-mono text-cpcl-navy">
+                  {formatINR(tender.estimated_value)}
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Minimum Annual Turnover Requirement</span>
+                <span className="text-base font-bold font-mono text-slate-800">
+                  {formatINR(tender.min_turnover)}
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Class-I Local Content Threshold</span>
+                <span className="text-base font-bold font-mono text-cpcl-saffron">
+                  {tender.min_make_in_india_pct}% Domestic Value
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Refinery Facility Location</span>
+                <span className="text-xs font-medium text-slate-700">
+                  {tender.location}
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-6 space-y-3">
+              <Button
+                variant="primary"
+                size="md"
+                className="w-full"
+                onClick={() => navigate(`/submit-bid/${tender.id}`)}
+              >
+                Proceed to Bid Submission
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={() => alert('Downloading official CPCL NIT document PDF...')}
+                leftIcon={<Download className="w-3.5 h-3.5" />}
+              >
+                Download Official Tender NIT (PDF)
+              </Button>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-400">
+              <Lock className="w-3.5 h-3.5 text-emerald-500" />
+              <span>SHA-256 Tamper-evident evaluation active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

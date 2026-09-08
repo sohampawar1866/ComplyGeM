@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiClient } from '../api/client'
 import { formatINR } from '../lib/utils'
@@ -9,7 +9,49 @@ import {
   Plus,
   Trash2,
   CheckCircle2,
+  FileText,
+  Sparkles,
+  BookmarkPlus,
 } from 'lucide-react'
+
+// Standard Sovereign & CPCL Statutory Document Templates
+const DEFAULT_KNOWN_DOCS: string[] = [
+  'GST Registration Certificate (Active State GSTN)',
+  'Permanent Account Number (PAN) Card',
+  'Audited Balance Sheets (Last 3 FY with UDIN)',
+  'Make in India Class-I Local Content Declaration',
+  'GFR Rule 144(xi) Land Border Compliance Affidavit',
+  'Udyam MSME Registration Certificate',
+  'EPFO Compliance & Monthly Contribution Slips (Last 6 Months)',
+  'ESIC Registration Certificate & Latest Challan',
+  'Similar Past Work Orders & Completion Certificates',
+  'Bank Solvency Certificate from Scheduled Commercial Bank',
+  'ISO 9001:2015 Quality Management System Certificate',
+  'ISO 14001:2015 Environmental Management Certificate',
+  'Power of Attorney / Board Resolution for Authorized Signatory',
+  'Integrity Pact & Code of Conduct Undertaking',
+  'Earnest Money Deposit (EMD) Bank Guarantee / Exemption Certificate',
+  'Certificate of Incorporation / Partnership Deed & RoC Filings',
+  'Net Worth Certificate certified by Practicing Chartered Accountant',
+  'Safety & HSE Compliance Track Record & Zero LTI Declaration',
+]
+
+const STORAGE_KEY_KNOWN_DOCS = 'complygem_known_docs_catalog_v1'
+
+const getInitialKnownDocs = (): string[] => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY_KNOWN_DOCS)
+    if (stored) {
+      const parsed = JSON.parse(stored)
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return Array.from(new Set([...DEFAULT_KNOWN_DOCS, ...parsed]))
+      }
+    }
+  } catch (e) {
+    console.error('Failed to load known docs from localStorage', e)
+  }
+  return DEFAULT_KNOWN_DOCS
+}
 
 export const TenderCreate: React.FC = () => {
   const navigate = useNavigate()
@@ -29,6 +71,7 @@ export const TenderCreate: React.FC = () => {
   const [msePreference, setMsePreference] = useState(true)
   const [landBorderCompliance, setLandBorderCompliance] = useState(true)
 
+  // Active Checklist for This Tender
   const [requiredDocs, setRequiredDocs] = useState<string[]>([
     'GST Registration Certificate (Active State GSTN)',
     'Permanent Account Number (PAN) Card',
@@ -36,13 +79,56 @@ export const TenderCreate: React.FC = () => {
     'Make in India Class-I Local Content Declaration',
     'GFR Rule 144(xi) Land Border Compliance Affidavit',
   ])
-  const [newDocText, setNewDocText] = useState('')
 
-  const handleAddDoc = () => {
-    if (newDocText.trim()) {
-      setRequiredDocs([...requiredDocs, newDocText.trim()])
-      setNewDocText('')
+  // Catalog Dropdown & Custom Document States
+  const [knownDocs, setKnownDocs] = useState<string[]>(getInitialKnownDocs)
+  const [selectedKnownDoc, setSelectedKnownDoc] = useState<string>('')
+  const [customDocText, setCustomDocText] = useState<string>('')
+  const [docFeedback, setDocFeedback] = useState<{ type: 'error' | 'success'; message: string } | null>(null)
+
+  const handleAddKnownDoc = () => {
+    if (!selectedKnownDoc) return
+    if (requiredDocs.includes(selectedKnownDoc)) {
+      setDocFeedback({ type: 'error', message: `"${selectedKnownDoc}" is already added to this checklist.` })
+      return
     }
+    setRequiredDocs((prev) => [...prev, selectedKnownDoc])
+    setDocFeedback({ type: 'success', message: `Added "${selectedKnownDoc}" to upload checklist.` })
+    setSelectedKnownDoc('')
+    setTimeout(() => setDocFeedback(null), 3000)
+  }
+
+  const handleAddCustomDoc = () => {
+    const trimmed = customDocText.trim()
+    if (!trimmed) return
+
+    if (requiredDocs.includes(trimmed)) {
+      setDocFeedback({ type: 'error', message: `"${trimmed}" is already in your checklist.` })
+      return
+    }
+
+    // 1. Add to active checklist
+    setRequiredDocs((prev) => [...prev, trimmed])
+
+    // 2. Automatically save to catalog and dropdown for future tenders as well
+    if (!knownDocs.includes(trimmed)) {
+      const updated = [...knownDocs, trimmed]
+      setKnownDocs(updated)
+      try {
+        localStorage.setItem(STORAGE_KEY_KNOWN_DOCS, JSON.stringify(updated))
+      } catch (e) {
+        console.error('Failed to persist custom doc to localStorage', e)
+      }
+      setDocFeedback({
+        type: 'success',
+        message: `Added "${trimmed}" to checklist and saved to catalog for future tenders!`,
+      })
+    } else {
+      setDocFeedback({ type: 'success', message: `Added "${trimmed}" to checklist.` })
+    }
+
+    setCustomDocText('')
+    setTimeout(() => setDocFeedback(null), 4000)
   }
 
   const handleRemoveDoc = (index: number) => {
@@ -293,48 +379,177 @@ export const TenderCreate: React.FC = () => {
             title="Mandatory Bidder Upload Checklist"
             description="Define mandatory statutory certificates required for bidder technical qualification."
           >
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  placeholder="Add custom certificate or requirement..."
-                  value={newDocText}
-                  onChange={(e) => setNewDocText(e.target.value)}
-                  className="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                  onClick={handleAddDoc}
-                  leftIcon={<Plus className="w-3.5 h-3.5" />}
-                >
-                  Add Document
-                </Button>
+            <div className="space-y-5">
+              {/* Controls Container: Select from Catalog + Add Custom Field */}
+              <div className="p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
+                {/* 1. Dropdown for Generally Known / Saved Documents */}
+                <div>
+                  <label className="block text-xs font-mono uppercase tracking-wider font-semibold text-cpcl-navy mb-1.5 flex items-center justify-between">
+                    <span className="flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-cpcl-navy" />
+                      Select Standard Document from Catalog
+                    </span>
+                    <span className="text-[11px] text-slate-500 font-sans font-normal">
+                      {knownDocs.length} templates available
+                    </span>
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <select
+                      value={selectedKnownDoc}
+                      onChange={(e) => {
+                        setSelectedKnownDoc(e.target.value)
+                        setDocFeedback(null)
+                      }}
+                      className="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-cpcl-navy font-sans"
+                    >
+                      <option value="">-- Choose standard or saved document requirement --</option>
+                      <optgroup label="Official Sovereign & Statutory Certificates">
+                        {DEFAULT_KNOWN_DOCS.map((doc) => {
+                          const isAdded = requiredDocs.includes(doc)
+                          return (
+                            <option key={doc} value={doc} disabled={isAdded}>
+                              {doc} {isAdded ? '✓ (Already in checklist)' : ''}
+                            </option>
+                          )
+                        })}
+                      </optgroup>
+                      {knownDocs.filter((d) => !DEFAULT_KNOWN_DOCS.includes(d)).length > 0 && (
+                        <optgroup label="Custom Saved Requirements (Auto-added from previous entries)">
+                          {knownDocs
+                            .filter((d) => !DEFAULT_KNOWN_DOCS.includes(d))
+                            .map((doc) => {
+                              const isAdded = requiredDocs.includes(doc)
+                              return (
+                                <option key={doc} value={doc} disabled={isAdded}>
+                                  ★ {doc} {isAdded ? '✓ (Already in checklist)' : ''}
+                                </option>
+                              )
+                            })}
+                        </optgroup>
+                      )}
+                    </select>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={!selectedKnownDoc}
+                      className="w-full sm:w-auto"
+                      onClick={handleAddKnownDoc}
+                      leftIcon={<Plus className="w-3.5 h-3.5" />}
+                    >
+                      Add from Catalog
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Subtle Divider */}
+                <div className="relative flex items-center justify-center my-1">
+                  <div className="border-t border-slate-200 w-full" />
+                  <span className="bg-slate-50 px-3 text-[10px] font-mono uppercase text-slate-400 font-semibold absolute">
+                    OR SPECIFY CUSTOM REQUIREMENT
+                  </span>
+                </div>
+
+                {/* 2. Custom Document Input Field */}
+                <div>
+                  <label className="block text-xs font-mono uppercase tracking-wider font-semibold text-cpcl-navy mb-1.5 flex items-center justify-between">
+                    <span className="flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-cpcl-saffron" />
+                      Add Custom Document Requirement
+                    </span>
+                    <span className="text-[11px] text-emerald-600 font-sans font-medium">
+                      Auto-saves to dropdown for future tenders
+                    </span>
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      placeholder="e.g. Petroleum Storage License (PESO Form XV), CSWIP 3.1 NDT Certificate..."
+                      value={customDocText}
+                      onChange={(e) => {
+                        setCustomDocText(e.target.value)
+                        setDocFeedback(null)
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          handleAddCustomDoc()
+                        }
+                      }}
+                      className="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cpcl-navy font-sans"
+                    />
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      disabled={!customDocText.trim()}
+                      className="w-full sm:w-auto"
+                      onClick={handleAddCustomDoc}
+                      leftIcon={<Plus className="w-3.5 h-3.5" />}
+                    >
+                      Add &amp; Save
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Feedback Notification */}
+                {docFeedback && (
+                  <div
+                    className={`p-3 rounded-xl text-xs flex items-center gap-2 transition-all ${
+                      docFeedback.type === 'error'
+                        ? 'bg-red-50 text-red-700 border border-red-200'
+                        : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    }`}
+                  >
+                    <span className="font-semibold">{docFeedback.type === 'error' ? 'Note:' : 'Success:'}</span>
+                    <span>{docFeedback.message}</span>
+                  </div>
+                )}
               </div>
 
+              {/* Header for Configured Checklist */}
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-xs font-bold text-cpcl-navy font-mono uppercase tracking-wide">
+                  Configured Mandatory Uploads ({requiredDocs.length})
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  Bidders will be required to upload all listed items
+                </span>
+              </div>
+
+              {/* Numbered Active Checklist */}
               <div className="space-y-2">
-                {requiredDocs.map((doc, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-5 h-5 rounded-full bg-cpcl-navy text-white font-bold text-[10px] flex items-center justify-center">
-                        {idx + 1}
-                      </span>
-                      <span className="font-medium text-slate-800">{doc}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveDoc(idx)}
-                      className="p-1 text-slate-400 hover:text-cpcl-red transition-colors"
+                {requiredDocs.map((doc, idx) => {
+                  const isCustom = !DEFAULT_KNOWN_DOCS.includes(doc)
+                  return (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs hover:border-slate-300 transition-all group"
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
+                      <div className="flex items-center gap-3">
+                        <span className="w-6 h-6 rounded-full bg-cpcl-navy text-white font-bold text-[11px] flex items-center justify-center shrink-0">
+                          {idx + 1}
+                        </span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-medium text-slate-800">{doc}</span>
+                          {isCustom && (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-mono font-medium">
+                              Custom
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveDoc(idx)}
+                        className="p-1.5 text-slate-400 hover:text-cpcl-red rounded-lg hover:bg-red-50 transition-colors"
+                        title="Remove from checklist"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )
+                })}
               </div>
             </div>
           </ColorBlock>

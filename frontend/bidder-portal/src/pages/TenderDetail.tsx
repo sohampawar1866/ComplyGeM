@@ -278,9 +278,9 @@ export const TenderDetail: React.FC = () => {
               </Button>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-400">
-              <Lock className="w-3.5 h-3.5 text-emerald-500" />
-              <span>SHA-256 Tamper-evident evaluation active</span>
+            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-500">
+              <Lock className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Secure e-Tendering Gateway Active</span>
             </div>
           </div>
         </div>

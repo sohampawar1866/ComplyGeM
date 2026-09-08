@@ -114,7 +114,7 @@ export const BidWizard: React.FC = () => {
     { number: 1, label: 'Statutory Registry' },
     { number: 2, label: 'Commercial & Declarations' },
     { number: 3, label: 'Dossier Upload' },
-    { number: 4, label: 'Integrity Seal & Submit' },
+    { number: 4, label: 'Review & Submit' },
   ]
 
   if (submissionSuccess) {
@@ -125,14 +125,14 @@ export const BidWizard: React.FC = () => {
             <CheckCircle2 className="w-10 h-10" />
           </div>
           <Badge variant="compliant" size="sm" className="mb-3">
-            Cryptographically Sealed
+            Submission Received
           </Badge>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cpcl-navy-dark mb-2">
             Bid Proposal Successfully Submitted!
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
             Your bid submission has been registered with reference ID{' '}
-            <strong className="font-mono text-cpcl-navy">{createdBidId}</strong>. The ComplyGeM AI engine has initiated multi-engine OCR extraction and statutory cross-verification.
+            <strong className="font-mono text-cpcl-navy">{createdBidId}</strong>. The evaluation committee has received your submission and will verify your statutory eligibility.
           </p>
 
           <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left space-y-2 mb-8 text-xs font-mono">
@@ -145,9 +145,9 @@ export const BidWizard: React.FC = () => {
               <span className="text-slate-800 font-semibold">{companyName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">SHA-256 Digest:</span>
-              <span className="text-emerald-700 font-semibold truncate max-w-[200px]">
-                e3b0c44298fc1c149afbf4c8...
+              <span className="text-slate-500">Submission Time:</span>
+              <span className="text-slate-800 font-semibold">
+                {new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} IST
               </span>
             </div>
           </div>
@@ -162,9 +162,9 @@ export const BidWizard: React.FC = () => {
             </Button>
             <Button
               variant="outline"
-              onClick={() => navigate(`/officer/review/${createdBidId}`)}
+              onClick={() => navigate('/tenders')}
             >
-              Inspect in Evaluator Workbench
+              Explore Open Tenders
             </Button>
           </div>
         </div>
@@ -600,14 +600,14 @@ export const BidWizard: React.FC = () => {
         )}
 
         {/* ------------------------------------------------------------- */}
-        {/* STEP 4: Review, Integrity Check & Final Submission */}
+        {/* STEP 4: Review & Final Submission */}
         {/* ------------------------------------------------------------- */}
         {currentStep === 4 && (
           <ColorBlock
             variant="white"
-            eyebrow="Step 4 of 4 - Cryptographic Commitment"
-            title="Final Review & Tamper-Evident Submission"
-            description="Inspect summary before sealing. Submitted bids are recorded into the immutable audit ledger."
+            eyebrow="Step 4 of 4 - Final Review & Submit"
+            title="Review & Confirm Bid Submission"
+            description="Please review your enterprise details, statutory declarations, and uploaded dossier before submitting."
           >
             <div className="space-y-6 max-w-3xl">
               {/* Summary table */}
@@ -673,17 +673,6 @@ export const BidWizard: React.FC = () => {
                       Declared Compliant
                     </Badge>
                   </div>
-                </div>
-              </div>
-
-              {/* Cryptographic hash preview */}
-              <div className="p-4 bg-slate-900 text-slate-300 rounded-2xl text-xs font-mono space-y-1">
-                <div className="flex items-center gap-2 text-emerald-400 font-semibold">
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>SHA-256 Submission Integrity Digest Generated</span>
-                </div>
-                <div className="text-[11px] text-slate-400 break-all">
-                  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
                 </div>
               </div>
 

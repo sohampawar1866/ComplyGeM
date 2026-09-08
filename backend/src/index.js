@@ -17,9 +17,12 @@ app.set("io", io)
 connectDB()
     .then(() => {
         server.listen(process.env.PORT || 8000, () => {
-            console.log(`Server is running at port ${process.env.PORT || 8000}`)
+            console.log(`ComplyGeM Backend is running at port ${process.env.PORT || 8000}`)
         })
     })
     .catch((err) => {
-        console.log("MongoDB connection failed", err)
+        console.warn(`[WARN] MongoDB not connected (${err.message || err}). Starting in offline DB mode...`)
+        server.listen(process.env.PORT || 8000, () => {
+            console.log(`ComplyGeM Backend is running at port ${process.env.PORT || 8000} (MongoDB offline mode)`)
+        })
     })

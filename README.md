@@ -6,202 +6,208 @@
 
 ---
 
-## Overview
+## 📌 Executive Summary
 
-**ComplyGeM** is an intelligent, automated compliance verification engine designed for the Government e-Marketplace (GeM). It automates statutory, regulatory, and technical bid evaluations to eliminate manual cross-portal verification, mitigate human error, and accelerate tender evaluations for CPSE procurement officers.
-
-This monorepo contains:
-- [`backend/`](backend/): Modular Node.js / Express backend with MongoDB, Redis (BullMQ) asynchronous job workers, Socket.io realtime events, and mock government registry APIs.
-- [`SynthDoc/`](SynthDoc/): Comprehensive Python synthetic statutory document generator, test oracle studio, and fault injection benchmark suite.
-- [`ComplyGeM.md`](ComplyGeM.md): Official Problem Statement specification and key capabilities.
-- [`GeM-Bid-Compliance-Architecture.md`](GeM-Bid-Compliance-Architecture.md): Complete architectural specifications and data flow designs.
+**ComplyGeM** is an enterprise-grade automated compliance evaluation and document verification platform engineered for public procurement on the Government e-Marketplace (GeM). It automates statutory, regulatory, financial, and technical bid evaluations to eliminate manual cross-portal verification, mitigate human error, and accelerate tender qualification cycles for CPSE procurement officers from weeks to seconds.
 
 ---
 
-## System Architecture
+## 🏛 Platform Architecture & Ports
+
+| Module / Subsystem | Directory | Technology Stack | Port / Protocol | Primary Function |
+|---|---|---|---|---|
+| **Bidder Portal UI** | `frontend/bidder-portal` | React 18, Vite, Tailwind CSS, Lucide | `5173` (HTTP) | Vendor onboarding, bid submission wizard, and application tracking |
+| **Officer Dashboard UI** | `frontend/officer-dashboard` | React 18, Vite, Tailwind CSS, Lucide | `5174` (HTTP) | Evaluation cockpit, discrepancy diff viewer, shortlisting & qualification |
+| **Backend REST API** | `backend` | Node.js (Express 5), Socket.io, BullMQ | `8000` (HTTP) | Core business logic, authentication, mock gov APIs, and audit trails |
+| **Database Store** | Local / Atlas | MongoDB (Mongoose) | `27017` (TCP) | Tender schemas, bid records, extracted document metadata, audit logs |
+| **Queue & Cache Broker** | Local / Cloud | Redis (BullMQ / ioredis) | `6379` (TCP) | Asynchronous background processing queue |
+| **OCR Extraction Engine** | `ocr-engine` | Python 3.13, PyMuPDF, Tesseract OCR | Local Pipeline | Automated PDF text extraction, document categorization & structured JSONs |
+| **AI Compliance Engine** | `ai-engine` | LangGraph 1.2+, LangChain, Groq LLM | Multi-Agent Loop | 5-agent state graph + 2 deterministic verification engines |
+| **SynthDoc Studio** | `SynthDoc` | Python 3.10+, ReportLab, PIL | `8080` (HTTP) | High-fidelity synthetic statutory document & defect benchmark generator |
 
 ```text
-                              ┌───────────────────────────────┐
-                              │     Procurement Portal UI     │
-                              │    (Bidder & Officer Roles)   │
-                              └───────────────┬───────────────┘
-                                              │ REST / WebSocket
-                                              ▼
-                              ┌───────────────────────────────┐
-                              │       Express.js Backend      │
-                              │       (MVC Architecture)      │
-                              └───────┬───────────────┬───────┘
-                                      │               │
-                    ┌─────────────────┴─┐           ┌─┴─────────────────┐
-                    ▼                   ▼           ▼                   ▼
-            ┌───────────────┐   ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-            │ MongoDB Store │   │ Redis / BullMQ│ │ Mock Gov DB  │ │ SynthDoc     │
-            │ (Mongoose)    │   │ (Async Jobs) │ │ (GSTN/Udyam) │ │ Test Studio  │
-            └───────────────┘   └───────┬──────┘ └──────────────┘ └──────────────┘
-                                        │
-                         ┌──────────────┴──────────────┐
-                         ▼                             ▼
-                 ┌───────────────┐             ┌───────────────┐
-                 │  OCR Worker   │             │ AI Evaluation │
-                 │ (Tesseract.js)│             │     Worker    │
-                 └───────────────┘             └───────────────┘
+                               ┌──────────────────────────────────────────────┐
+                               │             ComplyGeM Portals                │
+                               │  Bidder (:5173)     Officer Cockpit (:5174)  │
+                               └──────────────────────┬───────────────────────┘
+                                                      │ REST / WebSocket
+                                                      ▼
+                               ┌──────────────────────────────────────────────┐
+                               │           Express.js Backend (:8000)         │
+                               │        MVC Architecture + Realtime WS        │
+                               └──────────┬────────────────────────┬──────────┘
+                                          │                        │
+                        ┌─────────────────┴─────────┐    ┌─────────┴──────────────────┐
+                        ▼                           ▼    ▼                            ▼
+                 ┌──────────────┐           ┌──────────────┐                  ┌──────────────┐
+                 │ MongoDB Store│           │ Redis / Bull │                  │ Mock Gov APIs│
+                 │   (:27017)   │           │    (:6379)   │                  │ (GSTN/Udyam) │
+                 └──────────────┘           └───────┬──────┘                  └──────────────┘
+                                                    │
+                                     ┌──────────────┴──────────────┐
+                                     ▼                             ▼
+                             ┌───────────────┐             ┌───────────────┐
+                             │  OCR Engine   │             │   AI Engine   │
+                             │  (PyMuPDF +   │             │  (LangGraph + │
+                             │  Tesseract)   │             │   Groq LLM)   │
+                             └───────────────┘             └───────────────┘
 ```
 
 ---
 
-## Monorepo Components
+## 🚀 Quick Start Guide
 
-### 1. Backend (`backend/`)
-Built with **Node.js, Express 5, MongoDB, BullMQ, Redis, and Socket.io**:
-- **Authentication & RBAC:** Bidder & Officer roles, Google OAuth 2.0 (`passport-google-oauth20`), JWT access/refresh tokens in `httpOnly` cookies, email verification, and password reset flows.
-- **Tender & Bid Engine:** Endpoints for creating/publishing tenders, setting eligibility criteria, submitting bids with document attachments, and retrieving candidate rankings.
-- **Asynchronous Task Queues:** BullMQ queues backed by Redis (`ocrQueue`, `aiVerificationQueue`) for background document processing without blocking the HTTP event loop.
-- **Simulated Government Gateway:** Mock registry endpoints simulating official APIs (`GSTN`, `UDYAM`, `PAN`, `EPFO`, `ESIC`, `MCA21`) to perform automated validation against test datasets.
-- **Audit & Analytics:** Realtime officer/bidder dashboard metrics and immutable audit logging for every decision.
+### 1. One-Command Full Platform Launch
 
-### 2. SynthDoc Studio (`SynthDoc/`)
-Built with **Python 3.10+, ReportLab, PyMuPDF, Pillow**:
-- **11 Statutory Documents Generated:** High-fidelity vector PDFs and 200 DPI scan images for PAN, GST REG-06, Udyam MSME, BIS License, ESIC TIC, EPFO Form-19, Cancelled Cheque, ITR-V, Make in India Stamp Paper, OEM Authorization, and MCA Incorporation.
-- **Pre-Configured Personas:** 5 deterministic benchmark personas (`BID-2026-00101` clean micro MSME, `BID-2026-00202` regulatory failures, `BID-2026-00303` startup exemptions, `BID-2026-00505` Class-I local champion, `BID-2026-04532` debarment & mismatch).
-- **Fault Injection Studio & Web UI:** Interactive local server (`python3 server.py 8080`) allowing users to inject custom defects, configure signatory names, and export complete test bundles with `ground_truth_test_oracle.json`.
-
----
-
-## Prerequisites
-
-Ensure the following runtimes and services are installed:
-- **Node.js:** v18.0.0 or later
-- **npm:** v9.0.0 or later
-- **MongoDB:** v6.0 or later (running locally or MongoDB Atlas URI)
-- **Redis:** v6.0 or later (required for BullMQ queues)
-- **Python:** v3.10 or later (for `SynthDoc`)
-
----
-
-## Quick Start
-
-### 1. Backend Setup
+To launch all core services and monitor their live health status in a unified visual dashboard:
 
 ```bash
-cd backend
-
-# 1. Install Node dependencies
-npm install
-
-# 2. Configure environment variables (create .env using template below)
-
-# 3. Seed mock government registry database
-npm run seed
-
-# 4. Start backend in development mode (with nodemon)
-npm run dev
+./run.sh
+# or
+bash scripts/start-all.sh
 ```
 
-The backend server starts by default at `http://localhost:8000`.
-
-### 2. SynthDoc Setup
-
-```bash
-cd SynthDoc
-
-# 1. Install Python dependencies
-pip install -r requirements.txt
-
-# 2. Generate all pre-configured test packages
-python3 generate.py --all
-
-# 3. Launch interactive web dashboard & test oracle viewer
-python3 server.py 8080
-```
-
-Open `http://localhost:8080` to view generated packages and configure fault injection.
+This starts:
+- **Backend API Server** at `http://localhost:8000`
+- **Bidder Portal** at `http://localhost:5173`
+- **Officer Dashboard** at `http://localhost:5174`
+- Runs an instant live health probe across all ports and endpoints.
+- Press `Ctrl+C` at any time to cleanly stop all running services.
 
 ---
 
-## Environment Variables Configuration
+### 2. Live System Health Check
 
-Create a `.env` file in the `backend/` directory with the following variables:
+Inspect the connectivity and operational readiness of all 7 platform modules:
+
+```bash
+bash scripts/health-check.sh
+```
+
+**Example Health Monitor Output:**
+
+```text
+========================================================================================================
+                        ComplyGeM Platform Health & Module Status Monitor
+========================================================================================================
+MODULE / SERVICE           PORT / ADDR      STATUS           ENDPOINT / DETAILS                      
+--------------------------------------------------------------------------------------------------------
+MongoDB Database           27017 (TCP)      [ ONLINE  ]      mongodb://127.0.0.1:27017 (Tender & Bid store)
+Redis Broker               6379 (TCP)       [ ONLINE  ]      redis://127.0.0.1:6379 (BullMQ queue broker)
+Backend REST API           8000 (HTTP)      [ ONLINE  ]      http://localhost:8000/ (Express REST API)
+Bidder Portal UI           5173 (HTTP)      [ ONLINE  ]      http://localhost:5173 (React / Vite)
+Officer Dashboard UI       5174 (HTTP)      [ ONLINE  ]      http://localhost:5174 (React / Vite)
+OCR Extraction Engine      Local Pipeline   [ READY   ]      PyMuPDF + Tesseract (/opt/homebrew/bin/tesseract)
+AI Compliance Engine       LangGraph Multi  [ READY   ]      LangGraph 1.2+ & Groq API configured    
+========================================================================================================
+```
+
+---
+
+### 3. First-Time Environment Setup
+
+Install all Node.js and Python dependencies across all workspace modules:
+
+```bash
+bash scripts/setup.sh
+```
+
+This automated setup script:
+1. Verifies system prerequisites (Node.js 18+, Python 3.10+, Tesseract OCR).
+2. Installs npm packages in `backend/`, `frontend/bidder-portal/`, and `frontend/officer-dashboard/`.
+3. Creates or updates the unified Python virtual environment at `ai-engine/venv_mac`.
+4. Installs PyMuPDF, pytesseract, LangGraph, LangChain, Groq, and Pydantic dependencies.
+5. Sets up development `.env` configuration files.
+
+---
+
+## 🛠 Dedicated Module Runners
+
+Each subsystem has a dedicated runner in `scripts/`:
+
+| Subsystem | Script Command | Description |
+|---|---|---|
+| **Backend REST API** | `bash scripts/run-backend.sh` | Starts Node.js Express server on Port 8000 |
+| **Frontend Portals** | `bash scripts/run-frontend.sh` | Starts Bidder (`:5173`) and Officer (`:5174`) in parallel |
+| **OCR Document Pipeline** | `bash scripts/run-ocr.sh --folder company_1` | Runs OCR on PDF documents and outputs standardized JSONs |
+| **AI Compliance Engine** | `bash scripts/run-ai.sh --profile profile_1_perfect_match` | Evaluates compliance across multi-agent LangGraph pipeline |
+
+---
+
+## 📂 Repository Directory Structure
+
+```text
+ComplyGeM/
+├── run.sh                          # Master root launcher shortcut
+├── scripts/                        # Operational and management scripts
+│   ├── setup.sh                    # Complete multi-module environment setup
+│   ├── health-check.sh             # Live ASCII port & service monitor
+│   ├── start-all.sh                # Graceful all-in-one runner with health table
+│   ├── run-backend.sh              # Backend server launcher (:8000)
+│   ├── run-frontend.sh             # Dual-portal launcher (:5173 & :5174)
+│   ├── run-ocr.sh                  # OCR extraction pipeline runner
+│   └── run-ai.sh                   # AI compliance multi-agent evaluator
+├── frontend/                       # User Interface applications
+│   ├── bidder-portal/              # Bidder submission & tracking application (:5173)
+│   └── officer-dashboard/          # Procurement officer evaluation cockpit (:5174)
+├── backend/                        # Node.js / Express REST API (:8000)
+│   ├── src/
+│   │   ├── app.js                  # Express middleware, CORS, route mounting
+│   │   ├── index.js                # Server entry, Socket.io gateway & DB connect
+│   │   ├── config/                 # Passport Google OAuth & security config
+│   │   ├── controllers/            # Tenders, bids, documents, admin, compliance
+│   │   ├── db/                     # MongoDB connection & seed scripts
+│   │   ├── models/                 # Mongoose schemas (Tender, Bid, Document, etc.)
+│   │   ├── routes/                 # REST API route declarations
+│   │   └── sockets/                # Socket.io realtime notification gateway
+├── ocr-engine/                     # Document OCR extraction subsystem
+│   ├── pipeline.py                 # PyMuPDF + Tesseract extraction pipeline
+│   ├── company_1/ ... company_3/   # Benchmark test PDF document folders
+│   └── outputs/                    # Standardized JSON output artifacts
+├── ai-engine/                      # Multi-agent LangGraph compliance engine
+│   ├── orchestrator.py             # LangGraph state machine & node execution
+│   ├── run_profile.py              # Test profile runner (profiles 1 to 4)
+│   ├── agents/                     # LLM agents (Requirement, Financial, Statutory)
+│   ├── engine/                     # Deterministic rules & calculation engines
+│   ├── models/                     # Pydantic data schemas
+│   └── venv_mac/                   # Verified Python 3.13 virtual environment
+├── SynthDoc/                       # Synthetic document test oracle generator (:8080)
+│   ├── generate.py                 # Document package generator CLI
+│   └── server.py                   # Interactive web defect injection studio
+└── docs/                           # Architecture, problem statement & planning docs
+```
+
+---
+
+## 🔐 Environment Variables Reference
+
+### Backend (`backend/.env`)
 
 ```ini
-# Server Configuration
 PORT=8000
+MONGODB_URI=mongodb://127.0.0.1:27017/complygem
 CORS_ORIGIN=http://localhost:5173
 
-# Database
-MONGODB_URI=mongodb://127.0.0.1:27017
-DB_NAME=complygem
-
-# Redis Configuration (BullMQ Queues)
-REDIS_HOST=127.0.0.1
-REDIS_PORT=6379
-REDIS_PASSWORD=
-
-# JWT Secrets & Expiry
 ACCESS_TOKEN_SECRET=your_super_secret_access_token_key_here
 ACCESS_TOKEN_EXPIRY=1d
 REFRESH_TOKEN_SECRET=your_super_secret_refresh_token_key_here
-REFRESH_TOKEN_EXPIRY=10d
+REFRESH_TOKEN_EXPIRY=7d
 
-# Google OAuth2 (Officer Authentication)
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-GOOGLE_CALLBACK_URL=http://localhost:8000/api/v1/auth/officer/google/callback
+# Optional Google OAuth Credentials
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_CALLBACK_URL=http://localhost:8000/api/v1/auth/google/callback
+```
 
-# SMTP / Email Service
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your_email@gmail.com
-SMTP_PASS=your_app_password
-FROM_EMAIL=noreply@complygem.gov.in
-CLIENT_URL=http://localhost:5173
+### AI Engine (`ai-engine/.env`)
+
+```ini
+GROQ_API_KEY=gsk_your_groq_api_key_here
+GROQ_MODEL=llama-3.3-70b-versatile
 ```
 
 ---
 
-## Backend API Endpoints Reference
+## 📜 Compliance & Security Disclaimer
 
-All API routes are prefixed with `/api/v1`:
-
-| Module | Route | Method | Access | Description |
-|---|---|---|---|---|
-| **Auth** | `/auth/bidder/register` | `POST` | Public | Register new bidder account |
-| | `/auth/bidder/login` | `POST` | Public | Authenticate bidder & set cookies |
-| | `/auth/bidder/verify-email` | `GET` | Public | Verify bidder email via token link |
-| | `/auth/officer/register` | `POST` | Public | Register procurement officer |
-| | `/auth/officer/login` | `POST` | Public | Authenticate officer & set cookies |
-| | `/auth/officer/google` | `GET` | Public | Google OAuth redirect for officers |
-| | `/auth/officer/google/callback` | `GET` | Public | Google OAuth callback handler |
-| | `/auth/officer/set-password` | `POST` | Auth | Set password for Google-authenticated officers |
-| | `/auth/officer/verify-email` | `GET` | Public | Verify officer email via token link |
-| | `/auth/forgot-password` | `POST` | Public | Request password reset email |
-| | `/auth/reset-password` | `POST` | Public | Submit new password with reset token |
-| | `/auth/refresh-token` | `POST` | Public | Refresh JWT access token |
-| | `/auth/me` | `GET` | Auth | Get profile of logged-in user |
-| | `/auth/logout` | `POST` | Auth | Invalidate refresh token & clear cookies |
-| **Tenders** | `/tenders/` | `GET` | Public | List all active / published tenders |
-| | `/tenders/create` | `POST` | Auth (Officer) | Create new tender with criteria |
-| | `/tenders/:tender_id` | `GET` | Public | Get detailed tender specifications |
-| | `/tenders/:tender_id/close`| `PATCH`| Auth (Officer) | Close tender to new bids |
-| **Bids** | `/bids/submit` | `POST` | Auth (Bidder) | Submit bid & enqueue verification |
-| | `/bids/my-bids` | `GET` | Auth (Bidder) | List logged-in bidder's submissions |
-| | `/bids/tender/:tender_id` | `GET` | Auth (Officer) | List all bids submitted for a tender |
-| | `/bids/:id` | `GET` | Auth | Get detailed bid submission |
-| **Documents**| `/documents/upload` | `POST` | Auth | Upload document metadata |
-| | `/documents/ocr-data` | `POST` | Auth | Save OCR extracted fields & chunks |
-| | `/documents/:document_id` | `GET` | Auth | Get document details and OCR status |
-| **Compliance**| `/compliance/report` | `POST` | Auth | Save agentic AI evaluation report |
-| | `/compliance/report/:bidder_id`| `GET` | Auth | Fetch compliance report by bidder ID |
-| | `/compliance/decision/:reportId`| `PATCH`| Auth (Officer)| Render final qualification decision |
-| **Admin** | `/admin/shortlist/:tender_id` | `GET` | Auth (Officer) | Get ranked bids by score |
-| | `/admin/audit-logs` | `GET` | Auth (Officer) | Query system audit trail |
-| **Dashboard**| `/dashboard/admin` | `GET` | Auth (Officer) | Analytics counters for officer dashboard |
-| | `/dashboard/bidder` | `GET` | Auth (Bidder) | Summary statistics for bidder dashboard |
-| **Gov Mock** | `/gov/gstn/:gstin` | `GET` | Public | Query mock GSTN registry |
-| | `/gov/udyam/:udyamNo` | `GET` | Public | Query mock Udyam registry |
-| | `/gov/pan/:pan` | `GET` | Public | Query mock PAN registry |
-| | `/gov/record` | `POST` | Auth (Officer) | Create or update mock registry record |
-
----
-
-## License & Compliance Note
-All documents generated by `SynthDoc` are synthetic test fixtures produced solely for evaluation, benchmarking, and development purposes. No actual taxpayer, company, or individual identity data is stored or processed.
+All documents in `ocr-engine/` and `SynthDoc/` are synthetic test fixtures produced solely for evaluation, benchmarking, and development. No actual taxpayer, corporate entity, or individual identity data is stored or processed.

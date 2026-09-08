@@ -37,6 +37,15 @@ app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/dashboard", dashboardRouter);
 app.use("/api/v1/gov", govMockRouter);
 
+app.get("/api/v1/health", (req, res) => {
+    res.status(200).json({
+        status: "ok",
+        service: "ComplyGeM Backend REST API",
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString(),
+    });
+});
+
 app.get("/", (req, res) => {
     res.status(200).json({
         message: "ComplyGeM Backend is running",

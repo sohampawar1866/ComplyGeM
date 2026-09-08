@@ -51,6 +51,7 @@ coverage/
 .eslintcache
 
 # Logs & OS metadata
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*

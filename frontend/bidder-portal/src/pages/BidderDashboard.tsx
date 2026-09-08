@@ -40,7 +40,7 @@ export const BidderDashboard: React.FC = () => {
     load()
   }, [])
 
-  const displayName = user?.company_name || user?.name || 'Vendor'
+  const displayName = user?.company_name || user?.name || 'Bidder'
 
   return (
     <div className="min-h-[calc(100vh-140px)] bg-[#f7f9fb] px-4 py-10">

@@ -49,7 +49,7 @@ export const Auth: React.FC = () => {
         <div className="relative z-10">
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs uppercase tracking-widest text-cpcl-saffron font-bold">
-              Contractor &amp; Vendor Portal
+              Contractor &amp; Bidder Portal
             </span>
           </div>
         </div>
@@ -97,7 +97,7 @@ export const Auth: React.FC = () => {
               Sign In with Google
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-2">
-              All contractor and vendor accounts are authenticated directly through official Google OAuth 2.0.
+              All contractor and bidder accounts are authenticated directly through official Google OAuth 2.0.
             </p>
           </div>
 
@@ -167,7 +167,7 @@ export const Auth: React.FC = () => {
               Enterprise Procurement Single Sign-On
             </p>
             <p className="text-[11px] text-slate-500 mt-1">
-              Your Google organization account links automatically with your CPCL vendor profile and GeM compliance record.
+              Your Google organization account links automatically with your CPCL bidder profile and GeM compliance record.
             </p>
           </div>
 

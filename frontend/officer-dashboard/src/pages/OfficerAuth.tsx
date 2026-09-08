@@ -51,7 +51,7 @@ export const OfficerAuth: React.FC = () => {
         {/* Authentic Manali Refinery Background Image with Deep Navy Overlay */}
         <div className="absolute inset-0 z-0">
           <img
-            src="/assets/banners/cpcl-business.jpg"
+            src="/assets/banners/cpcl-achieving-goals.jpg"
             alt="CPCL Petrochemical Infrastructure"
             className="w-full h-full object-cover object-center filter brightness-90 contrast-105"
           />
@@ -61,8 +61,8 @@ export const OfficerAuth: React.FC = () => {
         {/* Top Branding Eyebrow */}
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs uppercase tracking-widest text-cpcl-saffron font-bold">
-              Materials &amp; Contracts Directorate
+            <span className="font-mono text-xs uppercase tracking-widest text-cpcl-red font-bold">
+              CPCL Procurement &amp; Contracts Directorate
             </span>
           </div>
         </div>
@@ -73,17 +73,17 @@ export const OfficerAuth: React.FC = () => {
             Authorized Procurement Officer Console.
           </h2>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-            Access statutory verification queues, review OCR-extracted dossiers, and issue binding qualification decisions for CPCL tenders.
+            Supervise tender compliance evaluations, resolve GFR Rule 144(xi) land-border discrepancies, verify ICAI UDIN certificates, and execute formal qualification orders.
           </p>
 
           <div className="mt-8 pt-6 border-t border-white/15 grid grid-cols-2 gap-4">
             <div>
-              <p className="text-2xl font-bold font-mono text-white tracking-tight">Rule 144(xi)</p>
-              <p className="text-xs text-slate-300 font-mono mt-0.5">Statutory Land Border Guard</p>
+              <p className="text-2xl font-bold font-mono text-white tracking-tight">CVC / CAG</p>
+              <p className="text-xs text-slate-300 font-mono mt-0.5">Statutory Audit Trail</p>
             </div>
             <div>
-              <p className="text-2xl font-bold font-mono text-cpcl-saffron tracking-tight">Class-I MII</p>
-              <p className="text-xs text-slate-300 font-mono mt-0.5">50%+ Local Content Verification</p>
+              <p className="text-2xl font-bold font-mono text-cpcl-red tracking-tight">100%</p>
+              <p className="text-xs text-slate-300 font-mono mt-0.5">Deterministic Rules</p>
             </div>
           </div>
         </div>
@@ -91,7 +91,7 @@ export const OfficerAuth: React.FC = () => {
         {/* Bottom Security Protocol */}
         <div className="relative z-10 flex items-center gap-3 text-xs text-slate-300 font-mono">
           <span className="w-2 h-2 rounded-full bg-emerald-400" />
-          <span>Internal Access Restricted to Designated CPCL Evaluation Officers</span>
+          <span>Restricted Sovereign CPSE Environment - IT Act 2000</span>
         </div>
       </div>
 

@@ -45,7 +45,7 @@ export const Header: React.FC = () => {
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">
-                Vendor Portal Live
+                Bidder Portal Live
               </span>
             </div>
             <img
@@ -167,7 +167,7 @@ export const Header: React.FC = () => {
               variant="primary"
               onClick={() => navigate('/auth')}
             >
-              Vendor Sign In
+              Bidder Sign In
             </Button>
           )}
         </div>
@@ -245,7 +245,7 @@ export const Header: React.FC = () => {
                   setMobileMenuOpen(false)
                 }}
               >
-                Vendor Sign In
+                Bidder Sign In
               </Button>
             )}
           </div>

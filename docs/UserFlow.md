@@ -36,16 +36,15 @@ This document provides an exhaustive, authoritative reference for the end-to-end
 
 ## 2. End-to-End User Journey
 
-### A. Bidder Journey (Vendor / Contractor)
-1. **Registration & Onboarding**:
-   - Vendor registers at `/register` (`POST /api/v1/auth/bidder/register`).
-   - Receives email verification token (`GET /api/v1/auth/bidder/verify-email`).
-   - Signs in at `/auth` (`POST /api/v1/auth/bidder/login`), receiving `accessToken` and `refreshToken` cookies.
+### A. Bidder Journey (Bidder / Contractor)
+1. **Google OAuth Single Sign-On**:
+   - Bidder signs in at `/auth` via Google OAuth 2.0 (`GET /api/v1/auth/google` or instant demo `/api/v1/auth/google/demo`), receiving `accessToken` and `refreshToken` cookies.
+   - Automatically provisions bidder profile linked to verified Google identity.
 2. **Dashboard & Tender Discovery**:
    - Views personal stats (Submitted, Shortlisted, In Review) at `/dashboard` (`GET /api/v1/dashboard/bidder`).
    - Browses active tenders at `/tenders` (`GET /api/v1/tenders?status=published`).
    - Inspects tender specifications and required statutory checklist at `/tenders/:id`.
-3. **Application Wizard (`/tenders/:id/apply`)**:
+3. **Application Wizard (`/submit-bid/:tenderId`)**:
    - **Step 1 (Entity Profile)**: Fills in Company Name, GSTIN, PAN, and Udyam registration number with live validation.
    - **Step 2 (Statutory Claims)**: Declares annual turnover, Make in India local content percentage, and Rule 144(xi) land border compliance.
    - **Step 3 (Document Checklist)**: Uploads required PDF certificates (GST, PAN, Udyam, Audited Financials, MII Declaration, Board Resolutions) (`POST /api/v1/documents/upload-files`).
@@ -56,8 +55,8 @@ This document provides an exhaustive, authoritative reference for the end-to-end
 
 ### B. Procurement Officer Journey (CPCL Directorate)
 1. **Officer Login & Cockpit**:
-   - Officer logs in at `/auth` or via Google OAuth (`GET /api/v1/auth/officer/google`).
-   - Arrives at Officer Dashboard (`GET /api/v1/dashboard/admin`) displaying active tenders, incoming applications, and high-risk discrepancy alerts.
+   - Officer logs in at `/login` with pre-seeded CPCL intranet credentials (`POST /api/v1/auth/officer/login`).
+   - Arrives at Officer Cockpit (`GET /api/v1/dashboard/admin`) displaying active tenders, incoming applications, and high-risk discrepancy alerts.
 2. **Tender Management**:
    - Views all tenders at `/tenders` (`GET /api/v1/tenders?status=all`).
    - Creates new tenders with structured criteria at `/create-tender` (`POST /api/v1/tenders/create`).
@@ -81,7 +80,7 @@ This document provides an exhaustive, authoritative reference for the end-to-end
 |---|---|---|
 | `User` | `user.model.js` | Authentication profiles. Fields: `name`, `companyName`, `email`, `password` (bcrypt), `authProvider` (`local`/`google`), `role` (`BIDDER`, `PROCUREMENT_OFFICER`, `ADMIN`), `isVerified`, `tokens`. |
 | `Tender` | `tender.model.js` | Tender specifications. Fields: `tender_id`, `organization`, `title`, `department`, `description`, `category`, `emdAmount`, `bidStartDate`, `bidEndDate`, `status` (`draft`, `published`, `closed`), `eligibility_criteria`, `required_documents`. |
-| `Bid` | `bid.model.js` | Vendor submissions. Fields: `bidder_id`, `tender_id`, `tender` (ref), `bidder` (ref), `documents` array (refs), `declared_attributes` (`is_msme`, `annual_turnover_inr`, `local_content_percent_claimed`), `status`, `complianceReport` (ref). |
+| `Bid` | `bid.model.js` | Bidder submissions. Fields: `bidder_id`, `tender_id`, `tender` (ref), `bidder` (ref), `documents` array (refs), `declared_attributes` (`is_msme`, `annual_turnover_inr`, `local_content_percent_claimed`), `status`, `complianceReport` (ref). |
 | `Document` | `document.model.js` | Uploaded certificates and OCR key-values. Fields: `document_id`, `doc_type`, `filename`, `pages`, `extracted_fields`, `parsed_text_chunks` (page, text, bounding_box), `fileUrl`. |
 | `GovRecord` | `govRecord.model.js` | Simulated official government registries. Fields: `recordType` (`GSTN`, `UDYAM`, `PAN`, `EPFO`, `ESIC`, `MCA21`), `referenceNumber`, `data` (JSON), `isValid`. |
 | `GovApiVerification` | `govApiVerification.model.js` | Discrepancy comparison logs between bidder submissions and registry queries. |
@@ -94,16 +93,10 @@ This document provides an exhaustive, authoritative reference for the end-to-end
 ## 4. API Endpoints Directory (`/api/v1`)
 
 ### Auth Routes (`/api/v1/auth`)
-- `POST /bidder/register`: Register new vendor
-- `POST /bidder/login`: Vendor login (sets JWT cookies)
-- `GET /bidder/verify-email`: Confirm vendor email
-- `POST /officer/register`: Register procurement officer
-- `POST /officer/login`: Officer login (sets JWT cookies)
-- `GET /officer/google`: Trigger Google OAuth 2.0 flow
-- `GET /officer/google/callback`: Handle Google OAuth callback
-- `POST /officer/set-password`: Set password for OAuth accounts
-- `POST /forgot-password`: Send password reset email
-- `POST /reset-password`: Set new password with reset token
+- `GET /google`: Trigger Google OAuth 2.0 flow for Bidders
+- `GET /google/callback`: Handle Google OAuth 2.0 callback for Bidders
+- `POST /google/demo`: Instant Google OAuth evaluation demo for Bidders
+- `POST /officer/login`: Procurement officer email/password login (sets JWT cookies)
 - `POST /refresh-token`: Refresh access token
 - `GET /me`: Get authenticated user profile
 - `POST /logout`: Clear cookies & terminate session
@@ -116,7 +109,7 @@ This document provides an exhaustive, authoritative reference for the end-to-end
 
 ### Bid Routes (`/api/v1/bids`)
 - `POST /submit`: Submit new bid application with uploaded document IDs
-- `GET /my-bids`: Fetch logged-in vendor's bids
+- `GET /my-bids`: Fetch logged-in bidder's bids
 - `GET /all`: Fetch all bids across all tenders (Officers only)
 - `GET /tender/:tender_id`: Fetch bids submitted for a specific tender
 - `GET /:id`: Fetch bid details by ID
@@ -133,7 +126,7 @@ This document provides an exhaustive, authoritative reference for the end-to-end
 - `GET /admin/shortlist/:tender_id`: Fetch ranked shortlist recommendations
 - `GET /admin/audit-logs`: Query chronological audit trail
 - `GET /dashboard/admin`: KPI counters for procurement officer cockpit
-- `GET /dashboard/bidder`: KPI counters for vendor dashboard
+- `GET /dashboard/bidder`: KPI counters for bidder dashboard
 
 ### Simulated Government Registry Routes (`/api/v1/gov`)
 - `GET /gstn/:gstin`: Query simulated GST registry

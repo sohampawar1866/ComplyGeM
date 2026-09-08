@@ -214,7 +214,7 @@ export const Home: React.FC = () => {
                 Track Real-Time Status
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Monitor your submission on your vendor dashboard. Receive clear milestone updates, technical compliance remarks, and qualification notices transparently.
+                Monitor your submission on your bidder dashboard. Receive clear milestone updates, technical compliance remarks, and qualification notices transparently.
               </p>
             </div>
             <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-cpcl-navy">
@@ -399,7 +399,7 @@ export const Home: React.FC = () => {
                 className="w-full sm:w-auto"
                 onClick={() => navigate('/tenders')}
               >
-                Browse Vendor Opportunities
+                Browse Tender Opportunities
               </Button>
               <Button
                 variant="outline"

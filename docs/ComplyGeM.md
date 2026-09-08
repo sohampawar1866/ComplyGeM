@@ -39,7 +39,7 @@ ComplyGeM operates as a unified modular platform:
 
 | Component | Port | Technology Stack | Purpose |
 |---|---|---|---|
-| **Bidder Portal** | `5173` | React 18, Vite, TailwindCSS, Socket.io-client | Vendor onboarding, tender discovery, multi-step application wizard, live GST/Udyam check, bid status tracker |
+| **Bidder Portal** | `5173` | React 18, Vite, TailwindCSS, Socket.io-client | Bidder onboarding, tender discovery, multi-step application wizard, live GST/Udyam check, bid status tracker |
 | **Officer Dashboard** | `5174` | React 18, Vite, TailwindCSS, 3-Pane Workbench | Procurement officer cockpit, 3-pane side-by-side discrepancy workbench, shortlist ranking, audit log inspector |
 | **Backend API** | `8000` | Node.js (Express 5), MongoDB, Mongoose, Socket.io | Core REST API, role-based access control (RBAC), WebSocket notifications, document uploads |
 | **Python Service Bridge** | `8001` | FastAPI, Uvicorn, Python 3.13 | High-speed REST bridge connecting Node.js with Python OCR and LangGraph multi-agent loop; includes CLI subprocess fallback |

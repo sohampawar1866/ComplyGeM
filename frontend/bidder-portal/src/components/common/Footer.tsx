@@ -69,7 +69,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
                 <Link to="/" className="hover:text-white transition-colors">
-                  Vendor Portal Home
+                  Bidder Portal Home
                 </Link>
               </li>
               <li>

@@ -10,7 +10,7 @@
 ## 1. Monorepo Organization & Architecture
 
 The ComplyGeM repository is structured into a streamlined, high-performance monorepo:
-- **`frontend/bidder-portal`**: Dedicated vendor application portal (Port `5173`).
+- **`frontend/bidder-portal`**: Dedicated bidder application portal (Port `5173`).
 - **`frontend/officer-dashboard`**: Dedicated CPCL procurement officer workbench (Port `5174`).
 - **`backend`**: Node.js (Express 5 + Mongoose + BullMQ + Redis + Socket.io on Port `8000`).
 - **`ocr-engine`**: High-speed PyMuPDF + Tesseract OCR document extraction subsystem.
@@ -46,8 +46,8 @@ The ComplyGeM repository is structured into a streamlined, high-performance mono
 │   └── test-phase5.sh              # Comprehensive Phase 5 verification and audit runner
 │
 ├── frontend/
-│   ├── bidder-portal/              # Port 5173 — Vendor facing portal (Light Mode, Pill Buttons)
-│   │   ├── src/pages/              # Register, Login, Dashboard, Wizard, Bids, Tenders
+│   ├── bidder-portal/              # Port 5173 — Bidder facing portal (Light Mode, Pill Buttons)
+│   │   ├── src/pages/              # Google Auth, Dashboard, Wizard, Bids, Tenders
 │   │   └── src/api/client.ts       # Zero-fallback dynamic Axios client
 │   └── officer-dashboard/          # Port 5174 — Procurement Officer Cockpit & 3-Pane Workbench
 │       ├── src/pages/              # Workbench, Tenders, Shortlists, Reports, AuditLogs

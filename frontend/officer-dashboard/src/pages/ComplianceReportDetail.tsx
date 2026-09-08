@@ -80,7 +80,7 @@ export const ComplianceReportDetail: React.FC = () => {
                 Statutory Verification Dossier &bull; Ref {bid?.id}
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cpcl-navy-dark mt-1">
-                {bid?.company_name || 'Vendor Compliance Report'}
+                {bid?.company_name || 'Bidder Compliance Report'}
               </h1>
               <p className="text-sm text-slate-500 mt-1">
                 Target: {bid?.tender_title || bid?.tender_number} &bull; GSTIN: {bid?.gstin}

@@ -59,6 +59,6 @@ fi
 # Run Node.js Phase 3 integration test
 log_info "Executing Node.js Queue & Worker Integration Test..."
 cd "$PROJECT_ROOT/backend"
-node test-phase3-integration.js
+node scripts/test-phase3-integration.js
 
 log_ok "Phase 3 Pipeline Verification Complete!"

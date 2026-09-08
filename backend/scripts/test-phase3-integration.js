@@ -9,10 +9,10 @@
  * 5. Asserts evaluation completion and score calculation
  */
 
-import { initWorkers, addOcrJob } from "./src/jobs/index.js";
-import { getOcrQueue } from "./src/jobs/queues/ocrQueue.js";
-import { getAiVerificationQueue } from "./src/jobs/queues/aiVerificationQueue.js";
-import { isBridgeAlive } from "./src/services/pythonBridge.service.js";
+import { initWorkers, addOcrJob } from "../src/jobs/index.js";
+import { getOcrQueue } from "../src/jobs/queues/ocrQueue.js";
+import { getAiVerificationQueue } from "../src/jobs/queues/aiVerificationQueue.js";
+import { isBridgeAlive } from "../src/services/pythonBridge.service.js";
 
 async function runTest() {
     console.log("----------------------------------------------------------------");

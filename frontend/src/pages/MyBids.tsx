@@ -71,7 +71,7 @@ export const MyBids: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold">
-                Authorized Signatory Portal &bull; CPCL Manali
+                Authorized Signatory Portal - CPCL Manali
               </span>
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight text-cpcl-navy-dark">
@@ -141,7 +141,7 @@ export const MyBids: React.FC = () => {
                     <span className="font-mono text-xs font-bold text-cpcl-navy bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
                       {bid.tender_number}
                     </span>
-                    <span className="text-slate-400">&bull;</span>
+                    <span className="text-slate-400">-</span>
                     <span className="text-xs text-slate-500 font-mono">
                       Ref: {bid.id}
                     </span>
@@ -150,7 +150,7 @@ export const MyBids: React.FC = () => {
                     {bid.tender_title}
                   </h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Submitted on {formatDate(bid.submitted_at)} &bull; Entity:{' '}
+                    Submitted on {formatDate(bid.submitted_at)} - Entity:{' '}
                     <strong>{bid.company_name}</strong>
                   </p>
                 </div>
@@ -332,7 +332,7 @@ export const MyBids: React.FC = () => {
                   Procurement Officer Evaluation Order
                 </span>
                 <p className="font-bold text-cpcl-navy">
-                  Decision: {selectedReport.officer_decision.decision} &bull; By{' '}
+                  Decision: {selectedReport.officer_decision.decision} - By{' '}
                   {selectedReport.officer_decision.officer_name}
                 </p>
                 <p className="text-slate-600 italic">

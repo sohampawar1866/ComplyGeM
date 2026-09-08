@@ -61,7 +61,7 @@ export const Tenders: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold">
-                Chennai Petroleum Corporation Limited &bull; Manali Refinery
+                Chennai Petroleum Corporation Limited - Manali Refinery
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cpcl-navy-dark">

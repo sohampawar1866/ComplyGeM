@@ -39,7 +39,7 @@ export const Header: React.FC = () => {
               <span className="font-semibold text-white tracking-wide">भारत सरकार</span>
               <span className="text-slate-500">|</span>
               <span className="text-slate-200">Government of India</span>
-              <span className="hidden md:inline text-slate-500">•</span>
+              <span className="hidden md:inline text-slate-500">-</span>
               <span className="hidden md:inline text-slate-400">
                 Ministry of Petroleum & Natural Gas
               </span>

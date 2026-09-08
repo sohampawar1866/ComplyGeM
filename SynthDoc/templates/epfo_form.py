@@ -34,7 +34,7 @@ def generate_epfo_form(pdf_path, b):
     c.setFont("Helvetica-Bold", 12)
     c.drawCentredString(width / 2, top_y + 2 * mm, "Employees' Provident Fund Scheme, 1952")
     c.setFont("Helvetica-Bold", 11)
-    c.drawCentredString(width / 2, top_y - 4 * mm, "Form – 19 (UAN)")
+    c.drawCentredString(width / 2, top_y - 4 * mm, "Form - 19 (UAN)")
     
     # Subtitle note
     c.setFont("Helvetica", 6.8)

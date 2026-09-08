@@ -181,7 +181,7 @@ export const BidReviewWorkbench: React.FC = () => {
         <div className="lg:col-span-3 space-y-4">
           <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-subtle">
             <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-2">
-              Pane 1 &bull; Dossier Hierarchy
+              Pane 1 - Dossier Hierarchy
             </span>
             <h2 className="text-sm font-bold text-cpcl-navy-dark mb-4">Submitted Dossier Files</h2>
 
@@ -291,7 +291,7 @@ export const BidReviewWorkbench: React.FC = () => {
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
               <div>
                 <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-0.5">
-                  Pane 2 &bull; Core Inspector
+                  Pane 2 - Core Inspector
                 </span>
                 <h2 className="text-lg font-bold text-cpcl-navy-dark">
                   Document OCR vs GovRecord Registry Diff
@@ -504,7 +504,7 @@ export const BidReviewWorkbench: React.FC = () => {
           {/* AI Scorecard Card */}
           <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-subtle text-center">
             <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-2">
-              Pane 3 &bull; Decision Engine
+              Pane 3 - Decision Engine
             </span>
             <h2 className="text-sm font-bold text-cpcl-navy-dark mb-4">Compliance Scorecard</h2>
 
@@ -607,7 +607,7 @@ export const BidReviewWorkbench: React.FC = () => {
                 Logged Officer Decision
               </span>
               <p className="font-bold text-cpcl-navy">
-                {report.officer_decision.decision} &bull; {report.officer_decision.officer_name}
+                {report.officer_decision.decision} - {report.officer_decision.officer_name}
               </p>
               <p className="text-slate-600 italic">"{report.officer_decision.comments}"</p>
               <p className="text-[10px] font-mono text-slate-400">

@@ -14,14 +14,44 @@ export const api = axios.create({
   timeout: 10000,
 })
 
-// Local Storage Keys for self-contained mock fallback mode
-const STORAGE_KEYS = {
-  USER: 'complygem_user',
-  TENDERS: 'complygem_tenders',
-  BIDS: 'complygem_bids',
-  REPORTS: 'complygem_reports',
-  AUDIT_LOGS: 'complygem_audit_logs',
+// Local Storage Keys for self-contained mock fallback mode (Bumped to v2 to invalidate cached legacy dashes)
+export const STORAGE_KEYS = {
+  USER: 'complygem_user_v2',
+  TENDERS: 'complygem_tenders_v2',
+  BIDS: 'complygem_bids_v2',
+  REPORTS: 'complygem_reports_v2',
+  AUDIT_LOGS: 'complygem_audit_logs_v2',
 }
+
+// Dash & special character sanitizer ensuring clean standard hyphens/colons
+export function sanitizeDashes<T>(input: T): T {
+  if (typeof input === 'string') {
+    return input
+      .replace(/[\u2014\u2015]/g, '-')
+      .replace(/[\u2013]/g, '-')
+      .replace(/&mdash;/g, '-')
+      .replace(/&ndash;/g, '-') as unknown as T
+  }
+  if (Array.isArray(input)) {
+    return input.map((item) => sanitizeDashes(item)) as unknown as T
+  }
+  if (input !== null && typeof input === 'object') {
+    const res: Record<string, any> = {}
+    for (const [k, v] of Object.entries(input)) {
+      res[k] = sanitizeDashes(v)
+    }
+    return res as T
+  }
+  return input
+}
+
+// Intercept Axios responses to clean any em-dashes automatically
+api.interceptors.response.use((response) => {
+  if (response.data) {
+    response.data = sanitizeDashes(response.data)
+  }
+  return response
+})
 
 // -------------------------------------------------------------
 // INITIAL SEED DATA (SIH 2026 #26100 - CPCL Manali Refinery Data)
@@ -475,18 +505,53 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
 function getStored<T>(key: string, fallback: T): T {
   try {
     const item = localStorage.getItem(key)
-    return item ? JSON.parse(item) : fallback
+    if (!item) return sanitizeDashes(fallback)
+    const sanitizedRaw = item
+      .replace(/[\u2014\u2015]/g, '-')
+      .replace(/[\u2013]/g, '-')
+      .replace(/&mdash;/g, '-')
+      .replace(/&ndash;/g, '-')
+    const parsed = JSON.parse(sanitizedRaw)
+    return sanitizeDashes(parsed)
   } catch {
-    return fallback
+    return sanitizeDashes(fallback)
   }
 }
 
 function setStored<T>(key: string, value: T): void {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    const sanitized = sanitizeDashes(value)
+    localStorage.setItem(key, JSON.stringify(sanitized))
   } catch (err) {
     console.warn(`Failed saving to localStorage key "${key}":`, err)
   }
+}
+
+// -------------------------------------------------------------
+// RUNTIME CLEANER: Purge legacy keys containing uncleaned em-dashes
+// -------------------------------------------------------------
+try {
+  const LEGACY_STORAGE_KEYS = [
+    'complygem_user',
+    'complygem_tenders',
+    'complygem_bids',
+    'complygem_reports',
+    'complygem_audit_logs',
+  ]
+  for (const legacyKey of LEGACY_STORAGE_KEYS) {
+    localStorage.removeItem(legacyKey)
+  }
+
+  // Also purge any lingering complygem_* keys that do not match the current v2 keys
+  const validKeys = new Set(Object.values(STORAGE_KEYS))
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i)
+    if (k && k.startsWith('complygem_') && !validKeys.has(k)) {
+      localStorage.removeItem(k)
+    }
+  }
+} catch {
+  // Ignore in environments without window.localStorage
 }
 
 // Initialise storage if absent
@@ -568,6 +633,12 @@ export const apiClient = {
       // offline
     }
     localStorage.removeItem(STORAGE_KEYS.USER)
+  },
+
+  switchDemoUser(role: 'bidder' | 'officer'): User {
+    const user = role === 'officer' ? DEMO_OFFICER : DEMO_BIDDER
+    setStored(STORAGE_KEYS.USER, user)
+    return user
   },
 
   // Tenders

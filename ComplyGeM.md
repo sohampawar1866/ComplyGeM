@@ -59,18 +59,18 @@ The final qualification/disqualification decision shall remain with the Procurem
 
 ## Key Capabilities
 
-1. **Multi-Portal Integration** – Udyam, GSTN, PAN, GeM, etc.
-2. **AI Document Verification** – Automated extraction, validation & cross-verification.
-3. **Automated Compliance Engine** – Tender-specific eligibility & statutory compliance checks.
-4. **Risk & Compliance Scoring** – Overall compliance score with bidder risk classification.
-5. **AI Recommendation Engine** – Identifies gaps, discrepancies & recommends compliance status.
-6. **Audit Trail & Dashboard** – Centralized verification status, evidence & decision support.
+1. **Multi-Portal Integration** - Udyam, GSTN, PAN, GeM, etc.
+2. **AI Document Verification** - Automated extraction, validation & cross-verification.
+3. **Automated Compliance Engine** - Tender-specific eligibility & statutory compliance checks.
+4. **Risk & Compliance Scoring** - Overall compliance score with bidder risk classification.
+5. **AI Recommendation Engine** - Identifies gaps, discrepancies & recommends compliance status.
+6. **Audit Trail & Dashboard** - Centralized verification status, evidence & decision support.
 
 ---
 
 ## Expected Impact
 
-- 60–80% reduction in verification effort
+- 60-80% reduction in verification effort
 - Faster tender evaluation & award
 - Improved compliance & transparency
 - Reduced human errors & inconsistencies

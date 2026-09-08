@@ -54,8 +54,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   const switchDemoRole = (targetRole: 'bidder' | 'officer') => {
-    const nextUser = targetRole === 'officer' ? DEMO_OFFICER : DEMO_BIDDER
-    localStorage.setItem('complygem_user', JSON.stringify(nextUser))
+    const nextUser = apiClient.switchDemoUser(targetRole)
     setUser(nextUser)
   }
 

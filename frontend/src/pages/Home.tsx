@@ -216,7 +216,7 @@ export const Home: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-20">
         <div className="mb-12 max-w-3xl">
           <span className="font-mono text-xs uppercase tracking-widest font-semibold text-cpcl-navy/80 block mb-2">
-            Verification Architecture &bull; Hallmark 01 Bento
+            Verification Architecture - Hallmark 01 Bento
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cpcl-navy-dark">
             Zero-Compromise Automated Compliance Verification
@@ -231,7 +231,7 @@ export const Home: React.FC = () => {
           <div className="md:col-span-8">
             <ColorBlock
               variant="white"
-              eyebrow="Engine 01 &bull; Document Intelligence"
+              eyebrow="Engine 01 - Document Intelligence"
               title="Multi-Engine OCR with Spatial LayoutLM"
               description="Extracts unstructured tables, CA UDIN codes, balance sheets, and GST registration certificates with pixel-level coordinate mapping and signature detection."
               accentBar="navy"
@@ -264,7 +264,7 @@ export const Home: React.FC = () => {
           <div className="md:col-span-4">
             <ColorBlock
               variant="navy-tint"
-              eyebrow="Engine 02 &bull; Verification"
+              eyebrow="Engine 02 - Verification"
               title="Live Registry Match"
               description="Direct API handshake against simulated GSTN, Udyam, and Income Tax PAN databases."
               accentBar="saffron"
@@ -291,7 +291,7 @@ export const Home: React.FC = () => {
           <div className="md:col-span-4">
             <ColorBlock
               variant="white"
-              eyebrow="Engine 03 &bull; National Security"
+              eyebrow="Engine 03 - National Security"
               title="GFR Rule 144(xi) Screening"
               description="Screens beneficial owners and consortium members against nations sharing a land border with India as ordered by Ministry of Finance OM F.18/37/2020."
               accentBar="red"
@@ -312,7 +312,7 @@ export const Home: React.FC = () => {
           <div className="md:col-span-4">
             <ColorBlock
               variant="slate"
-              eyebrow="Engine 04 &bull; Make In India"
+              eyebrow="Engine 04 - Make In India"
               title="MII Local Content Audit"
               description="Evaluates declared local value addition against Class-I (&ge;50%) and Class-II (&ge;20%) thresholds under DPIIT Public Procurement Order."
               accentBar="saffron"
@@ -337,7 +337,7 @@ export const Home: React.FC = () => {
           <div className="md:col-span-4">
             <ColorBlock
               variant="white"
-              eyebrow="Engine 05 &bull; Transparency"
+              eyebrow="Engine 05 - Transparency"
               title="Immutable Audit Hash"
               description="Every OCR extraction, field comparison, and officer decision is cryptographically sealed with SHA-256 for CAG and CVC compliance."
               accentBar="navy"
@@ -511,7 +511,7 @@ export const Home: React.FC = () => {
 
           <div className="relative z-10 max-w-2xl space-y-4">
             <span className="font-mono text-xs uppercase tracking-widest text-cpcl-saffron font-bold">
-              Chennai Petroleum Corporation Limited &bull; CPSE
+              Chennai Petroleum Corporation Limited - CPSE
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
               Fueling the Nation's Growth with Integrity and Transparent Governance.

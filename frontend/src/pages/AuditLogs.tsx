@@ -124,7 +124,7 @@ export const AuditLogs: React.FC = () => {
                     >
                       {log.actor_role.toUpperCase()}
                     </Badge>
-                    <span className="text-slate-400 font-mono text-[10px]">•</span>
+                    <span className="text-slate-400 font-mono text-[10px]">-</span>
                     <span className="font-mono text-[11px] text-slate-500">
                       Target: {log.entity_id}
                     </span>
@@ -136,9 +136,9 @@ export const AuditLogs: React.FC = () => {
 
                   <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400 font-mono pt-1">
                     <span>Actor: {log.actor}</span>
-                    <span>•</span>
+                    <span>-</span>
                     <span>IP: {log.ip_address}</span>
-                    <span>•</span>
+                    <span>-</span>
                     <span className="flex items-center gap-1 text-emerald-700">
                       <Lock className="w-3 h-3" />
                       <span>SHA-256 Verified</span>

@@ -91,7 +91,7 @@ export const Auth: React.FC = () => {
             <div className="inline-flex items-center gap-2.5 bg-[#001428]/60 backdrop-blur-md border border-white/20 px-4 py-2.5 rounded-full text-xs text-white">
               <Lock className="w-3.5 h-3.5 text-white shrink-0" />
               <span className="font-mono tracking-wide">
-                256-Bit TLS &bull; STQC Certified &bull; Audited Under IT Act 2000
+                256-Bit TLS - STQC Certified - Audited Under IT Act 2000
               </span>
             </div>
           </div>

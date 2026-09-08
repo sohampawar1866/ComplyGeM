@@ -179,7 +179,7 @@ export const BidWizard: React.FC = () => {
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold">
-              Narrative Stepper &bull; CPCL Manali Procurement
+              Narrative Stepper - CPCL Manali Procurement
             </span>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-cpcl-navy-dark mt-0.5">
               Bid Submission Wizard
@@ -252,7 +252,7 @@ export const BidWizard: React.FC = () => {
         {currentStep === 1 && (
           <ColorBlock
             variant="white"
-            eyebrow="Step 1 of 4 &bull; Identification"
+            eyebrow="Step 1 of 4 - Identification"
             title="Entity Identification & Statutory Registry"
             description="Verify your organization's legal identity against Government records (GSTN, Udyam, Income Tax)."
           >
@@ -387,7 +387,7 @@ export const BidWizard: React.FC = () => {
         {currentStep === 2 && (
           <ColorBlock
             variant="white"
-            eyebrow="Step 2 of 4 &bull; Regulatory Clauses"
+            eyebrow="Step 2 of 4 - Regulatory Clauses"
             title="Commercial Parameters & Statutory Undertakings"
             description="Declare your audited annual turnover, Make in India local content percentage, and Rule 144(xi) Land Border compliance."
           >
@@ -490,7 +490,7 @@ export const BidWizard: React.FC = () => {
         {currentStep === 3 && (
           <ColorBlock
             variant="white"
-            eyebrow="Step 3 of 4 &bull; Dossier Upload"
+            eyebrow="Step 3 of 4 - Dossier Upload"
             title="Upload Statutory & Financial Verification Files"
             description="Drag and drop scanned PDFs. Files will be analyzed for CA UDINs, PAN match, and financial table validation."
           >
@@ -605,7 +605,7 @@ export const BidWizard: React.FC = () => {
         {currentStep === 4 && (
           <ColorBlock
             variant="white"
-            eyebrow="Step 4 of 4 &bull; Cryptographic Commitment"
+            eyebrow="Step 4 of 4 - Cryptographic Commitment"
             title="Final Review & Tamper-Evident Submission"
             description="Inspect summary before sealing. Submitted bids are recorded into the immutable audit ledger."
           >
@@ -618,7 +618,7 @@ export const BidWizard: React.FC = () => {
                       Target Tender
                     </span>
                     <span className="font-bold text-slate-800">
-                      {tender?.tender_number} &bull; {tender?.title}
+                      {tender?.tender_number} - {tender?.title}
                     </span>
                   </div>
                   <div>

@@ -216,7 +216,7 @@ export const TenderDetail: React.FC = () => {
                     <span className="font-semibold text-slate-800">{docName}</span>
                   </div>
                   <span className="text-[10px] font-mono text-slate-400 uppercase">
-                    PDF &bull; Max 10MB
+                    PDF - Max 10MB
                   </span>
                 </div>
               ))}

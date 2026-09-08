@@ -40,6 +40,8 @@ Each test package contains vector PDFs and high-fidelity 200 DPI scans:
 
 ## Pre-Configured Benchmark Personas
 
+The suite provides 5 deterministic baseline bidder personas defined in `config/personas.py`:
+
 | Bidder ID | Legal Entity Name | Scenario & Ground Truth Assertion | Expected Score | Risk Level |
 |---|---|---|:---:|:---:|
 | `BID-2026-00101` | Nagpur Precision Traders Pvt Ltd | Fully Compliant Micro MSME (Baseline clean case, all portal cross-checks match) | 100 / 100 | LOW |
@@ -47,7 +49,16 @@ Each test package contains vector PDFs and high-fidelity 200 DPI scans:
 | `BID-2026-00303` | Vidarbha Startup Innovations LLP | DPIIT Startup India Case (Eligible for prior turnover / experience exemptions) | 71 / 100 | MEDIUM |
 | `BID-2026-00505` | Apex Petro-Industrial Supplies Pvt Ltd | CPCL Class-I Make in India Champion (82% local content, valid certifications) | 100 / 100 | LOW |
 | `BID-2026-04532` | Central India Metal Fabricators Pvt Ltd | Cross-Document Mismatch & Debarment (PAN vs GST name discrepancy, 24m ban) | 28 / 100 | CRITICAL |
-| `TC-FAULT-007` | Brahmaputra Heavy Valves LLP | Injected Fault Bundle (Missing BIS & OEM, PAN-in-GSTIN mismatch, sub-turnover) | 43 / 100 | HIGH |
+
+### On-Demand Fault Injection Studio & Custom Personas
+In addition to baseline personas, custom personas and injected fault bundles (e.g. `TC-FAULT-007` or user-defined cases) can be generated on the fly via `core/fault_injector.py` and the Web UI. Users can plant defects across:
+- **Document Omissions:** Missing mandatory BIS license, OEM Authorization, Make in India certificate, etc.
+- **Statutory Expirations:** Expired BIS certificates, delinquent GST returns (>90 days overdue).
+- **Cross-Document Discrepancies:** Name spelling mismatches between PAN and GST REG-06, PAN-in-GSTIN mismatches.
+- **Regulatory Debarment:** Blacklisting flags in CPSE/MoPNG vigilance registries.
+
+### Customizable Owner / Signatory Names
+The studio supports custom signatory names in both the test case generation modal and bidder modal. This ensures documents and signature blocks can be customized dynamically while maintaining cross-document entity consistency.
 
 ---
 
@@ -80,11 +91,16 @@ python3 generate.py --all
 ```
 This generates all test packages in `./output/`, renders all PDFs and 200 DPI JPG scans, builds the JSON datasets, and creates ZIP archives.
 
+To inspect available personas:
+```bash
+python3 generate.py --list
+```
+
 ### 3. Launch Web Dashboard & Inspector
 ```bash
 python3 server.py 8080
 ```
-Open **http://localhost:8080** to inspect documents, test oracles, and use the Fault Injection Studio.
+Open **http://localhost:8080** to inspect documents, test oracles, configure custom signatory names, and use the Fault Injection Studio.
 
 ---
 

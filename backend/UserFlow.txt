@@ -2,198 +2,205 @@
 COMPLYGEM BACKEND ARCHITECTURE & USER FLOW DOCUMENTATION
 ================================================================================
 
+This document provides a comprehensive reference for the end-to-end user flows,
+Models, Controllers, Routes, Middlewares, and Background Workers implemented in
+the ComplyGeM backend.
+
+--------------------------------------------------------------------------------
 1. HIGH-LEVEL USER FLOW ARCHITECTURE
 --------------------------------------------------------------------------------
-[ Bidder / Admin User ]
+
+[ Bidder / Officer User ]
            |
            v
 [ Auth Route / Middleware ] (JWT in httpOnly cookie & RBAC check)
            |
            v
 [ Express Controllers ]
-  |-- Tender Controller   --> Create / Publish / Close Tenders
-  |-- Bid Controller      --> Submit Bids & Attach Documents
-  |-- Document Controller --> Store OCR Text Chunks & Extracted Fields
-  |-- Compliance Ctrl     --> Save Agentic AI Reports & Render Decision
-  |-- Admin Controller    --> Rank Shortlists & View Audit Logs
-  `-- Dashboard Ctrl      --> Serve Procurement Officer & Bidder Stats
+  |-- Auth Controller      --> Bidder & Officer Registration, Login, OAuth, Passwords
+  |-- Google Auth Ctrl     --> Google OAuth 2.0 Redirection & Callback Handler
+  |-- Tender Controller    --> Create / Publish / Close Tenders
+  |-- Bid Controller       --> Submit Bids & Attach Documents
+  |-- Document Controller  --> Store OCR Text Chunks & Extracted Fields
+  |-- Compliance Ctrl      --> Save Agentic AI Reports & Render Decision
+  |-- Admin Controller     --> Rank Shortlists & Query Audit Logs
+  |-- Dashboard Ctrl       --> Serve Procurement Officer & Bidder Statistics
+  `-- GovMock Controller   --> Simulate GSTN / Udyam / PAN Verification Portals
            |
            v
 [ Database & Queue Layer ]
   |-- MongoDB Mongoose Models (Persistent Storage)
   |-- BullMQ + Redis Queues (Async OCR & AI Verification Jobs)
-  `-- Socket.io Gateway (Realtime Notifications to Admin & Bidders)
+  `-- Socket.io Gateway (Realtime Notifications to Officers & Bidders)
 
-
+--------------------------------------------------------------------------------
 2. MODELS DIRECTORY (backend/src/models/)
 --------------------------------------------------------------------------------
-* user.model.js (User)
-  Manages authentication and user profiles. Fields include name, companyName,
-  email, password (hashed with bcrypt), authProvider ('local' / 'google'),
-  role ('BIDDER', 'PROCUREMENT_OFFICER'), isVerified, refreshToken, and tokens.
 
-* tender.model.js (Tender)
-  Stores tender specifications created by procurement officers. Fields include
-  tender_id, organization, issuer, title, department, description, full_text
-  (raw OCR text), category, emdAmount, bidStartDate, bidEndDate, status
-  ('draft', 'published', 'closed', 'awarded'), eligibility_criteria array
-  (criterion_id, field, operator, value, mandatory), required_documents, and
-  createdBy.
+- User (src/models/user.model.js):
+  Manages authentication and user profiles. Fields: name, companyName, email,
+  password (bcrypt hashed), authProvider (local / google), googleId, role
+  (BIDDER, PROCUREMENT_OFFICER, ADMIN, SUPERADMIN), isVerified, isPasswordSet,
+  emailVerificationToken, emailVerificationExpiry, forgotPasswordToken,
+  forgotPasswordExpiry, refreshToken.
 
-* bid.model.js (Bid)
-  Stores bidder submissions. Fields include bidder_id, tender_id, tender (ref),
+- Tender (src/models/tender.model.js):
+  Stores tender specifications created by procurement officers. Fields:
+  tender_id, organization, issuer, title, department, description, full_text,
+  category, emdAmount, bidStartDate, bidEndDate, status (draft, published,
+  closed, awarded), eligibility_criteria array, required_documents, createdBy.
+
+- Bid (src/models/bid.model.js):
+  Stores bidder submissions. Fields: bidder_id, tender_id, tender (ref),
   bidder (ref), documents array (refs), declared_attributes (is_msme,
   is_startup_india, annual_turnover_inr, local_content_percent_claimed),
-  status ('submitted', 'under_review', 'verified', 'flagged', 'shortlisted',
-  'rejected'), complianceReport (ref), and version.
+  status (submitted, under_review, verified, flagged, shortlisted, rejected),
+  complianceReport (ref), version.
 
-* document.model.js (Document)
-  Stores uploaded files and OCR extracted metadata. Fields include document_id,
+- Document (src/models/document.model.js):
+  Stores uploaded files and OCR extracted metadata. Fields: document_id,
   doc_type, filename, source_file, pages, ocr_confidence, extracted_fields
-  (key-value JSON), parsed_text_chunks array (chunk_id, page, text, bounding_box),
-  fileUrl, fileKey, verificationStatus, and aiRemarks.
+  (key-value JSON), parsed_text_chunks array, fileUrl, fileKey,
+  verificationStatus, aiRemarks.
 
-* govRecord.model.js (GovRecord)
-  Dummy government portal database simulating official registries. Fields include
-  recordType ('GSTN', 'UDYAM', 'PAN', 'EPFO', 'ESIC', etc.), referenceNumber
-  (GSTIN, Udyam No., PAN), status, retrieved_at, data (JSON object), isValid,
-  and lastSyncedAt.
+- GovRecord (src/models/govRecord.model.js):
+  Simulated government portal database records (GSTN, UDYAM, PAN, EPFO, etc.).
+  Fields: recordType, referenceNumber, status, retrieved_at, data (JSON),
+  isValid, lastSyncedAt.
 
-* govApiVerification.model.js (GovApiVerification)
-  Contract schema for government API verification responses. Fields include
-  verification_id, type, api, identifier, status ('VERIFIED', 'MISMATCH',
-  'NOT_FOUND', 'FAILED'), api_response, and discrepancy (field, bidder_declared,
-  api_returned, discrepancy_type, severity).
+- GovApiVerification (src/models/govApiVerification.model.js):
+  Verification records comparing bidder submissions against government
+  registries. Fields: verification_id, type, api, identifier, status
+  (VERIFIED, MISMATCH, NOT_FOUND, FAILED), api_response, discrepancy.
 
-* complianceReport.model.js (ComplianceReport)
-  Stores Agentic AI evaluation outputs. Fields include bid (ref), bidder_id,
-  tender_id, overallScore (0-100), riskLevel ('Low', 'Medium', 'High'),
-  verifications array, documentChecks array, criteriaEvaluations array,
-  aiSummary, aiRecommendation ('Qualify', 'Reject', 'Manual Review'),
-  finalDecision ('Pending', 'Qualified', 'Disqualified'), and decidedBy.
+- ComplianceReport (src/models/complianceReport.model.js):
+  Stores AI evaluation outputs and scoring. Fields: bid (ref), bidder_id,
+  tender_id, overallScore (0-100), riskLevel (Low, Medium, High), verifications
+  array, documentChecks array, criteriaEvaluations array, aiSummary,
+  aiRecommendation, finalDecision, decidedBy.
 
-* notification.model.js (Notification)
-  Manages persistent user alerts. Fields include user (ref), type ('NEW_TENDER',
-  'BID_RECEIVED', 'VERIFICATION_DONE', 'SHORTLISTED', 'TENDER_CLOSING'),
-  message, relatedId, and isRead.
+- Notification (src/models/notification.model.js):
+  Persistent notifications and alerts. Fields: user (ref), type, message,
+  relatedId, isRead.
 
-* auditLog.model.js (AuditLog)
-  Audit log trail tracking system events. Fields include actor (ref), action
-  (e.g. TENDER_CREATED, BID_SUBMITTED, FINAL_DECISION_RENDERED), targetType,
-  targetId, metadata, ipAddress, and timestamp.
+- AuditLog (src/models/auditLog.model.js):
+  Audit trail recording all critical system events. Fields: actor (ref),
+  action, targetType, targetId, metadata, ipAddress, timestamp.
 
-* organization.model.js (Organization)
-  Procurement organization details. Fields include name, code, department,
-  contactEmail, and address.
+- Organization (src/models/organization.model.js):
+  Procurement organization details. Fields: name, code, department,
+  contactEmail, address.
 
-* index.js
-  Central export file re-exporting all Mongoose models for clean single-line imports.
+- index.js (src/models/index.js):
+  Central export file re-exporting all Mongoose models.
 
-
+--------------------------------------------------------------------------------
 3. CONTROLLERS DIRECTORY (backend/src/controllers/)
 --------------------------------------------------------------------------------
-* auth.controller.js
-  Handlers: registerBidder, loginBidder, logoutUser
-  Description: Handles bidder registration, email/password login, JWT access &
-  refresh token generation in httpOnly cookies, and session teardown.
 
-* tender.controller.js
-  Handlers: createTender, getAllTenders, getTenderById, closeTender
-  Description: Procurement officer creates and publishes new tenders with eligibility
-  rules, lists active tenders for bidders, retrieves details, and closes tenders.
-  Writes to AuditLog.
+- auth.controller.js:
+  registerBidder, loginBidder, verifyBidderEmail, registerOfficer,
+  loginOfficer, setOfficerPassword, verifyOfficerEmail, forgotPassword,
+  resetPassword, logoutUser, getCurrentUser, refreshAccessToken.
 
-* bid.controller.js
-  Handlers: submitBid, getMyBids, getBidsByTenderId, getBidById
-  Description: Bidders submit bid applications attaching documents and declared
-  compliance attributes (is_msme, turnover). Updates tender bid counters and
-  enqueues async background verification jobs.
+- googleAuth.controller.js:
+  googleOfficerAuth: Handles Google OAuth 2.0 callback for officers.
 
-* document.controller.js
-  Handlers: uploadDocument, saveOcrExtraction, getDocumentById
-  Description: Manages document metadata, stores extracted OCR key-value fields
-  and text chunks with bounding box metadata, and fetches document details.
+- tender.controller.js:
+  createTender, getAllTenders, getTenderById, closeTender.
 
-* compliance.controller.js
-  Handlers: saveAgenticReport, getComplianceReport, renderFinalDecision
-  Description: Stores AI evaluation reports, retrieves compliance breakdowns for
-  procurement officers, and allows admins to render final decisions ('Qualified' /
-  'Disqualified').
+- bid.controller.js:
+  submitBid, getMyBids, getBidsByTenderId, getBidById.
 
-* admin.controller.js
-  Handlers: getShortlistSuggestions, getAuditLogs
-  Description: Ranks bids by score descending for shortlisting recommendations
-  and provides query access to system audit logs.
+- document.controller.js:
+  uploadDocument, saveOcrExtraction, getDocumentById.
 
-* dashboard.controller.js
-  Handlers: getAdminDashboardStats, getBidderDashboardStats
-  Description: Computes analytics counters (total tenders, active bids, high-risk
-  flags) for admin overview and bidder summary dashboards.
+- compliance.controller.js:
+  saveAgenticReport, getComplianceReport, renderFinalDecision.
 
-* govMock.controller.js
-  Handlers: getGstnRecord, getUdyamRecord, getPanRecord, createOrUpdateGovRecord
-  Description: Simulates official government API endpoints ('GSTN', 'UDYAM', 'PAN')
-  for cross-verification against mock GovRecord entries.
+- admin.controller.js:
+  getShortlistSuggestions, getAuditLogs.
 
+- dashboard.controller.js:
+  getAdminDashboardStats, getBidderDashboardStats.
 
+- govMock.controller.js:
+  getGstnRecord, getUdyamRecord, getPanRecord, createOrUpdateGovRecord.
+
+--------------------------------------------------------------------------------
 4. ROUTES DIRECTORY (backend/src/routes/)
 --------------------------------------------------------------------------------
-* auth.routes.js (/api/v1/auth)
-  - POST /register-bidder   (Public)      -> registerBidder
-  - POST /login-bidder      (Public)      -> loginBidder
-  - POST /logout            (verifyJWT)   -> logoutUser
 
-* tender.routes.js (/api/v1/tenders)
-  - GET  /                  (Public)      -> getAllTenders
-  - POST /create            (verifyJWT)   -> createTender
-  - GET  /:tender_id        (Public)      -> getTenderById
-  - PATCH /:tender_id/close (verifyJWT)   -> closeTender
+All routes prefixed with /api/v1:
 
-* bid.routes.js (/api/v1/bids)
-  - POST /submit            (verifyJWT)   -> submitBid
-  - GET  /my-bids           (verifyJWT)   -> getMyBids
-  - GET  /tender/:tender_id (verifyJWT)   -> getBidsByTenderId
-  - GET  /:id               (verifyJWT)   -> getBidById
+Auth Routes (/api/v1/auth):
+- POST /bidder/register       (Public)
+- POST /bidder/login          (Public)
+- GET  /bidder/verify-email   (Public)
+- POST /officer/register      (Public)
+- POST /officer/login         (Public)
+- GET  /officer/google        (Public - Google OAuth)
+- GET  /officer/google/callback (Public)
+- POST /officer/set-password  (Protected - verifyJWT)
+- GET  /officer/verify-email  (Public)
+- POST /forgot-password       (Public)
+- POST /reset-password        (Public)
+- POST /refresh-token         (Public)
+- GET  /me                    (Protected - verifyJWT)
+- POST /logout                (Protected - verifyJWT)
 
-* document.routes.js (/api/v1/documents)
-  - POST /upload            (verifyJWT)   -> uploadDocument
-  - POST /ocr-data          (verifyJWT)   -> saveOcrExtraction
-  - GET  /:document_id      (verifyJWT)   -> getDocumentById
+Tender Routes (/api/v1/tenders):
+- GET   /                     (Public)
+- POST  /create               (Protected - verifyJWT)
+- GET   /:tender_id           (Public)
+- PATCH /:tender_id/close     (Protected - verifyJWT)
 
-* compliance.routes.js (/api/v1/compliance)
-  - POST /report            (verifyJWT)   -> saveAgenticReport
-  - GET  /report/:bidder_id (verifyJWT)   -> getComplianceReport
-  - PATCH /decision/:reportId (verifyJWT) -> renderFinalDecision
+Bid Routes (/api/v1/bids):
+- POST /submit                (Protected - verifyJWT)
+- GET  /my-bids               (Protected - verifyJWT)
+- GET  /tender/:tender_id     (Protected - verifyJWT)
+- GET  /:id                   (Protected - verifyJWT)
 
-* admin.routes.js (/api/v1/admin)
-  - GET  /shortlist/:tender_id (verifyJWT) -> getShortlistSuggestions
-  - GET  /audit-logs           (verifyJWT) -> getAuditLogs
+Document Routes (/api/v1/documents):
+- POST /upload                (Protected - verifyJWT)
+- POST /ocr-data              (Protected - verifyJWT)
+- GET  /:document_id          (Protected - verifyJWT)
 
-* dashboard.routes.js (/api/v1/dashboard)
-  - GET  /admin             (verifyJWT)   -> getAdminDashboardStats
-  - GET  /bidder            (verifyJWT)   -> getBidderDashboardStats
+Compliance Routes (/api/v1/compliance):
+- POST  /report               (Protected - verifyJWT)
+- GET   /report/:bidder_id    (Protected - verifyJWT)
+- PATCH /decision/:reportId   (Protected - verifyJWT)
 
-* govMock.routes.js (/api/v1/gov)
-  - GET  /gstn/:gstin       (Public)      -> getGstnRecord
-  - GET  /udyam/:udyamNo    (Public)      -> getUdyamRecord
-  - GET  /pan/:pan          (Public)      -> getPanRecord
-  - POST /record            (verifyJWT)   -> createOrUpdateGovRecord
+Admin Routes (/api/v1/admin):
+- GET /shortlist/:tender_id   (Protected - verifyJWT)
+- GET /audit-logs             (Protected - verifyJWT)
 
+Dashboard Routes (/api/v1/dashboard):
+- GET /admin                  (Protected - verifyJWT)
+- GET /bidder                 (Protected - verifyJWT)
 
+Gov Mock Routes (/api/v1/gov):
+- GET  /gstn/:gstin           (Public)
+- GET  /udyam/:udyamNo        (Public)
+- GET  /pan/:pan              (Public)
+- POST /record                (Protected - verifyJWT)
+
+--------------------------------------------------------------------------------
 5. MIDDLEWARES & BACKGROUND SERVICES
 --------------------------------------------------------------------------------
-* Middlewares (backend/src/middlewares/)
-  - auth.middleware.js: Extracts JWT token from req.cookies.accessToken, verifies
-    signature, and attaches user object to req.user.
-  - role.middleware.js: Enforces Role-Based Access Control (verifyRole).
-  - error.middleware.js: Centralized global error handling middleware.
 
-* Background Job Queues & Workers (backend/src/jobs/)
-  - Redis Connection (config/redis.js): ioredis instance.
-  - OCR Queue & Worker (ocrQueue.js & ocrWorker.js): Async document OCR tasks.
-  - AI Verification Queue & Worker (aiVerificationQueue.js & verificationWorker.js):
-    Async Agentic AI verification tasks.
+Middlewares (backend/src/middlewares/):
+- auth.middleware.js: verifyJWT
+- role.middleware.js: verifyRole
+- error.middleware.js: errorHandler
 
-* Realtime Gateways (backend/src/sockets/)
-  - socket.gateway.js: Initializes Socket.io server and manages realtime user rooms
-    ('admin', 'bidder:<id>', 'tender:<id>').
+Background Job Queues & Workers (backend/src/jobs/):
+- config/redis.js: ioredis client
+- queues/ocrQueue.js & workers/ocrWorker.js: BullMQ OCR worker
+- queues/aiVerificationQueue.js & workers/verificationWorker.js: BullMQ AI worker
+
+Realtime Gateways (backend/src/sockets/):
+- sockets/socket.gateway.js: Socket.io gateway
+
+External Services (backend/src/services/):
+- services/email.service.js: Nodemailer service

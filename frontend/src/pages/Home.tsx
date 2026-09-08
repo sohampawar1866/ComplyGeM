@@ -497,7 +497,18 @@ export const Home: React.FC = () => {
       {/* CORPORATE REFINERY CREDENTIALS FOOTPRINT BANNER */}
       {/* ------------------------------------------------------------- */}
       <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-20">
-        <div className="relative rounded-3xl overflow-hidden border border-slate-200 bg-[#001428] text-white p-8 sm:p-12 lg:p-16">
+        <div className="relative rounded-3xl overflow-hidden border border-slate-800 bg-[#001428] text-white p-8 sm:p-12 lg:p-16 shadow-elevated">
+          {/* Full-width refinery background image with smooth right-to-left fade & subtle opacity */}
+          <div className="absolute inset-0 z-0">
+            <img
+              src="/assets/banners/cpcl-achieving-goals.jpg"
+              alt="CPCL Achieving Goals"
+              className="w-full h-full object-cover object-center opacity-25"
+            />
+            {/* Linear gradient: deep dark navy on left for crisp text contrast, fading softly toward right */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#001428] via-[#001428]/90 to-[#001428]/35 pointer-events-none" />
+          </div>
+
           <div className="relative z-10 max-w-2xl space-y-4">
             <span className="font-mono text-xs uppercase tracking-widest text-cpcl-saffron font-bold">
               Chennai Petroleum Corporation Limited &bull; CPSE
@@ -511,26 +522,19 @@ export const Home: React.FC = () => {
             <div className="pt-4 flex flex-wrap gap-4">
               <Button
                 variant="accent"
+                className="w-full sm:w-auto"
                 onClick={() => navigate('/tenders')}
               >
                 Browse Vendor Opportunities
               </Button>
               <Button
                 variant="outline"
-                className="text-white border-white/40 hover:bg-white/10"
+                className="w-full sm:w-auto bg-white text-cpcl-navy hover:bg-slate-100 border-white shadow-sm font-semibold"
                 onClick={() => navigate('/auth')}
               >
                 Bidder Portal Sign-In
               </Button>
             </div>
-          </div>
-
-          <div className="absolute right-0 top-0 bottom-0 w-1/2 opacity-25 hidden md:block">
-            <img
-              src="/assets/banners/cpcl-achieving-goals.jpg"
-              alt="CPCL Achieving Goals"
-              className="w-full h-full object-cover object-left"
-            />
           </div>
         </div>
       </section>

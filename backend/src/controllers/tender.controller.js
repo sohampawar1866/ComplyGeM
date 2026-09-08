@@ -1,3 +1,4 @@
+import mongoose from "mongoose"
 import { asyncHandler } from "../utils/asyncHandler.js"
 import { ApiError } from "../utils/apiError.js"
 import { ApiResponse } from "../utils/apiResponse.js"
@@ -50,7 +51,11 @@ const getAllTenders = asyncHandler(async (req, res) => {
 });
 
 const getTenderById = asyncHandler(async (req, res) => {
-    const tender = await Tender.findOne({ tender_id: req.params.tender_id })
+    const param = req.params.tender_id
+    const query = mongoose.isValidObjectId(param)
+        ? { $or: [{ _id: param }, { tender_id: param }] }
+        : { tender_id: param }
+    const tender = await Tender.findOne(query)
     if (!tender) {
         throw new ApiError(404, "Tender not found")
     }
@@ -58,10 +63,14 @@ const getTenderById = asyncHandler(async (req, res) => {
 })
 
 const closeTender = asyncHandler(async (req, res) => {
+    const param = req.params.tender_id
+    const query = mongoose.isValidObjectId(param)
+        ? { $or: [{ _id: param }, { tender_id: param }] }
+        : { tender_id: param }
     const tender = await Tender.findOneAndUpdate(
-        { tender_id: req.params.tender_id },
+        query,
         { status: "closed" },
-        { new: true }
+        { returnDocument: "after" }
     )
     if (!tender) {
         throw new ApiError(404, "Tender not found")

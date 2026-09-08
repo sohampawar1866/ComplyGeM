@@ -1,7 +1,8 @@
+import mongoose from "mongoose"
 import { asyncHandler } from "../utils/asyncHandler.js"
 import { ApiError } from "../utils/apiError.js"
 import { ApiResponse } from "../utils/apiResponse.js"
-import { Bid, Tender, AuditLog } from "../models/index.js"
+import { Bid, Tender, AuditLog, Document } from "../models/index.js"
 
 import { addOcrJob } from "../jobs/queues/ocrQueue.js"
 import { emitNewBid } from "../sockets/socket.gateway.js"
@@ -9,20 +10,40 @@ import { emitNewBid } from "../sockets/socket.gateway.js"
 const submitBid = asyncHandler(async (req, res) => {
     const { bidder_id, tender_id, documents, declared_attributes, folderPath, mockMode } = req.body
 
-    const tender = await Tender.findOne({ tender_id })
+    const tenderQuery = mongoose.isValidObjectId(tender_id)
+        ? { $or: [{ _id: tender_id }, { tender_id }] }
+        : { tender_id }
+    const tender = await Tender.findOne(tenderQuery)
     if (!tender) {
         throw new ApiError(404, "Target tender not found")
     }
 
+    let sanitizedDocs = []
+    if (Array.isArray(documents)) {
+        for (const doc of documents) {
+            const rawId = typeof doc === "object" && doc !== null ? (doc.document_id || doc._id || doc.id) : doc
+            if (rawId && mongoose.isValidObjectId(rawId)) {
+                sanitizedDocs.push(rawId)
+            } else if (typeof rawId === "string") {
+                const foundDoc = await Document.findOne({ document_id: rawId })
+                if (foundDoc) sanitizedDocs.push(foundDoc._id)
+            }
+        }
+    }
+
     const bid = await Bid.create({
         bidder_id: bidder_id || `BID-${Date.now()}`,
-        tender_id,
+        tender_id: tender.tender_id || tender_id,
         tender: tender._id,
         bidder: req.user?._id,
-        documents: documents || [],
+        documents: sanitizedDocs,
         declared_attributes: declared_attributes || {},
         status: "submitted"
     })
+
+    if (sanitizedDocs.length > 0) {
+        await Document.updateMany({ _id: { $in: sanitizedDocs } }, { $set: { bid: bid._id } })
+    }
 
     tender.totalBidsReceived += 1
     await tender.save()
@@ -61,12 +82,16 @@ const submitBid = asyncHandler(async (req, res) => {
 })
 
 const getMyBids = asyncHandler(async (req, res) => {
-    const bids = await Bid.find({ bidder: req.user._id }).populate("complianceReport").sort({ createdAt: -1 })
+    const bids = await Bid.find({ bidder: req.user._id }).populate("documents complianceReport tender").sort({ createdAt: -1 })
     return res.status(200).json(new ApiResponse(200, bids, "Bids retrieved successfully"))
 })
 
 const getBidsByTenderId = asyncHandler(async (req, res) => {
-    const bids = await Bid.find({ tender_id: req.params.tender_id }).populate("complianceReport bidder").sort({ createdAt: -1 })
+    const param = req.params.tender_id
+    const query = mongoose.isValidObjectId(param)
+        ? { $or: [{ tender: param }, { tender_id: param }] }
+        : { tender_id: param }
+    const bids = await Bid.find(query).populate("documents complianceReport bidder tender").sort({ createdAt: -1 })
     return res.status(200).json(new ApiResponse(200, bids, "Tender bids retrieved successfully"))
 })
 

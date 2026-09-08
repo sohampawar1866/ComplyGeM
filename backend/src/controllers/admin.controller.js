@@ -1,10 +1,21 @@
+import mongoose from "mongoose"
 import { asyncHandler } from "../utils/asyncHandler.js"
 import { ApiError } from "../utils/apiError.js"
 import { ApiResponse } from "../utils/apiResponse.js"
-import { ComplianceReport, AuditLog } from "../models/index.js"
+import { ComplianceReport, AuditLog, Tender } from "../models/index.js"
 
 const getShortlistSuggestions = asyncHandler(async (req, res) => {
-    const reports = await ComplianceReport.find({ tender_id: req.params.tender_id })
+    const param = req.params.tender_id
+    let targetTenderId = param
+    if (mongoose.isValidObjectId(param)) {
+        const tender = await Tender.findById(param)
+        if (tender?.tender_id) {
+            targetTenderId = tender.tender_id
+        }
+    }
+    const reports = await ComplianceReport.find({
+        $or: [{ tender_id: targetTenderId }, { tender_id: param }]
+    })
         .populate("bid decidedBy")
         .sort({ overallScore: -1 })
 

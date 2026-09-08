@@ -23,6 +23,57 @@ export const TenderDetail: React.FC = () => {
   const [tender, setTender] = useState<Tender | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
+  const handleDownloadNIT = () => {
+    if (!tender) return
+    const content = `================================================================================
+CHENNAI PETROLEUM CORPORATION LIMITED (CPCL)
+(A Government of India Enterprise and Group Company of IndianOil)
+Manali Refinery, Chennai - 600068, Tamil Nadu
+================================================================================
+NOTICE INVITING TENDER (NIT) - DOMESTIC COMPETITIVE BIDDING
+GeM Portal e-Procurement Reference: ${tender.tender_number}
+
+1. BRIEF SCOPE OF WORK:
+   ${tender.title}
+   Refinery Unit: ${tender.refinery_unit}
+   Location: ${tender.location}
+
+2. SALIENT DETAILS OF TENDER:
+   - Tender Identification Number: ${tender.tender_number}
+   - Estimated Tender Value: ₹${(tender.estimated_value / 10000000).toFixed(2)} Crore (INR ${tender.estimated_value.toLocaleString('en-IN')})
+   - Earnest Money Deposit (EMD): ₹${((tender.emd_amount ?? (tender.estimated_value * 0.02)) / 100000).toFixed(2)} Lakh (Exempted for Registered MSEs)
+   - Minimum Annual Turnover Requirement: ₹${(tender.min_turnover / 10000000).toFixed(2)} Crore
+   - Minimum Local Content (MII): ${tender.min_make_in_india_pct}% (Class-I Local Supplier)
+   - MSE Sambandh Purchase Preference: ${tender.mse_preference ? 'Applicable (25% allocation quota as per GOI policy)' : 'Not Applicable'}
+   - GFR Rule 144(xi) Land Border Undertaking: Mandatory for all bidders
+   - Bid Submission Closing Date: ${new Date(tender.closing_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}
+
+3. MANDATORY STATUTORY & TECHNICAL DOSSIER REQUIREMENTS:
+${(tender.required_documents || []).map((doc, idx) => `   ${idx + 1}. ${doc}`).join('\n')}
+
+4. INSTRUCTIONS TO BIDDERS:
+   a) Bids must be submitted strictly through the ComplyGeM / GeM e-tendering gateway.
+   b) All financial and statutory declarations (GSTIN, PAN, Udyam, Audited Balance Sheet, MII%)
+      are subjected to automated verification against government registries.
+   c) False declarations will invite disqualification and statutory debarment under GFR Rule 151.
+
+Issued by:
+Procurement Directorate, CPCL Manali Refinery
+Contact: procurement@cpcl.co.in | https://cpcl.co.in
+================================================================================
+`
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    const safeNumber = tender.tender_number.replace(/[^a-zA-Z0-9_-]/g, '_')
+    link.download = `CPCL_NIT_${safeNumber}.txt`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
+
   useEffect(() => {
     const fetchTender = async () => {
       if (!id) return
@@ -271,10 +322,10 @@ export const TenderDetail: React.FC = () => {
                 variant="outline"
                 size="sm"
                 className="w-full"
-                onClick={() => alert('Downloading official CPCL NIT document PDF...')}
+                onClick={handleDownloadNIT}
                 leftIcon={<Download className="w-3.5 h-3.5" />}
               >
-                Download Official Tender NIT (PDF)
+                Download Official Tender NIT (Document)
               </Button>
             </div>
 

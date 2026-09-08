@@ -95,6 +95,7 @@ export const BidWizard: React.FC = () => {
       const uploadedDocs = await apiClient.uploadFiles([file], { tenderId: tender?.id })
       const uploaded = uploadedDocs?.[0]
       const newDoc: BidDocument = {
+        document_id: uploaded?._id || uploaded?.id || uploaded?.document_id,
         doc_type: docType,
         file_name: file.name,
         file_url: uploaded?.fileUrl || uploaded?.url,
@@ -141,7 +142,13 @@ export const BidWizard: React.FC = () => {
         annual_turnover: declaredTurnover,
         make_in_india_pct: miiPct,
         land_border_declaration: landBorderDeclaration,
-        documents: documents,
+        documents: documents.map((d) => ({
+          document_id: d.document_id,
+          doc_type: d.doc_type,
+          file_name: d.file_name,
+          file_url: d.file_url,
+          file_size: d.file_size,
+        })),
       })
       setCreatedBidId(bid.id)
       setSubmissionSuccess(true)

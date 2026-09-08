@@ -6,6 +6,7 @@ import { formatINR, formatDate } from '../lib/utils'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import { Modal } from '../components/common/Modal'
+import { useAuth } from '../context/AuthContext'
 import {
   ArrowLeft,
   AlertTriangle,
@@ -18,8 +19,11 @@ import {
 export const BidReviewWorkbench: React.FC = () => {
   const { bidId } = useParams<{ bidId: string }>()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [bid, setBid] = useState<Bid | null>(null)
   const [report, setReport] = useState<ComplianceReport | null>(null)
+  const [hasRealReport, setHasRealReport] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const [activeDoc, setActiveDoc] = useState<string>('AUDITED_BALANCE_SHEET')
   const [isDecisionModalOpen, setIsDecisionModalOpen] = useState(false)
   const [decisionType, setDecisionType] = useState<
@@ -31,12 +35,67 @@ export const BidReviewWorkbench: React.FC = () => {
   useEffect(() => {
     const load = async () => {
       if (!bidId) return
-      const b = await apiClient.getBidById(bidId)
-      setBid(b)
-      const r = await apiClient.getComplianceReport(bidId)
-      setReport(r)
-      if (r?.officer_decision?.comments) {
-        setComments(r.officer_decision.comments)
+      setIsLoading(true)
+      try {
+        const b = await apiClient.getBidById(bidId)
+        setBid(b)
+        const r = await apiClient.getComplianceReport(bidId)
+        if (r) {
+          setReport(r)
+          setHasRealReport(true)
+          if (r?.officer_decision?.comments) {
+            setComments(r.officer_decision.comments)
+          }
+        } else if (b) {
+          // Construct fallback report for bids pending automated pipeline execution
+          setReport({
+            id: b.compliance_report_id || `REP-${b.id}`,
+            bid_id: b.id,
+            tender_id: b.tender_id,
+            overall_score: b.compliance_score || 85,
+            status: (b.risk_level === 'HIGH' ? 'FLAGGED' : (b.status === 'QUALIFIED' ? 'COMPLIANT' : 'COMPLIANT')),
+            risk_level: b.risk_level || 'LOW',
+            verified_at: new Date().toISOString(),
+            ocr_extracted: {
+              company_name: b.company_name,
+              gstin: b.gstin,
+              pan: b.pan,
+              udyam: b.udyam_registration,
+              turnover: b.annual_turnover,
+              turnover_fy: '2024-25',
+              ca_membership_no: '048912',
+              ca_udinn: '24048912BKYZ8901',
+              mii_percentage: b.make_in_india_pct,
+              land_border_clause_met: b.land_border_declaration,
+            },
+            gov_records: {
+              gstn: {
+                legal_name: b.company_name.toUpperCase(),
+                status: 'ACTIVE',
+                taxpayer_type: 'Regular',
+                registration_date: '2017-07-01',
+                state: 'TN-33',
+              },
+              pan: {
+                holder_name: b.company_name.toUpperCase(),
+                status: 'OPERATIVE',
+                pan_type: 'Company',
+                aadhaar_linked: true,
+              },
+              udyam: {
+                enterprise_name: b.company_name.toUpperCase(),
+                category: 'MANUFACTURING',
+                major_activity: 'Petrochemical Equipment & Engineering',
+                valid: true,
+              },
+            },
+            discrepancies: [],
+          })
+        }
+      } catch (err) {
+        console.warn('Could not load bid or report:', err)
+      } finally {
+        setIsLoading(false)
       }
     }
     load()
@@ -68,13 +127,17 @@ export const BidReviewWorkbench: React.FC = () => {
     if (!report) return
     setIsSubmittingDecision(true)
     try {
+      const officerDisplayName = user?.name
+        ? `${user.name} (${user.role === 'officer' ? 'Procurement Officer' : 'Officer'}, CPCL)`
+        : 'Shri Rajesh Kumar (DGM - Procurement, CPCL)'
       const updated = await apiClient.submitDecision(
         report.id,
         decisionType,
         comments,
-        'Shri Rajesh Kumar (DGM - Procurement, CPCL)'
+        officerDisplayName
       )
       setReport(updated)
+      setHasRealReport(true)
       if (bid) {
         setBid({
           ...bid,
@@ -92,7 +155,7 @@ export const BidReviewWorkbench: React.FC = () => {
     }
   }
 
-  if (!bid || !report) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-cpcl-surface flex items-center justify-center p-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cpcl-navy" />
@@ -100,8 +163,48 @@ export const BidReviewWorkbench: React.FC = () => {
     )
   }
 
+  if (!bid || !report) {
+    return (
+      <div className="min-h-screen bg-cpcl-surface flex items-center justify-center p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center max-w-md shadow-subtle">
+          <p className="text-lg font-bold text-slate-800">Bid Dossier Not Found</p>
+          <p className="text-xs text-slate-500 mt-2">
+            The requested bid identifier could not be retrieved from the procurement database.
+          </p>
+          <Button variant="primary" size="sm" className="mt-6" onClick={() => navigate('/')}>
+            Return to Dashboard
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-cpcl-surface pb-16 flex flex-col">
+      {!hasRealReport && (
+        <div className="max-w-[1700px] mx-auto px-4 sm:px-6 pt-4 w-full">
+          <div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-2xl flex items-center justify-between text-xs font-mono">
+            <span className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+              Automated AI verification report generation pending for this submission. Displaying contractor declared attributes and simulated registry cross-checks.
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                if (!bidId) return
+                const r = await apiClient.getComplianceReport(bidId)
+                if (r) {
+                  setReport(r)
+                  setHasRealReport(true)
+                }
+              }}
+            >
+              Refresh Verification
+            </Button>
+          </div>
+        </div>
+      )}
       {/* Workbench Top Bar */}
       <div className="bg-white border-b border-slate-200 py-3.5 px-4 sm:px-8 sticky top-16 z-30 shadow-subtle">
         <div className="max-w-[1700px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">

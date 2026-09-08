@@ -49,7 +49,7 @@ api.interceptors.response.use((response) => {
 
 function mapBackendTender(t: any): Tender {
   return {
-    id: t.tender_id || t._id,
+    id: String(t._id || t.id || t.tender_id),
     tender_number: t.tender_number || t.tender_id || `CPCL/TND/${t._id?.substring(0, 6)}`,
     title: t.title || 'CPCL Procurement Package',
     description: t.description || t.full_text || '',
@@ -77,8 +77,8 @@ function mapBackendTender(t: any): Tender {
 
 function mapBackendBid(b: any): Bid {
   return {
-    id: b._id || b.id || b.bidder_id,
-    tender_id: b.tender_id || (b.tender?.tender_id || b.tender?._id) || '',
+    id: String(b._id || b.id || b.bidder_id),
+    tender_id: String(b.tender?._id || b.tender || b.tender_id || ''),
     tender_title: b.tender?.title || b.tender_title || 'CPCL Refinery Procurement',
     tender_number: b.tender?.tender_number || b.tender?.tender_id || b.tender_number || '',
     bidder_id: b.bidder_id || b.bidder?.company_name || 'BIDDER-001',
@@ -99,6 +99,7 @@ function mapBackendBid(b: any): Bid {
       file_name: d.filename || d.file_name || 'document.pdf',
       file_url: d.fileUrl || d.source_file || '',
       uploaded_at: d.uploadedAt || d.createdAt,
+      verificationStatus: d.verificationStatus || 'pending',
     })),
     compliance_score: b.complianceReport?.overallScore || b.compliance_score || 0,
     risk_level: (b.complianceReport?.riskLevel || b.risk_level || 'LOW').toUpperCase() as any,

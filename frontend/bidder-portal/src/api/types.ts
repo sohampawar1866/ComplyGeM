@@ -21,6 +21,7 @@ export interface Tender {
   description: string
   category: string
   estimated_value: number
+  emd_amount?: number
   closing_date: string
   status: 'OPEN' | 'CLOSED' | 'EVALUATION' | 'AWARDED'
   min_turnover: number
@@ -34,11 +35,14 @@ export interface Tender {
 }
 
 export interface BidDocument {
+  document_id?: string
   doc_type: string
   file_name: string
   file_url?: string
   file_size?: string
   uploaded_at?: string
+  verificationStatus?: string
+  verification_status?: string
 }
 
 export interface Bid {

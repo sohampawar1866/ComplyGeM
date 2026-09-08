@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { apiClient } from '../api/client'
 import { Tender } from '../api/types'
 import { formatINR } from '../lib/utils'
@@ -14,11 +14,19 @@ import {
 
 export const Tenders: React.FC = () => {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [tenders, setTenders] = useState<Tender[]>([])
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '')
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
   const [onlyMse, setOnlyMse] = useState(false)
   const [minMiiFilter, setMinMiiFilter] = useState<number>(0)
+
+  useEffect(() => {
+    const q = searchParams.get('q')
+    if (q !== null) {
+      setSearchQuery(q)
+    }
+  }, [searchParams])
 
   useEffect(() => {
     const load = async () => {

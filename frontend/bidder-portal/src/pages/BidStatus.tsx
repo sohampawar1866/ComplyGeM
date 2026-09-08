@@ -203,8 +203,10 @@ export const BidStatus: React.FC = () => {
           <h2 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wider font-mono">Uploaded Documents</h2>
           <div className="space-y-3">
             {bid.documents.map((doc, idx) => {
-              const label = docTypeLabel[doc.doc_type] || doc.doc_type
-              const verif = docVerifLabel['pending'] // default to pending for bidder view
+              const normalizedDocType = (doc.doc_type || '').toUpperCase()
+              const label = docTypeLabel[normalizedDocType] || docTypeLabel[doc.doc_type] || doc.doc_type?.replace(/_/g, ' ')
+              const statusKey = ((doc as any).verificationStatus || (doc as any).verification_status || 'pending').toLowerCase()
+              const verif = docVerifLabel[statusKey] || docVerifLabel['pending']
               return (
                 <div key={idx} className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 gap-3">
                   <div className="flex items-center gap-3 min-w-0">

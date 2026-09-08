@@ -134,20 +134,51 @@ cd backend && npm run audit
 
 ## 🔐 Master Environment Configuration (`.env`)
 
-A single master `.env` file at the project root manages all platform settings:
+A single master `.env` at the project root manages all platform settings. Copy `.env.example` → `.env` and fill in your secrets.
+
+### MongoDB — Auto-Selected by `NODE_ENV`
+
+**Keep both URIs in your `.env` at all times.** The backend picks the right one automatically — just flip `NODE_ENV` without re-entering anything.
+
+| `NODE_ENV` | URI used | Target |
+|---|---|---|
+| `development` | `MONGODB_LOCAL_URI` | Local Docker on `127.0.0.1:27017` |
+| `production` | `MONGODB_URI` | MongoDB Atlas cluster |
+
+### Full Environment Reference
 
 ```ini
-# Express Backend & Database (Port 8000)
-PORT=8000
-MONGODB_URI=mongodb://127.0.0.1:27017/complygem
-CORS_ORIGIN=http://localhost:5173,http://localhost:5174
-ACCESS_TOKEN_SECRET=your_super_secret_access_token_key_2026
-REFRESH_TOKEN_SECRET=your_super_secret_refresh_token_key_2026
+# ── Environment ───────────────────────────────────────────────────────────────
+NODE_ENV=development            # 'development' → local Docker | 'production' → Atlas
 
-# Python FastAPI Bridge & AI Engine (Port 8001)
+# ── Express Backend (Port 8000) ───────────────────────────────────────────────
+PORT=8000
+CORS_ORIGIN=http://localhost:5173,http://localhost:5174
+BACKEND_URL=http://localhost:8000
+
+# ── MongoDB (both URIs always present — NODE_ENV decides which is used) ───────
+MONGODB_LOCAL_URI=mongodb://127.0.0.1:27017/complygem   # development
+MONGODB_URI=mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/complygem  # production
+
+# ── JWT ───────────────────────────────────────────────────────────────────────
+ACCESS_TOKEN_SECRET=your_super_secret_access_token_key_2026
+ACCESS_TOKEN_EXPIRY=15m
+REFRESH_TOKEN_SECRET=your_super_secret_refresh_token_key_2026
+REFRESH_TOKEN_EXPIRY=7d
+
+# ── Redis / BullMQ (in-memory fallback if offline) ───────────────────────────
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+
+# ── Google OAuth 2.0 (Bidder SSO) ────────────────────────────────────────────
+GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_CALLBACK_URL=http://localhost:8000/api/v1/auth/officer/google/callback
+
+# ── Python FastAPI Bridge & AI Engine (Port 8001) ────────────────────────────
 PYTHON_BRIDGE_HOST=127.0.0.1
 PYTHON_BRIDGE_PORT=8001
-GROQ_API_KEY=your_groq_api_key_here
+GROQ_API_KEY=your_groq_api_key_here          # comma-separated pool for rotation
 GROQ_MODEL=openai/gpt-oss-20b
 ```
 

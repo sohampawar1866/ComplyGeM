@@ -22,7 +22,7 @@ const router = Router();
 
 // Google OAuth initiate
 router.get(
-    "/google",
+    ["/google", "/officer/google"],
     (req, res, next) => {
         if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
             return res.redirect("http://localhost:5173/auth?error=google_not_configured");
@@ -33,9 +33,9 @@ router.get(
     }
 );
 
-// Google OAuth callback
+// Google OAuth callback (supports both /google/callback and registered /officer/google/callback)
 router.get(
-    "/google/callback",
+    ["/google/callback", "/officer/google/callback"],
     passport.authenticate("google", {
         session: false,
         failureRedirect: "http://localhost:5173/auth?error=google_failed",

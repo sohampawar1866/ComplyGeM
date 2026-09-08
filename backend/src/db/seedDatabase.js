@@ -377,10 +377,10 @@ export async function seedDatabase() {
     console.log("==================================================================");
     console.log("  DATABASE SEEDING COMPLETE!                                      ");
     console.log("  • 4 Tenders created (3 Open, 1 Closed)                          ");
-    console.log("  • 4 Users created:                                              ");
-    console.log("    - Officer: officer@cpcl.co.in / Officer@123                   ");
-    console.log("    - Admin:   admin@cpcl.co.in   / Admin@123                     ");
-    console.log("    - Bidder:  bidder@apexvalves.com / Password@123               ");
+    console.log("  • Users created:                                                ");
+    console.log("    - Manager: Shri R. Venkatraman (officer@cpcl.co.in / password) ");
+    console.log("    - DGM:     Shri Rajesh Kumar   (rajesh.kumar@cpcl.co.in / password)");
+    console.log("    - Admin:   Dr. K. Swaminathan  (admin@cpcl.co.in / password)   ");
     console.log("  • 2 Bids with 3-Section Compliance Reports (Score 88 & 64)      ");
     console.log("==================================================================");
 }

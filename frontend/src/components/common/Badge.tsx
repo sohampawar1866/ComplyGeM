@@ -35,8 +35,8 @@ export const Badge: React.FC<BadgeProps> = ({
       dot: 'bg-cpcl-red animate-pulse',
     },
     flagged: {
-      bg: 'bg-amber-50 text-amber-800 border-amber-200',
-      dot: 'bg-amber-500',
+      bg: 'bg-red-50 text-[#de2d26] border-red-200/80 font-semibold',
+      dot: 'bg-[#de2d26]',
     },
     under_review: {
       bg: 'bg-sky-50 text-sky-800 border-sky-200',
@@ -47,8 +47,8 @@ export const Badge: React.FC<BadgeProps> = ({
       dot: 'bg-indigo-600',
     },
     class_i_mii: {
-      bg: 'bg-orange-50 text-orange-900 border-orange-200',
-      dot: 'bg-cpcl-saffron',
+      bg: 'bg-red-50 text-[#de2d26] border-red-200/80 font-semibold',
+      dot: 'bg-[#de2d26]',
     },
     land_border: {
       bg: 'bg-teal-50 text-teal-900 border-teal-200',

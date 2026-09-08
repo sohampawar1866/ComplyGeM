@@ -487,7 +487,7 @@ export const BidReviewWorkbench: React.FC = () => {
                 </span>
               </div>
               <div className="bg-white border border-slate-300 rounded-xl p-4 font-mono text-[11px] text-slate-600 leading-relaxed">
-                <div className="p-1 bg-amber-100/60 rounded inline-block text-amber-900 mb-1">
+                <div className="p-1 bg-red-50 rounded inline-block text-[#de2d26] font-semibold mb-1">
                   [BOX 410, 220, 890, 250] - Legal Name: "APEX PIPING AND VALVES INDIA PRIVATE LIMITED"
                 </div>
                 <br />
@@ -521,7 +521,7 @@ export const BidReviewWorkbench: React.FC = () => {
                   report.overall_score >= 80
                     ? 'border-emerald-500 bg-emerald-50/40'
                     : report.overall_score >= 60
-                    ? 'border-amber-500 bg-amber-50/40'
+                    ? 'border-[#de2d26] bg-red-50/40'
                     : 'border-cpcl-red bg-red-50/40'
                 }`}
               >

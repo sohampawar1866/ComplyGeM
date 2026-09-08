@@ -1,0 +1,103 @@
+{
+  "verifications": [
+    {
+      "verification_id": "VER-OCR-01",
+      "type": "gst_verification",
+      "api": "GSTN_GOV_API",
+      "identifier": "27ABCDE1234F1Z5",
+      "status": "SUCCESS",
+      "api_response": {
+        "gstin": "27ABCDE1234F1Z5",
+        "legal_name": "Central India Metal Fabricators Pvt Ltd",
+        "registration_date": "25/07/2019",
+        "gst_status": "ACTIVE"
+      },
+      "notes": "GST registration active on GSTN portal."
+    },
+    {
+      "verification_id": "VER-OCR-02",
+      "type": "pan_verification",
+      "api": "INCOME_TAX_PAN_API",
+      "identifier": "ABCDE1234F",
+      "status": "SUCCESS",
+      "api_response": {
+        "pan_number": "ABCDE1234F",
+        "entity_name": "CENTRAL INDIA METAL FABRICATORS PRIVATE LIMITED",
+        "pan_status": "ACTIVE"
+      },
+      "notes": "PAN active on Income Tax Portal."
+    },
+    {
+      "verification_id": "VER-OCR-03",
+      "type": "mca21_verification",
+      "api": "MCA21_GOV_API",
+      "identifier": "U27100MH2019PTC329841",
+      "status": "SUCCESS",
+      "api_response": {
+        "cin": "U27100MH2019PTC329841",
+        "company_name": "CENTRAL INDIA METAL FABRICATORS PVT LTD",
+        "company_status": "ACTIVE",
+        "incorporation_date": "06/01/2019"
+      },
+      "notes": "MCA21 company status active."
+    },
+    {
+      "verification_id": "VER-OCR-04",
+      "type": "epfo_verification",
+      "api": "EPFO_GOV_API",
+      "identifier": "MH/NGP/0076543",
+      "status": "SUCCESS",
+      "api_response": {
+        "epfo_code": "MH/NGP/0076543",
+        "epfo_number": "MH/NGP/0076543",
+        "establishment_code": "MH/NGP/0076543",
+        "establishment_name": "MR CLAUDE FERNANDES",
+        "epfo_status": "ACTIVE",
+        "status": "ACTIVE"
+      },
+      "notes": "EPFO establishment registered and active."
+    },
+    {
+      "verification_id": "VER-OCR-05",
+      "type": "esic_verification",
+      "api": "ESIC_GOV_API",
+      "identifier": "52000170240000911",
+      "status": "SUCCESS",
+      "api_response": {
+        "esic_number": "52000170240000911",
+        "employer_code": "52000170240000911",
+        "employer_name": "Central India Metal Fabricators Pvt Ltd",
+        "status": "ACTIVE"
+      },
+      "notes": "ESIC employer code active on portal."
+    },
+    {
+      "verification_id": "VER-OCR-06",
+      "type": "udyam_verification",
+      "api": "UDYAM_GOV_API",
+      "identifier": "UDYAM-MH-33-0044120",
+      "status": "SUCCESS",
+      "api_response": {
+        "udyam_number": "UDYAM-MH-33-0044120",
+        "enterprise_name": "CLAUD FERNANDEZ",
+        "enterprise_category": "Micro",
+        "udyam_status": "ACTIVE"
+      },
+      "notes": "Udyam registration verified on MSME portal."
+    },
+    {
+      "verification_id": "VER-OCR-07",
+      "type": "income_tax_verification",
+      "api": "INCOME_TAX_RETURN_API",
+      "identifier": "ABCDE1234F",
+      "status": "SUCCESS",
+      "api_response": {
+        "pan_number": "ABCDE1234F",
+        "itr_filing_status": "NOT_FILED",
+        "assessment_years_filed": [],
+        "compliance_status": "NON_COMPLIANT"
+      },
+      "notes": "No ITR filings recorded on Income Tax portal."
+    }
+  ]
+}

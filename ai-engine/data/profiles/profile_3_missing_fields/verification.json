@@ -1,0 +1,52 @@
+{
+  "verifications": [
+    {
+      "verification_id": "VER-P3-01",
+      "type": "gst_verification",
+      "api": "GSTN_GOV_API",
+      "identifier": "27AABCA1234R1Z5",
+      "status": "SUCCESS",
+      "api_response": {
+        "gstin": "27AABCA1234R1Z5",
+        "legal_name": "ABC Infrastructure Private Limited",
+        "gst_status": "ACTIVE"
+      },
+      "notes": "GST registration active."
+    },
+    {
+      "verification_id": "VER-P3-02",
+      "type": "pan_verification",
+      "api": "INCOME_TAX_PAN_API",
+      "identifier": "AABCA1234R",
+      "status": "SUCCESS",
+      "api_response": {
+        "pan_number": "AABCA1234R",
+        "entity_name": "ABC Infrastructure Private Limited",
+        "pan_status": "ACTIVE"
+      },
+      "notes": "PAN active."
+    },
+    {
+      "verification_id": "VER-P3-03",
+      "type": "epfo_verification",
+      "api": "EPFO_GOV_API",
+      "identifier": "PU/PUN/1234567/000",
+      "status": "SUCCESS",
+      "api_response": {
+        "epfo_number": "PU/PUN/1234567/000",
+        "establishment_name": "ABC Infrastructure Private Limited",
+        "status": "ACTIVE"
+      },
+      "notes": "EPFO active."
+    },
+    {
+      "verification_id": "VER-P3-04",
+      "type": "esic_verification",
+      "api": "ESIC_GOV_API",
+      "identifier": "33000123450001001",
+      "status": "API_UNAVAILABLE",
+      "api_response": null,
+      "notes": "ESIC API unavailable."
+    }
+  ]
+}

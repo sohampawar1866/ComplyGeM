@@ -1,0 +1,12 @@
+{
+    "document_id": "DOC-L08",
+    "document_type": "mii_declaration",
+    "ocr_type": "structured",
+    "filename": "mii_declaration.pdf",
+    "pages": 1,
+    "fields": {
+        "local_content_percentage": "62%",
+        "supplier_category": "Class-I Local Supplier (Local Content >= 50%)",
+        "deponent_name": "Mr Claude Fernandes (Director)"
+    }
+}

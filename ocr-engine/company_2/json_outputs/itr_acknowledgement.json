@@ -1,0 +1,17 @@
+{
+    "document_id": "DOC-L06",
+    "document_type": "itr_acknowledgement",
+    "ocr_type": "structured",
+    "filename": "itr_acknowledgement.pdf",
+    "pages": 1,
+    "fields": {
+        "pan_number": "PQRSX5678G",
+        "assessment_year": "AY2024-25",
+        "assessment_years_filed": [
+            "2024-25"
+        ],
+        "filing_status": "FILED",
+        "acknowledgement_number": "112233445566778",
+        "filing_date": null
+    }
+}

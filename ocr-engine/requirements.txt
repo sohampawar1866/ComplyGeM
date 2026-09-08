@@ -1,0 +1,11 @@
+# OCR Document Extraction Pipeline - Requirements
+# =================================================
+# Python 3.10+ required
+#
+# External dependency (not installable via pip):
+#   Tesseract OCR - https://github.com/tesseract-ocr/tesseract
+#   Windows installer: https://github.com/UB-Mannheim/tesseract/wiki
+
+PyMuPDF>=1.26.0
+Pillow>=11.0.0
+pytesseract>=0.3.13

@@ -1,0 +1,492 @@
+{
+  "metadata": {
+    "run_id": "RUN-78820B7E81",
+    "tender_id": "TENDER-MOWR-2025-089",
+    "bidder_id": "BIDDER-2025-company_3",
+    "bidder_name": "Central India Metal Fabricators Pvt Ltd",
+    "evaluation_timestamp": "2026-09-08T14:16:08.171881+00:00",
+    "pipeline_latency_seconds": 10.63
+  },
+  "section_1_legal_requirements": {
+    "summary": {
+      "total_presets_selected": 7,
+      "passed": 4,
+      "name_mismatch_resolved": 0,
+      "genuine_contradictions": 3,
+      "missing_documents": 0,
+      "all_mandatory_met": false
+    },
+    "items": [
+      {
+        "preset_id": "LEG_GST",
+        "name": "Valid GST Registration",
+        "mandatory": true,
+        "status": "CONTRADICTION",
+        "is_correct": false,
+        "input_bidder_declared": {
+          "field_name": "gstin",
+          "value": "27ABCDE1234F1Z5",
+          "document_name": "DOC-L05",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "GSTN_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "gstin": "27ABCDE1234F1Z5",
+            "legal_name": "Central India Metal Fabricators Pvt Ltd",
+            "registration_date": "25/07/2019",
+            "gst_status": "ACTIVE"
+          }
+        },
+        "discrepancy": {
+          "field": "Legal Name (GST)",
+          "bidder_declared": "Sir Claude Fernandes",
+          "api_returned": "Central India Metal Fabricators Pvt Ltd",
+          "difference_type": "GENUINE_DATA_CONTRADICTION",
+          "resolution": "ESCALATE_TO_OFFICER",
+          "resolution_notes": "Discrepancy investigated."
+        },
+        "investigation_report": {
+          "investigation_id": "INV-39297012",
+          "trigger": "CONTRADICTION",
+          "requirement_id": "LEG_GST",
+          "discrepancy_type": "NAME_MISMATCH",
+          "detected_in_bid": "Sir Claude Fernandes",
+          "detected_in_gov_api": "Central India Metal Fabricators Pvt Ltd",
+          "field_in_question": "Legal Name (GST)",
+          "status": "ESCALATE",
+          "agent_reasoning": "Compared bidder document EV-STRUCT-23CF9CB1 legal_name 'Sir Claude Fernandes' with GSTN API response legal_name 'Central India Metal Fabricators Pvt Ltd'.\nReviewed all verification results: all other verifications (PAN, MCA21, EPFO, ESIC, Udyam) succeeded, indicating the entity is a registered company, not an individual.\nNoted that 'Sir Claude Fernandes' is a personal name, whereas GST registration is for a corporate entity, suggesting a mismatch rather than an abbreviation or typographical error.\nNo evidence of name change, alias, or abbreviation linking the two names was found in the provided documents or API data.",
+          "evidence_examined": [
+            "VER-OCR-05",
+            "EV-STRUCT-5A72F43B",
+            "EV-STRUCT-D2E31CDC",
+            "VER-OCR-04",
+            "EV-STRUCT-B73747CA",
+            "VER-OCR-03",
+            "VER-OCR-07",
+            "VER-OCR-02",
+            "VER-OCR-01",
+            "EV-STRUCT-23CF9CB1",
+            "VER-OCR-06"
+          ],
+          "findings": "Discrepancy investigated.",
+          "human_recommendation": "Manual review required.",
+          "escalate_to_human": true
+        },
+        "notes": "Mismatch found between bidder documents and official API records."
+      },
+      {
+        "preset_id": "LEG_UDYAM",
+        "name": "Udyam (MSME) Registration",
+        "mandatory": false,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "udyam_number",
+          "value": "UDYAM-MH-33-0044120",
+          "document_name": "DOC-L11",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "UDYAM_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "udyam_number": "UDYAM-MH-33-0044120",
+            "enterprise_name": "CLAUD FERNANDEZ",
+            "enterprise_category": "Micro",
+            "udyam_status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "Udyam registration verified on MSME portal."
+      },
+      {
+        "preset_id": "LEG_PAN",
+        "name": "PAN Verification",
+        "mandatory": true,
+        "status": "CONTRADICTION",
+        "is_correct": false,
+        "input_bidder_declared": {
+          "field_name": "pan_number",
+          "value": "ABCDE1234F",
+          "document_name": "DOC-L10",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "INCOME_TAX_PAN_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "pan_number": "ABCDE1234F",
+            "entity_name": "CENTRAL INDIA METAL FABRICATORS PRIVATE LIMITED",
+            "pan_status": "ACTIVE"
+          }
+        },
+        "discrepancy": {
+          "field": "Entity Name (PAN)",
+          "bidder_declared": "MR CLAUDE FERNANDES",
+          "api_returned": "CENTRAL INDIA METAL FABRICATORS PRIVATE LIMITED",
+          "difference_type": "GENUINE_DATA_CONTRADICTION",
+          "resolution": "ESCALATE_TO_OFFICER",
+          "resolution_notes": "Discrepancy investigated."
+        },
+        "investigation_report": {
+          "investigation_id": "INV-7D080013",
+          "trigger": "CONTRADICTION",
+          "requirement_id": "LEG_PAN",
+          "discrepancy_type": "NAME_MISMATCH",
+          "detected_in_bid": "MR CLAUDE FERNANDES",
+          "detected_in_gov_api": "CENTRAL INDIA METAL FABRICATORS PRIVATE LIMITED",
+          "field_in_question": "Entity Name (PAN)",
+          "status": "ESCALATE",
+          "agent_reasoning": "Compared PAN number 'ABCDE1234F' from EV-STRUCT-7C44CDED with API response confirming same PAN and entity name 'CENTRAL INDIA METAL FABRICATORS PRIVATE LIMITED'.\nNoted that the PAN is registered to a company, not an individual, as per Income Tax Portal and MCA21 verification.\nObserved that bidder declared 'MR CLAUDE FERNANDES' as entity name in EV-STRUCT-48F0FCAD, which does not match the official PAN holder name.",
+          "evidence_examined": [
+            "VER-OCR-05",
+            "VER-OCR-04",
+            "VER-OCR-03",
+            "VER-OCR-07",
+            "VER-OCR-02",
+            "VER-OCR-01",
+            "EV-STRUCT-7C44CDED",
+            "VER-OCR-06",
+            "EV-STRUCT-48F0FCAD"
+          ],
+          "findings": "Discrepancy investigated.",
+          "human_recommendation": "Manual review required.",
+          "escalate_to_human": true
+        },
+        "notes": "Mismatch found between bidder documents and official API records."
+      },
+      {
+        "preset_id": "LEG_EPFO",
+        "name": "EPFO Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "epfo_number",
+          "value": "MH/NGP/0076543",
+          "document_name": "DOC-L03",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "EPFO_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "epfo_code": "MH/NGP/0076543",
+            "epfo_number": "MH/NGP/0076543",
+            "establishment_code": "MH/NGP/0076543",
+            "establishment_name": "MR CLAUDE FERNANDES",
+            "epfo_status": "ACTIVE",
+            "status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "EPFO establishment registered and active."
+      },
+      {
+        "preset_id": "LEG_ESIC",
+        "name": "ESIC Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "esic_number",
+          "value": "52000170240000911",
+          "document_name": "DOC-L04",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "ESIC_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "esic_number": "52000170240000911",
+            "employer_code": "52000170240000911",
+            "employer_name": "Central India Metal Fabricators Pvt Ltd",
+            "status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "ESIC employer code active on portal."
+      },
+      {
+        "preset_id": "LEG_ITR",
+        "name": "Income Tax Compliance (ITR Filing)",
+        "mandatory": true,
+        "status": "CONTRADICTION",
+        "is_correct": false,
+        "input_bidder_declared": {
+          "field_name": "pan_number",
+          "value": "ABCDE1234F",
+          "document_name": "DOC-L06",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "INCOME_TAX_PAN_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "pan_number": "ABCDE1234F",
+            "entity_name": "CENTRAL INDIA METAL FABRICATORS PRIVATE LIMITED",
+            "pan_status": "ACTIVE"
+          }
+        },
+        "discrepancy": {
+          "field": "Assessment Years Filed",
+          "bidder_declared": "3 years",
+          "api_returned": "0 year(s): []",
+          "difference_type": "GENUINE_DATA_CONTRADICTION",
+          "resolution": "ESCALATE_TO_OFFICER",
+          "resolution_notes": "The bidder claims 3 years of ITR filings, yet the Income Tax portal and all verification APIs report zero filings, and no documentary evidence of such filings is present. This mismatch likely reflects misreporting or incomplete filing records rather than a confirmed fraud."
+        },
+        "investigation_report": {
+          "investigation_id": "INV-4AA302E5",
+          "trigger": "CONTRADICTION",
+          "requirement_id": "LEG_ITR",
+          "discrepancy_type": "INSUFFICIENT_FILINGS",
+          "detected_in_bid": "3 years",
+          "detected_in_gov_api": "0 year(s): []",
+          "field_in_question": "Assessment Years Filed",
+          "status": "ESCALATE",
+          "agent_reasoning": "Reviewed bidder's declaration of 3 assessment years filed.\nChecked Income Tax PAN API response: PAN active, entity name matches.\nExamined income_tax_verification result: API indicates no ITR filings recorded.\nReviewed document evidence EV-STRUCT-C300D5F3 showing assessment year AY2024-25 but no filing documents.\nNo supporting documents for ITR filings found in provided evidence.",
+          "evidence_examined": [
+            "VER-OCR-05",
+            "VER-OCR-04",
+            "VER-OCR-03",
+            "VER-OCR-07",
+            "EV-STRUCT-E04C5104",
+            "VER-OCR-02",
+            "EV-STRUCT-C300D5F3",
+            "VER-OCR-01",
+            "VER-OCR-06"
+          ],
+          "findings": "The bidder claims 3 years of ITR filings, yet the Income Tax portal and all verification APIs report zero filings, and no documentary evidence of such filings is present. This mismatch likely reflects misreporting or incomplete filing records rather than a confirmed fraud.",
+          "human_recommendation": "Request the bidder to provide copies of ITR filings for the last 3 assessment years or an affidavit explaining the discrepancy, and verify the filings directly with the Income Tax Department.",
+          "escalate_to_human": true
+        },
+        "notes": "Mismatch found between bidder documents and official API records."
+      },
+      {
+        "preset_id": "LEG_MCA21",
+        "name": "MCA21 Company Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "cin",
+          "value": "U27100MH2019PTC329841",
+          "document_name": "DOC-L07",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "MCA21_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "cin": "U27100MH2019PTC329841",
+            "company_name": "CENTRAL INDIA METAL FABRICATORS PVT LTD",
+            "company_status": "ACTIVE",
+            "incorporation_date": "06/01/2019"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "MCA21 company status active."
+      }
+    ]
+  },
+  "section_2_additional_documents": {
+    "summary": {
+      "total_requirements": 3,
+      "passed": 0,
+      "failed": 3,
+      "all_mandatory_met": false
+    },
+    "items": [
+      {
+        "requirement_id": "FIN_TURNOVER",
+        "name": "Financial Turnover",
+        "category": "financial",
+        "mandatory": true,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "tender_rule": "The bidder must have achieved a minimum average annual financial turnover of Rs. 10.00 Crore during the last three financial years (FY 2022-23, FY 2023-24, and FY 2024-25). Audited financial balance sheets and profit & loss statements certified by a practicing Chartered Accountant must be enclosed.",
+        "bidder_extracted_evidence": [],
+        "evaluation_calculation": null,
+        "investigation_report": null,
+        "notes": "No financial evidence found in bidder documents."
+      },
+      {
+        "requirement_id": "EXP_SIMILAR_PROJ",
+        "name": "Similar Project Experience",
+        "category": "experience",
+        "mandatory": true,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "tender_rule": "The bidder shall have successfully executed and completed at least three (3) similar infrastructure projects, each having a contract value of not less than Rs. 2.00 Crore, during the preceding five (5) years ending on the bid submission date. Work completion certificates issued by the client authority must be submitted.",
+        "bidder_extracted_evidence": [],
+        "evaluation_calculation": null,
+        "investigation_report": null,
+        "notes": "No project experience evidence found."
+      },
+      {
+        "requirement_id": "TEC_ISO9001",
+        "name": "ISO 9001 Certification",
+        "category": "technical",
+        "mandatory": true,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "tender_rule": "The bidder should possess a valid ISO 9001:2015 Quality Management System certification from an accredited certification agency.",
+        "bidder_extracted_evidence": [],
+        "evaluation_calculation": null,
+        "investigation_report": null,
+        "notes": "No technical document evidence found."
+      }
+    ]
+  },
+  "section_3_final_summary": {
+    "overall_verdict": {
+      "status": "PENDING_HUMAN_REVIEW",
+      "recommendation": "HOLD_FOR_VERIFICATION",
+      "total_score_awarded": 20.0,
+      "total_score_possible": 40.0,
+      "score_percentage": 50.0,
+      "mandatory_requirements_met": false
+    },
+    "error_and_flag_counters": {
+      "total_requirements_evaluated": 10,
+      "passed_checks": 4,
+      "discrepancies_resolved": 0,
+      "genuine_contradictions": 3,
+      "missing_mandatory_documents": 3,
+      "high_priority_flags_count": 10
+    },
+    "high_priority_flags": [
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "LEG_GST",
+        "message": "Valid GST Registration (LEG_GST) is a mandatory requirement but has a CONTRADICTION status."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "LEG_PAN",
+        "message": "PAN Verification (LEG_PAN) is a mandatory requirement but has a CONTRADICTION status."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "LEG_ITR",
+        "message": "Income Tax Compliance (ITR Filing) (LEG_ITR) is a mandatory requirement but has a CONTRADICTION status."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "FIN_TURNOVER",
+        "message": "Financial Turnover (FIN_TURNOVER) is a mandatory requirement but has a INSUFFICIENT_EVIDENCE status."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "EXP_SIMILAR_PROJ",
+        "message": "Similar Project Experience (EXP_SIMILAR_PROJ) is a mandatory requirement but has a INSUFFICIENT_EVIDENCE status."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "TEC_ISO9001",
+        "message": "ISO 9001 Certification (TEC_ISO9001) is a mandatory requirement but has a INSUFFICIENT_EVIDENCE status."
+      },
+      {
+        "flag_type": "INVESTIGATION_ESCALATED",
+        "requirement_id": "LEG_GST",
+        "message": "Investigation for LEG_GST (Legal Name (GST)) escalated for human review."
+      },
+      {
+        "flag_type": "INVESTIGATION_ESCALATED",
+        "requirement_id": "LEG_PAN",
+        "message": "Investigation for LEG_PAN (Entity Name (PAN)) escalated for human review."
+      },
+      {
+        "flag_type": "INVESTIGATION_ESCALATED",
+        "requirement_id": "LEG_ITR",
+        "message": "Investigation for LEG_ITR (Assessment Years Filed) escalated for human review."
+      },
+      {
+        "flag_type": "SCORE_BELOW_THRESHOLD",
+        "requirement_id": "OVERALL",
+        "message": "Total score 50.0% is below minimum qualifying threshold (60.0%)."
+      }
+    ],
+    "critic_report": {
+      "decision": "VALID",
+      "checks_performed": [
+        {
+          "check": "Narrative correctly states the status of LEG_GST",
+          "result": "PASS",
+          "detail": "Narrative reports a CONTRADICTION for GST registration, matching the compliance result."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_PAN",
+          "result": "PASS",
+          "detail": "Narrative reports a CONTRADICTION for PAN verification, matching the compliance result."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_ITR",
+          "result": "PASS",
+          "detail": "Narrative reports a CONTRADICTION for Income Tax compliance, matching the compliance result."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_UDYAM",
+          "result": "PASS",
+          "detail": "Narrative reports PASS for Udyam registration, matching the compliance result."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_EPFO",
+          "result": "PASS",
+          "detail": "Narrative reports PASS for EPFO registration, matching the compliance result."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_ESIC",
+          "result": "PASS",
+          "detail": "Narrative reports PASS for ESIC registration, matching the compliance result."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_MCA21",
+          "result": "PASS",
+          "detail": "Narrative reports PASS for MCA21 registration, matching the compliance result."
+        },
+        {
+          "check": "Narrative correctly states the status of FIN_TURNOVER",
+          "result": "PASS",
+          "detail": "Narrative reports insufficient evidence for Financial Turnover, matching the compliance result."
+        },
+        {
+          "check": "Narrative correctly states the status of EXP_SIMILAR_PROJ",
+          "result": "PASS",
+          "detail": "Narrative reports insufficient evidence for Similar Project Experience, matching the compliance result."
+        },
+        {
+          "check": "Narrative correctly states the status of TEC_ISO9001",
+          "result": "PASS",
+          "detail": "Narrative reports insufficient evidence for ISO 9001 certification, matching the compliance result."
+        },
+        {
+          "check": "Numeric values (score and percentage) are accurate",
+          "result": "PASS",
+          "detail": "Narrative states Score: 20.0/40.0 (50.0%), which matches the ground\u2011truth scores."
+        },
+        {
+          "check": "No hallucinated facts or unsupported claims",
+          "result": "PASS",
+          "detail": "All claims in the narrative are supported by the structured compliance data."
+        },
+        {
+          "check": "No critical failures omitted",
+          "result": "PASS",
+          "detail": "All mandatory failures (GST, PAN, ITR, FIN_TURNOVER, EXP_SIMILAR_PROJ, TEC_ISO9001) are mentioned."
+        },
+        {
+          "check": "CONTRADICTION enforcement satisfied",
+          "result": "PASS",
+          "detail": "Presence of CONTRADICTION statuses leads to HOLD_FOR_VERIFICATION recommendation, which the narrative provides."
+        }
+      ],
+      "notes": "Narrative is factually grounded and accurate."
+    },
+    "executive_narrative": "Executive Evaluation Summary:\nBidder: Central India Metal Fabricators Pvt Ltd | Tender: TENDER-MOWR-2025-089\nOverall Verdict: HOLD FOR VERIFICATION | Score: 20.0/40.0 (50.0%)\n\nThe bidder Central India Metal Fabricators Pvt Ltd has been evaluated against the statutory and technical criteria for the tender TENDER-MOWR-2025-089. The overall score achieved is 20.0 out of a maximum of 40.0, corresponding to 50.0%. This falls below the mandatory qualifying threshold of 60.0%, and several mandatory requirements have been found in contradiction or lacking evidence. Consequently, the procurement committee is advised to hold the bid for verification.\n\nVerified Statutory Credentials: The bidder has successfully satisfied the following statutory requirements with verified portal status: Udyam (MSME) Registration (LEG_UDYAM), EPFO Registration (LEG_EPFO), ESIC Registration (LEG_ESIC), and MCA21 Company Registration (LEG_MCA21).\n\nCritical Contradictions & Portal Mismatches: Significant discrepancies have been identified in the bidder\u2019s submitted documents compared to central government registries. The GST registration (LEG_GST) lists the legal name as \u2018Sir Claude Fernandes\u2019 whereas the API records show \u2018Central India Metal Fabricators Pvt Ltd\u2019. The PAN verification (LEG_PAN) similarly shows a mismatch between the declared entity name \u2018MR CLAUDE FERNANDES\u2019 and the API record \u2018CENTRAL INDIA METAL FABRICATORS PRIVATE LIMITED\u2019. Income Tax Compliance (LEG_ITR) indicates that the bidder claims to have filed ITRs for three assessment years, yet the Income Tax portal and verification APIs report zero filings, with no supporting documentation provided.\n\nTechnical Shortfalls & Committee Recommendations: The bidder lacks sufficient evidence for several technical and financial criteria. Financial Turnover (FIN_TURNOVER) has no supporting evidence; Similar Project Experience (EXP_SIMILAR_PROJ) is unsupported; and ISO 9001 Certification (TEC_ISO9001) is absent. The committee is recommended to request the bidder to furnish audited financial statements for the last fiscal year, detailed project experience reports for comparable projects, and a copy of the ISO 9001 certificate or an affidavit explaining the absence. Additionally, a manual review of the GST, PAN, and ITR discrepancies is required, with escalation to the relevant authorities as indicated in the investigation reports."
+  }
+}

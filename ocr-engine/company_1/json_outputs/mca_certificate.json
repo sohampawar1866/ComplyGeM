@@ -1,0 +1,13 @@
+{
+    "document_id": "DOC-L07",
+    "document_type": "certificate_of_incorporation",
+    "ocr_type": "structured",
+    "filename": "mca_certificate.pdf",
+    "pages": 1,
+    "fields": {
+        "cin": "U28112MH2018PTC304123",
+        "company_name": "NAGPUR PRECISION TRADERS PVT LTD",
+        "company_status": "ACTIVE",
+        "incorporation_date": "28/08/2020"
+    }
+}

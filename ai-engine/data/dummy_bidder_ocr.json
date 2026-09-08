@@ -1,0 +1,137 @@
+{
+  "bidder_id": "BIDDER-2025-0042",
+  "bidder_name": "ABC Infrastructure Private Limited",
+  "tender_id": "TENDER-2025-INFRA-001",
+  "submission_date": "2025-10-10",
+  "documents": [
+    {
+      "document_id": "DOC-L01",
+      "document_type": "gst_certificate",
+      "ocr_type": "structured",
+      "filename": "GST_Registration_Certificate_ABC.pdf",
+      "pages": 2,
+      "fields": {
+        "gstin": "27AABCA1234R123",
+        "legal_name": "ABC Infrastructure Private Limited",
+        "trade_name": "ABC Infrastructure",
+        "registration_date": "2017-07-01",
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L02",
+      "document_type": "udyam_certificate",
+      "ocr_type": "structured",
+      "filename": "Udyam_Registration_Certificate_ABC.pdf",
+      "pages": 1,
+      "fields": {
+        "udyam_number": "UDYAM-MH-01-0012345",
+        "enterprise_name": "ABC Infrastructure Private Limited",
+        "enterprise_category": "Small",
+        "registration_date": "2020-09-15",
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L03",
+      "document_type": "pan_card",
+      "ocr_type": "structured",
+      "filename": "PAN_Card_ABC_Infrastructure.pdf",
+      "pages": 1,
+      "fields": {
+        "pan_number": "AABCA1234R",
+        "entity_name": "ABC Infrastructure Private Limited",
+        "entity_type": "Company"
+      }
+    },
+    {
+      "document_id": "DOC-L04",
+      "document_type": "epfo_certificate",
+      "ocr_type": "structured",
+      "filename": "EPFO_Registration_ABC.pdf",
+      "pages": 1,
+      "fields": {
+        "epfo_number": "PU/PUN/1234567/000",
+        "establishment_name": "ABC Infrastructure Private Limited",
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L05",
+      "document_type": "esic_certificate",
+      "ocr_type": "structured",
+      "filename": "ESIC_Registration_ABC.pdf",
+      "pages": 1,
+      "fields": {
+        "esic_number": "33000123450001001",
+        "employer_name": "ABC Infrastructure Private Limited",
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L06",
+      "document_type": "certificate_of_incorporation",
+      "ocr_type": "structured",
+      "filename": "MCA_Certificate_of_Incorporation_ABC.pdf",
+      "pages": 2,
+      "fields": {
+        "cin": "U45200MH2010PTC123456",
+        "company_name": "ABC Infrastructure Private Limited",
+        "company_status": "ACTIVE",
+        "incorporation_date": "2010-04-15"
+      }
+    },
+    {
+      "document_id": "DOC-L07",
+      "document_type": "itr_acknowledgement",
+      "ocr_type": "structured",
+      "filename": "ITR_Acknowledgement_AY2022_23.pdf",
+      "pages": 1,
+      "fields": {
+        "pan_number": "AABCA1234R",
+        "assessment_year": "AY2022-23",
+        "acknowledgement_number": "581440050221023",
+        "filing_date": "2022-10-15"
+      }
+    },
+    {
+      "document_id": "DOC-L08",
+      "document_type": "itr_acknowledgement",
+      "ocr_type": "structured",
+      "filename": "ITR_Acknowledgement_AY2023_24.pdf",
+      "pages": 1,
+      "fields": {
+        "pan_number": "AABCA1234R",
+        "assessment_year": "AY2023-24",
+        "acknowledgement_number": "698320150231024",
+        "filing_date": "2023-10-28"
+      }
+    },
+    {
+      "document_id": "DOC-L09",
+      "document_type": "itr_acknowledgement",
+      "ocr_type": "structured",
+      "filename": "ITR_Acknowledgement_AY2024_25.pdf",
+      "pages": 1,
+      "fields": {
+        "pan_number": "AABCA1234R",
+        "assessment_year": "AY2024-25",
+        "acknowledgement_number": "742510280241025",
+        "filing_date": "2024-07-31"
+      }
+    },
+    {
+      "document_id": "DOC-L10",
+      "document_type": "dpiit_certificate",
+      "ocr_type": "structured",
+      "filename": "DPIIT_Startup_India_Recognition_ABC.pdf",
+      "pages": 1,
+      "fields": {
+        "dpiit_recognition_number": "DIPP12345",
+        "entity_name": "ABC Infrastructure Private Limited",
+        "recognition_status": "RECOGNIZED",
+        "valid_until": "2027-03-14"
+      }
+    }
+  ]
+}

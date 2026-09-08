@@ -1,0 +1,13 @@
+{
+    "document_id": "DOC-L01",
+    "document_type": "bank_cheque",
+    "ocr_type": "structured",
+    "filename": "bank_cheque.pdf",
+    "pages": 1,
+    "fields": {
+        "bank_name": "Bank of Baroda",
+        "ifsc_code": "BARB0UDYNAG",
+        "account_number": "04290100012894",
+        "account_holder_name": "Shakti Engineering Works"
+    }
+}

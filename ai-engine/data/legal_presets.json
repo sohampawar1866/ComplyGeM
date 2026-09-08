@@ -1,0 +1,141 @@
+{
+  "version": "1.0",
+  "description": "Government-mandated legal requirement presets. Procurement officer selects applicable ones via frontend.",
+  "presets": [
+    {
+      "requirement_id": "LEG_GST",
+      "name": "Valid GST Registration",
+      "category": "legal",
+      "mandatory": true,
+      "weight": 10,
+      "required_documents": ["gst_certificate"],
+      "required_fields": ["gstin", "legal_name", "registration_date", "status"],
+      "conditions": {
+        "rule": "gst_status == ACTIVE and legal_name matches bidder_legal_name",
+        "verification": "gst_api",
+        "bid_submission_date": null
+      },
+      "description": "Bidder must possess a valid active GST registration. GSTIN and legal name must match government records."
+    },
+    {
+      "requirement_id": "LEG_UDYAM",
+      "name": "Udyam (MSME) Registration",
+      "category": "legal",
+      "mandatory": false,
+      "weight": 5,
+      "required_documents": ["udyam_certificate"],
+      "required_fields": ["udyam_number", "enterprise_name", "enterprise_category"],
+      "conditions": {
+        "rule": "udyam_registration is valid and enterprise_name matches bidder_name",
+        "verification": "udyam_api",
+        "bid_submission_date": null
+      },
+      "description": "If registered as MSME, bidder must possess a valid Udyam registration. Enterprise name must match legal name."
+    },
+    {
+      "requirement_id": "LEG_PAN",
+      "name": "PAN Verification",
+      "category": "legal",
+      "mandatory": true,
+      "weight": 5,
+      "required_documents": ["pan_card"],
+      "required_fields": ["pan_number", "entity_name"],
+      "conditions": {
+        "rule": "pan_number is valid and entity_name matches bidder_legal_name",
+        "verification": "income_tax_pan_api",
+        "bid_submission_date": null
+      },
+      "description": "Bidder must possess a valid PAN registered with the Income Tax Department. Entity name must match legal name."
+    },
+    {
+      "requirement_id": "LEG_EPFO",
+      "name": "EPFO Registration",
+      "category": "legal",
+      "mandatory": true,
+      "weight": 5,
+      "required_documents": ["epfo_certificate"],
+      "required_fields": ["epfo_number", "establishment_name"],
+      "conditions": {
+        "rule": "epfo_registration is valid and establishment_name matches bidder_name",
+        "verification": "epfo_api",
+        "bid_submission_date": null
+      },
+      "description": "Bidder must possess a valid EPFO registration with active compliance status."
+    },
+    {
+      "requirement_id": "LEG_ESIC",
+      "name": "ESIC Registration",
+      "category": "legal",
+      "mandatory": true,
+      "weight": 5,
+      "required_documents": ["esic_certificate"],
+      "required_fields": ["esic_number", "employer_name"],
+      "conditions": {
+        "rule": "esic_registration is valid wherever applicable",
+        "verification": "esic_api",
+        "bid_submission_date": null
+      },
+      "description": "Bidder must possess a valid ESIC registration wherever applicable."
+    },
+    {
+      "requirement_id": "LEG_ITR",
+      "name": "Income Tax Compliance (ITR Filing)",
+      "category": "legal",
+      "mandatory": true,
+      "weight": 5,
+      "required_documents": ["itr_acknowledgement"],
+      "required_fields": ["pan_number", "assessment_year", "itr_filing_status"],
+      "conditions": {
+        "rule": "itr_filing_status == FILED for last 3 assessment years",
+        "verification": "income_tax_itr_api",
+        "bid_submission_date": null
+      },
+      "description": "Bidder must have filed Income Tax Returns for the last 3 financial years. Verified via Income Tax portal."
+    },
+    {
+      "requirement_id": "LEG_MCA21",
+      "name": "MCA21 Company Registration",
+      "category": "legal",
+      "mandatory": true,
+      "weight": 5,
+      "required_documents": ["certificate_of_incorporation"],
+      "required_fields": ["cin", "company_name", "company_status"],
+      "conditions": {
+        "rule": "company_status == ACTIVE on MCA21 portal",
+        "verification": "mca21_api",
+        "bid_submission_date": null
+      },
+      "description": "Bidder must be a registered company on MCA21 with active status."
+    },
+    {
+      "requirement_id": "LEG_BLACKLIST",
+      "name": "Blacklisting / Debarment Check",
+      "category": "legal",
+      "mandatory": true,
+      "weight": 5,
+      "required_documents": [],
+      "required_fields": ["entity_name", "pan_number"],
+      "conditions": {
+        "rule": "is_blacklisted == false and is_debarred == false on GeM and government portals",
+        "verification": "gem_blacklist_api",
+        "bid_submission_date": null
+      },
+      "description": "Bidder must not be blacklisted or debarred on GeM portal or any government database."
+    },
+    {
+      "requirement_id": "LEG_STARTUP",
+      "name": "Startup India / DPIIT Recognition",
+      "category": "legal",
+      "mandatory": false,
+      "weight": 5,
+      "required_documents": ["dpiit_certificate"],
+      "required_fields": ["dpiit_recognition_number", "recognition_status", "entity_name"],
+      "conditions": {
+        "rule": "recognition_status == RECOGNIZED on DPIIT portal",
+        "verification": "dpiit_startup_api",
+        "bid_submission_date": null
+      },
+      "description": "Optional: If bidder is a DPIIT-recognized startup, additional benefits may apply under GeM Startup Runway."
+    }
+  ]
+}

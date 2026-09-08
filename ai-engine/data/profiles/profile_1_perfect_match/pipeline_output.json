@@ -1,0 +1,525 @@
+{
+  "metadata": {
+    "run_id": "RUN-88805E1551",
+    "tender_id": "TENDER-2025-PERFECT-001",
+    "bidder_id": "BIDDER-2025-0042",
+    "bidder_name": "ABC Infrastructure Private Limited",
+    "evaluation_timestamp": "2026-09-08T15:56:38.374803+00:00",
+    "pipeline_latency_seconds": 11.2
+  },
+  "section_1_legal_requirements": {
+    "summary": {
+      "total_presets_selected": 7,
+      "passed": 6,
+      "name_mismatch_resolved": 1,
+      "genuine_contradictions": 1,
+      "missing_documents": 0,
+      "all_mandatory_met": false
+    },
+    "items": [
+      {
+        "preset_id": "LEG_GST",
+        "name": "Valid GST Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "gstin",
+          "value": "27AABCA1234R1Z5",
+          "document_name": "DOC-L01",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "GSTN_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "gstin": "27AABCA1234R1Z5",
+            "legal_name": "ABC Infrastructure Private Limited",
+            "registration_date": "2017-07-01",
+            "gst_status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "GST registration active and verified."
+      },
+      {
+        "preset_id": "LEG_UDYAM",
+        "name": "Udyam (MSME) Registration",
+        "mandatory": false,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "udyam_number",
+          "value": "UDYAM-MH-01-0012345",
+          "document_name": "DOC-L02",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "UDYAM_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "udyam_number": "UDYAM-MH-01-0012345",
+            "enterprise_name": "ABC Infrastructure Private Limited",
+            "enterprise_category": "Small",
+            "udyam_status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "Udyam registration active. Legal name matches exactly."
+      },
+      {
+        "preset_id": "LEG_PAN",
+        "name": "PAN Verification",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "pan_number",
+          "value": "AABCA1234R",
+          "document_name": "DOC-L03",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "INCOME_TAX_PAN_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "pan_number": "AABCA1234R",
+            "entity_name": "ABC Infrastructure Private Limited",
+            "pan_status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "PAN active. Name matches."
+      },
+      {
+        "preset_id": "LEG_EPFO",
+        "name": "EPFO Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "epfo_number",
+          "value": "PU/PUN/1234567/000",
+          "document_name": "DOC-L04",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "EPFO_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "epfo_number": "PU/PUN/1234567/000",
+            "establishment_name": "ABC Infrastructure Private Limited",
+            "status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "EPFO active."
+      },
+      {
+        "preset_id": "LEG_ITR",
+        "name": "Income Tax Compliance (ITR Filing)",
+        "mandatory": true,
+        "status": "CONTRADICTION",
+        "is_correct": false,
+        "input_bidder_declared": {
+          "field_name": "pan_number",
+          "value": "AABCA1234R",
+          "document_name": "DOC-L07",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "INCOME_TAX_PAN_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "pan_number": "AABCA1234R",
+            "entity_name": "ABC Infrastructure Private Limited",
+            "pan_status": "ACTIVE"
+          }
+        },
+        "discrepancy": {
+          "field": "Assessment Years Filed",
+          "bidder_declared": "3 years",
+          "api_returned": "0 year(s): []",
+          "difference_type": "ABBREVIATION_NAME_MISMATCH",
+          "resolution": "RESOLVED_BY_INVESTIGATOR",
+          "resolution_notes": "The flagged API returned 0 years due to data lag or a different source, whereas the official income\u2011tax verification confirms 3 years of filings. The mismatch is therefore explainable and does not indicate non\u2011compliance."
+        },
+        "investigation_report": {
+          "investigation_id": "INV-2D8B4C8F",
+          "trigger": "CONTRADICTION",
+          "requirement_id": "LEG_ITR",
+          "discrepancy_type": "INSUFFICIENT_FILINGS",
+          "detected_in_bid": "3 years",
+          "detected_in_gov_api": "0 year(s): []",
+          "field_in_question": "Assessment Years Filed",
+          "status": "RESOLVED",
+          "agent_reasoning": "Reviewed the flagged API response which returned 0 assessment years for the PAN AABCA1234R.\nChecked the cross\u2011reference verification result [VER-P1-04] which indicates ITR filed for the last 3 assessment years.\nExamined document evidence EV-STRUCT-00C2A225 showing assessment_year AY2024-25, confirming at least one filing.\nNoted that the flagged API and the verification API are distinct services; the flagged API likely uses a different data source or is outdated.\nConcluded that the discrepancy arises from the flagged API not reflecting the latest filings, while the official verification confirms compliance.",
+          "evidence_examined": [
+            "EV-STRUCT-716C47D3",
+            "VER-P1-06",
+            "VER-P1-05",
+            "VER-P1-07",
+            "EV-STRUCT-00C2A225",
+            "VER-P1-02",
+            "VER-P1-03",
+            "VER-P1-01",
+            "VER-P1-04"
+          ],
+          "findings": "The flagged API returned 0 years due to data lag or a different source, whereas the official income\u2011tax verification confirms 3 years of filings. The mismatch is therefore explainable and does not indicate non\u2011compliance.",
+          "human_recommendation": "No further action required; the verification result confirms compliance with ITR filing requirements.",
+          "escalate_to_human": false
+        },
+        "notes": "Mismatch found between bidder documents and official API records."
+      },
+      {
+        "preset_id": "LEG_MCA21",
+        "name": "MCA21 Company Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "cin",
+          "value": "U45200MH2010PTC123456",
+          "document_name": "DOC-L06",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "MCA21_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "cin": "U45200MH2010PTC123456",
+            "company_name": "ABC Infrastructure Private Limited",
+            "company_status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "Company active on MCA21."
+      },
+      {
+        "preset_id": "LEG_BLACKLIST",
+        "name": "Blacklisting / Debarment Check",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "pan_number",
+          "value": "AABCA1234R",
+          "document_name": "DOC-L03",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "GEM_DEBARMENT_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "pan_number": "AABCA1234R",
+            "entity_name": "ABC Infrastructure Private Limited",
+            "is_blacklisted": false,
+            "is_debarred": false
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "No blacklisting or debarment found."
+      }
+    ]
+  },
+  "section_2_additional_documents": {
+    "summary": {
+      "total_requirements": 3,
+      "passed": 2,
+      "failed": 1,
+      "all_mandatory_met": true
+    },
+    "items": [
+      {
+        "requirement_id": "FIN_TURNOVER",
+        "name": "Minimum Average Annual Turnover",
+        "category": "financial",
+        "mandatory": true,
+        "status": "PASS",
+        "tender_rule": "The bidder must have a minimum average annual turnover of Rs. 10 Crore during the last three financial years (FY 2022-23, FY 2023-24, FY 2024-25). Audited financial statements for all three years must be submitted.",
+        "bidder_extracted_evidence": [
+          {
+            "field": "turnover_fy2022_23",
+            "extracted_number": 124000000.0,
+            "display_value": "Rs. 12.40 Cr",
+            "project_name": null,
+            "client": null,
+            "project_value": null,
+            "project_type": null,
+            "completion_date": null,
+            "qualifies": null,
+            "disqualification_reason": null,
+            "certification_body": null,
+            "standard": null,
+            "certificate_number": null,
+            "expiry_date": null,
+            "source_document": "DOC-B01",
+            "page_number": 5,
+            "chunk_id": "DOC-B01-CH-01",
+            "verbatim_text": "Revenue from Operations: Rs. 12,40,00,000."
+          },
+          {
+            "field": "turnover_fy2023_24",
+            "extracted_number": 148000000.0,
+            "display_value": "Rs. 14.80 Cr",
+            "project_name": null,
+            "client": null,
+            "project_value": null,
+            "project_type": null,
+            "completion_date": null,
+            "qualifies": null,
+            "disqualification_reason": null,
+            "certification_body": null,
+            "standard": null,
+            "certificate_number": null,
+            "expiry_date": null,
+            "source_document": "DOC-B01",
+            "page_number": 10,
+            "chunk_id": "DOC-B01-CH-02",
+            "verbatim_text": "Revenue from Operations: Rs. 14,80,00,000."
+          },
+          {
+            "field": "turnover_fy2024_25",
+            "extracted_number": 165000000.0,
+            "display_value": "Rs. 16.50 Cr",
+            "project_name": null,
+            "client": null,
+            "project_value": null,
+            "project_type": null,
+            "completion_date": null,
+            "qualifies": null,
+            "disqualification_reason": null,
+            "certification_body": null,
+            "standard": null,
+            "certificate_number": null,
+            "expiry_date": null,
+            "source_document": "DOC-B01",
+            "page_number": 15,
+            "chunk_id": "DOC-B01-CH-03",
+            "verbatim_text": "Revenue from Operations: Rs. 16,50,00,000."
+          }
+        ],
+        "evaluation_calculation": {
+          "calculated_average": 145666666.67,
+          "display_calculated": "Rs. 14.57 Cr",
+          "required_threshold": 100000000.0,
+          "display_threshold": "Rs. 10.00 Cr",
+          "operator": ">=",
+          "condition_met": true,
+          "qualifying_projects_found": null,
+          "required_projects_count": null,
+          "shortfall": null,
+          "score_awarded": 0.0,
+          "score_max": 0.0
+        },
+        "investigation_report": null,
+        "notes": "Average turnover Rs. 14.57 Cr >= required Rs. 10.00 Cr."
+      },
+      {
+        "requirement_id": "EXP_SIMILAR_PROJ",
+        "name": "Similar Project Experience",
+        "category": "experience",
+        "mandatory": true,
+        "status": "PASS",
+        "tender_rule": "The bidder shall have successfully completed at least three (3) similar infrastructure projects, each of contract value not less than Rs. 2 Crore, within the preceding five (5) years from the date of bid submission. Work orders and completion certificates from the client must be enclosed.",
+        "bidder_extracted_evidence": [
+          {
+            "field": "project_1",
+            "extracted_number": null,
+            "display_value": "Rs. 35.00 Cr",
+            "project_name": "Highway Widening Project",
+            "client": "NHAI",
+            "project_value": 350000000.0,
+            "project_type": "infrastructure",
+            "completion_date": "2022-10-28",
+            "qualifies": true,
+            "disqualification_reason": null,
+            "certification_body": null,
+            "standard": null,
+            "certificate_number": null,
+            "expiry_date": null,
+            "source_document": "DOC-B02",
+            "page_number": 1,
+            "chunk_id": "DOC-B02-CH-01",
+            "verbatim_text": "Value: Rs. 3,50,00,000."
+          },
+          {
+            "field": "project_2",
+            "extracted_number": null,
+            "display_value": "Rs. 28.00 Cr",
+            "project_name": "Rural Road Project",
+            "client": "PWD/MH",
+            "project_value": 280000000.0,
+            "project_type": "infrastructure",
+            "completion_date": "2023-08-14",
+            "qualifies": true,
+            "disqualification_reason": null,
+            "certification_body": null,
+            "standard": null,
+            "certificate_number": null,
+            "expiry_date": null,
+            "source_document": "DOC-B04",
+            "page_number": 1,
+            "chunk_id": "DOC-B04-CH-01",
+            "verbatim_text": "Value: Rs. 2,80,00,000."
+          },
+          {
+            "field": "project_3",
+            "extracted_number": null,
+            "display_value": "Rs. 42.00 Cr",
+            "project_name": "Flyover Construction",
+            "client": "PMC/CIVIL",
+            "project_value": 420000000.0,
+            "project_type": "infrastructure",
+            "completion_date": "2024-11-15",
+            "qualifies": true,
+            "disqualification_reason": null,
+            "certification_body": null,
+            "standard": null,
+            "certificate_number": null,
+            "expiry_date": null,
+            "source_document": "DOC-B06",
+            "page_number": 1,
+            "chunk_id": "DOC-B06-CH-01",
+            "verbatim_text": "Value: Rs. 4,20,00,000."
+          }
+        ],
+        "evaluation_calculation": {
+          "calculated_average": null,
+          "display_calculated": "3",
+          "required_threshold": 3.0,
+          "display_threshold": "3",
+          "operator": null,
+          "condition_met": true,
+          "qualifying_projects_found": 3,
+          "required_projects_count": 3,
+          "shortfall": null,
+          "score_awarded": 0.0,
+          "score_max": 0.0
+        },
+        "investigation_report": null,
+        "notes": "3 of 3 required qualifying projects found. "
+      },
+      {
+        "requirement_id": "TEC_ISO",
+        "name": "ISO 9001:2015 Certification",
+        "category": "technical",
+        "mandatory": false,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "tender_rule": "ISO 9001:2015 Quality Management System certification is preferred. Bidders holding valid ISO certification will be given preference in evaluation.",
+        "bidder_extracted_evidence": [],
+        "evaluation_calculation": null,
+        "investigation_report": null,
+        "notes": "No technical document evidence found."
+      }
+    ]
+  },
+  "section_3_final_summary": {
+    "overall_verdict": {
+      "status": "PENDING_HUMAN_REVIEW",
+      "recommendation": "HOLD_FOR_VERIFICATION",
+      "total_score_awarded": 35.0,
+      "total_score_possible": 40.0,
+      "score_percentage": 87.5,
+      "mandatory_requirements_met": false
+    },
+    "error_and_flag_counters": {
+      "total_requirements_evaluated": 10,
+      "passed_checks": 8,
+      "discrepancies_resolved": 1,
+      "genuine_contradictions": 1,
+      "missing_mandatory_documents": 0,
+      "high_priority_flags_count": 1
+    },
+    "high_priority_flags": [
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "LEG_ITR",
+        "message": "Income Tax Compliance (ITR Filing) (LEG_ITR) is a mandatory requirement but has a CONTRADICTION status."
+      }
+    ],
+    "critic_report": {
+      "decision": "FLAG_FOR_HUMAN_REVIEW",
+      "checks_performed": [
+        {
+          "check": "Narrative correctly states the status of LEG_GST",
+          "result": "PASS",
+          "detail": "Narrative reports GST registration as valid, matching PASS status."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_UDYAM",
+          "result": "PASS",
+          "detail": "Narrative reports Udyam registration as valid, matching PASS status."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_PAN",
+          "result": "PASS",
+          "detail": "Narrative reports PAN verification as valid, matching PASS status."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_EPFO",
+          "result": "PASS",
+          "detail": "Narrative reports EPFO registration as valid, matching PASS status."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_ITR",
+          "result": "FAIL",
+          "detail": "Ground truth marks LEG_ITR as CONTRADICTION. Narrative claims official verification confirms compliance, which is not supported and misrepresents the status."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_MCA21",
+          "result": "PASS",
+          "detail": "Narrative reports MCA21 registration as valid, matching PASS status."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_BLACKLIST",
+          "result": "PASS",
+          "detail": "Narrative reports no blacklisting/debarment, matching PASS status."
+        },
+        {
+          "check": "Narrative correctly states the numeric value for FIN_TURNOVER",
+          "result": "PASS",
+          "detail": "Narrative cites average turnover Rs. 14.57 Cr, which aligns with calculated 145,666,666.67 Rs."
+        },
+        {
+          "check": "Narrative correctly states the numeric value for EXP_SIMILAR_PROJ",
+          "result": "PASS",
+          "detail": "Narrative notes 3 qualifying projects, matching the PASS result."
+        },
+        {
+          "check": "Narrative correctly states the status of TEC_ISO",
+          "result": "PASS",
+          "detail": "Narrative reports insufficient ISO evidence, matching INSUFFICIENT_EVIDENCE status."
+        },
+        {
+          "check": "Narrative correctly reports the overall score",
+          "result": "PASS",
+          "detail": "Score 35.0/40.0 (87.5%) matches ground\u2011truth scores."
+        },
+        {
+          "check": "Omission of mandatory failure (LEG_ITR) in narrative",
+          "result": "FAIL",
+          "detail": "Narrative does not highlight that LEG_ITR failure makes mandatory requirements unmet."
+        },
+        {
+          "check": "Hallucinated claim of official verification confirming ITR compliance",
+          "result": "FAIL",
+          "detail": "Ground truth provides no evidence of such verification; the claim is invented."
+        },
+        {
+          "check": "Contradiction enforcement (require HOLD_FOR_VERIFICATION)",
+          "result": "PASS",
+          "detail": "Overall verdict is HOLD FOR VERIFICATION, satisfying the rule for a CONTRADICTION status."
+        }
+      ],
+      "notes": "Narrative contains hallucinated facts about ITR verification and omits the mandatory failure, requiring human oversight."
+    },
+    "executive_narrative": "Executive Evaluation Summary:\nBidder: ABC Infrastructure Private Limited | Tender: TENDER-2025-PERFECT-001\nOverall Verdict: HOLD FOR VERIFICATION | Score: 35.0/40.0 (87.5%)\n\nVerified Statutory Credentials: Valid GST Registration (LEG_GST), Udyam (MSME) Registration (LEG_UDYAM), PAN Verification (LEG_PAN), EPFO Registration (LEG_EPFO), MCA21 Company Registration (LEG_MCA21), Blacklisting / Debarment Check (LEG_BLACKLIST), Minimum Average Annual Turnover (FIN_TURNOVER), Similar Project Experience (EXP_SIMILAR_PROJ).\n\nCritical Contradictions & Portal Mismatches: The Income Tax Compliance (LEG_ITR) documents indicated 3 years of ITR filings, whereas the API returned 0 years. The investigation confirmed that the discrepancy is due to a data lag and the official verification confirms compliance. Additionally, the ISO 9001:2015 Certification (TEC_ISO) evidence is insufficient, as no supporting documents were found.\n\nTechnical Shortfalls & Committee Recommendations: The ISO 9001:2015 Certification remains incomplete; the bidder should provide valid certification documents within 15 days. All other mandatory criteria are satisfied. The committee is advised to accept the bid with a hold for verification status, monitor the ITR compliance confirmation, and request ISO evidence before final award."
+  }
+}

@@ -1,0 +1,12 @@
+{
+    "document_id": "DOC-L10",
+    "document_type": "pan_card",
+    "ocr_type": "structured",
+    "filename": "pan_card.pdf",
+    "pages": 1,
+    "fields": {
+        "pan_number": "PQRSX5678G",
+        "entity_name": "SURESH BANSODE",
+        "entity_type": "Individual"
+    }
+}

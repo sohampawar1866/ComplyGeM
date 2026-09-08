@@ -1,0 +1,14 @@
+{
+    "document_id": "DOC-L11",
+    "document_type": "udyam_certificate",
+    "ocr_type": "structured",
+    "filename": "udyam_certificate.pdf",
+    "pages": 2,
+    "fields": {
+        "udyam_number": "UDYAM-MH-33-0011234",
+        "enterprise_name": "NAGPUR PRECISION TRADERS PVT LTD",
+        "enterprise_category": "Micro",
+        "registration_date": "02/10/2021",
+        "status": "ACTIVE"
+    }
+}

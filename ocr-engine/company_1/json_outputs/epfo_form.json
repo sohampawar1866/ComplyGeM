@@ -1,0 +1,12 @@
+{
+    "document_id": "DOC-L03",
+    "document_type": "epfo_certificate",
+    "ocr_type": "structured",
+    "filename": "epfo_form.pdf",
+    "pages": 1,
+    "fields": {
+        "epfo_number": "MH/NGP/0098234",
+        "establishment_name": "RAJESH DESHMUKH",
+        "status": "ACTIVE"
+    }
+}

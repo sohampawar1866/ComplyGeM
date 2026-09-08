@@ -57,5 +57,11 @@ yarn-debug.log*
 yarn-error.log*
 .DS_Store
 Thumbs.db
+# Virtualenvs & Archives
+*venv*/
+.venv/
+ai-engine/.env
+archive/
+
 .vscode/
 .idea/

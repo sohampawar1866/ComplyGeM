@@ -1,0 +1,17 @@
+{
+    "document_id": "DOC-L06",
+    "document_type": "itr_acknowledgement",
+    "ocr_type": "structured",
+    "filename": "itr_acknowledgement.pdf",
+    "pages": 1,
+    "fields": {
+        "pan_number": "ABCDE1234F",
+        "assessment_year": "AY2025-26",
+        "assessment_years_filed": [
+            "2025-26"
+        ],
+        "filing_status": "FILED",
+        "acknowledgement_number": "987654321012345",
+        "filing_date": null
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "document_id": "DOC-L04",
+    "document_type": "esic_certificate",
+    "ocr_type": "structured",
+    "filename": "esic_certificate.pdf",
+    "pages": 1,
+    "fields": {
+        "esic_number": "9890123488",
+        "employer_name": "Shakti Engineering Works",
+        "status": "ACTIVE"
+    }
+}

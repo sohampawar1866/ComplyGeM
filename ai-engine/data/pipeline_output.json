@@ -1,0 +1,594 @@
+{
+  "run_id": "RUN-D18998F61D",
+  "tender_id": "TENDER-2025-INFRA-001",
+  "bidder_id": "BIDDER-2025-0042",
+  "bidder_name": "ABC Infrastructure Private Limited",
+  "run_timestamp": "2026-09-07T13:57:37.654822+00:00",
+  "requirement_summary": [
+    {
+      "requirement_id": "LEG_GST",
+      "name": "Valid GST Registration",
+      "category": "legal",
+      "mandatory": true,
+      "status": "PASS",
+      "score_awarded": 10.0,
+      "score_max": 10.0,
+      "evidence_count": 0,
+      "verification_api": "gst_api",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "GST registration active. Returns filed regularly.",
+      "needs_human_review": false
+    },
+    {
+      "requirement_id": "LEG_UDYAM",
+      "name": "Udyam (MSME) Registration",
+      "category": "legal",
+      "mandatory": false,
+      "status": "PASS",
+      "score_awarded": 5.0,
+      "score_max": 5.0,
+      "evidence_count": 0,
+      "verification_api": "udyam_api",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "Udyam registration active. Name uses abbreviated form.",
+      "needs_human_review": false
+    },
+    {
+      "requirement_id": "LEG_PAN",
+      "name": "PAN Verification",
+      "category": "legal",
+      "mandatory": true,
+      "status": "VERIFICATION_UNAVAILABLE",
+      "score_awarded": 0.0,
+      "score_max": 5.0,
+      "evidence_count": 0,
+      "verification_api": "income_tax_pan_api",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "No verification result found for keyword: income_tax_pan_api",
+      "needs_human_review": true
+    },
+    {
+      "requirement_id": "LEG_EPFO",
+      "name": "EPFO Registration",
+      "category": "legal",
+      "mandatory": true,
+      "status": "PASS",
+      "score_awarded": 5.0,
+      "score_max": 5.0,
+      "evidence_count": 0,
+      "verification_api": "epfo_api",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "EPFO active. Name uses abbreviated form.",
+      "needs_human_review": false
+    },
+    {
+      "requirement_id": "LEG_ESIC",
+      "name": "ESIC Registration",
+      "category": "legal",
+      "mandatory": true,
+      "status": "VERIFICATION_UNAVAILABLE",
+      "score_awarded": 0.0,
+      "score_max": 5.0,
+      "evidence_count": 0,
+      "verification_api": "esic_api",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "Verification API unavailable: ESIC_GOV_API. Cannot treat as VERIFIED.",
+      "needs_human_review": true
+    },
+    {
+      "requirement_id": "LEG_ITR",
+      "name": "Income Tax Compliance (ITR Filing)",
+      "category": "legal",
+      "mandatory": true,
+      "status": "VERIFICATION_UNAVAILABLE",
+      "score_awarded": 0.0,
+      "score_max": 5.0,
+      "evidence_count": 0,
+      "verification_api": "income_tax_itr_api",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "No verification result found for keyword: income_tax_itr_api",
+      "needs_human_review": true
+    },
+    {
+      "requirement_id": "LEG_MCA21",
+      "name": "MCA21 Company Registration",
+      "category": "legal",
+      "mandatory": true,
+      "status": "PASS",
+      "score_awarded": 5.0,
+      "score_max": 5.0,
+      "evidence_count": 0,
+      "verification_api": "mca21_api",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "Company registered and active on MCA21.",
+      "needs_human_review": false
+    },
+    {
+      "requirement_id": "LEG_BLACKLIST",
+      "name": "Blacklisting / Debarment Check",
+      "category": "legal",
+      "mandatory": true,
+      "status": "PASS",
+      "score_awarded": 5.0,
+      "score_max": 5.0,
+      "evidence_count": 0,
+      "verification_api": "gem_blacklist_api",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "Entity not found in any blacklist or debarment database. Clear.",
+      "needs_human_review": false
+    },
+    {
+      "requirement_id": "LEG_STARTUP",
+      "name": "Startup India / DPIIT Recognition",
+      "category": "legal",
+      "mandatory": false,
+      "status": "VERIFICATION_UNAVAILABLE",
+      "score_awarded": 0.0,
+      "score_max": 5.0,
+      "evidence_count": 0,
+      "verification_api": "dpiit_startup_api",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "No verification result found for keyword: dpiit_startup_api",
+      "needs_human_review": true
+    },
+    {
+      "requirement_id": "FIN_TURNOVER",
+      "name": "Minimum Average Annual Turnover",
+      "category": "financial",
+      "mandatory": true,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "score_awarded": 0.0,
+      "score_max": 0.0,
+      "evidence_count": 0,
+      "verification_api": null,
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "No financial evidence found in bidder documents.",
+      "needs_human_review": false
+    },
+    {
+      "requirement_id": "EXP_SIMILAR_PROJ",
+      "name": "Similar Infrastructure Project Experience",
+      "category": "experience",
+      "mandatory": true,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "score_awarded": 0.0,
+      "score_max": 0.0,
+      "evidence_count": 0,
+      "verification_api": "client_certificate",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "No project experience evidence found.",
+      "needs_human_review": false
+    },
+    {
+      "requirement_id": "TEC_ISO9001",
+      "name": "ISO 9001:2015 Certification Preference",
+      "category": "technical",
+      "mandatory": false,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "score_awarded": 0.0,
+      "score_max": 0.0,
+      "evidence_count": 0,
+      "verification_api": "preference",
+      "bidder_declared": null,
+      "api_returned": null,
+      "notes": "No technical document evidence found.",
+      "needs_human_review": false
+    }
+  ],
+  "evidence_retrieved": [],
+  "compliance_results": [
+    {
+      "requirement_id": "LEG_GST",
+      "requirement_name": "Valid GST Registration",
+      "status": "PASS",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": "VER-001",
+      "api_status": "SUCCESS",
+      "discrepancy": null,
+      "notes": "GST registration active. Returns filed regularly."
+    },
+    {
+      "requirement_id": "LEG_UDYAM",
+      "requirement_name": "Udyam (MSME) Registration",
+      "status": "PASS",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": "VER-002",
+      "api_status": "SUCCESS",
+      "discrepancy": null,
+      "notes": "Udyam registration active. Name uses abbreviated form."
+    },
+    {
+      "requirement_id": "LEG_PAN",
+      "requirement_name": "PAN Verification",
+      "status": "VERIFICATION_UNAVAILABLE",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": null,
+      "api_status": null,
+      "discrepancy": null,
+      "notes": "No verification result found for keyword: income_tax_pan_api"
+    },
+    {
+      "requirement_id": "LEG_EPFO",
+      "requirement_name": "EPFO Registration",
+      "status": "PASS",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": "VER-007",
+      "api_status": "SUCCESS",
+      "discrepancy": null,
+      "notes": "EPFO active. Name uses abbreviated form."
+    },
+    {
+      "requirement_id": "LEG_ESIC",
+      "requirement_name": "ESIC Registration",
+      "status": "VERIFICATION_UNAVAILABLE",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": "VER-008",
+      "api_status": "API_UNAVAILABLE",
+      "discrepancy": null,
+      "notes": "Verification API unavailable: ESIC_GOV_API. Cannot treat as VERIFIED."
+    },
+    {
+      "requirement_id": "LEG_ITR",
+      "requirement_name": "Income Tax Compliance (ITR Filing)",
+      "status": "VERIFICATION_UNAVAILABLE",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": null,
+      "api_status": null,
+      "discrepancy": null,
+      "notes": "No verification result found for keyword: income_tax_itr_api"
+    },
+    {
+      "requirement_id": "LEG_MCA21",
+      "requirement_name": "MCA21 Company Registration",
+      "status": "PASS",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": "VER-005",
+      "api_status": "SUCCESS",
+      "discrepancy": null,
+      "notes": "Company registered and active on MCA21."
+    },
+    {
+      "requirement_id": "LEG_BLACKLIST",
+      "requirement_name": "Blacklisting / Debarment Check",
+      "status": "PASS",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": "VER-009",
+      "api_status": "SUCCESS",
+      "discrepancy": null,
+      "notes": "Entity not found in any blacklist or debarment database. Clear."
+    },
+    {
+      "requirement_id": "LEG_STARTUP",
+      "requirement_name": "Startup India / DPIIT Recognition",
+      "status": "VERIFICATION_UNAVAILABLE",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": null,
+      "api_status": null,
+      "discrepancy": null,
+      "notes": "No verification result found for keyword: dpiit_startup_api"
+    },
+    {
+      "requirement_id": "FIN_TURNOVER",
+      "requirement_name": "Minimum Average Annual Turnover",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": null,
+      "api_status": null,
+      "discrepancy": null,
+      "notes": "No financial evidence found in bidder documents."
+    },
+    {
+      "requirement_id": "EXP_SIMILAR_PROJ",
+      "requirement_name": "Similar Infrastructure Project Experience",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": null,
+      "api_status": null,
+      "discrepancy": null,
+      "notes": "No project experience evidence found."
+    },
+    {
+      "requirement_id": "TEC_ISO9001",
+      "requirement_name": "ISO 9001:2015 Certification Preference",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "calculated_value": null,
+      "threshold": null,
+      "calculation_detail": null,
+      "evidence_ids": [],
+      "verification_id": null,
+      "api_status": null,
+      "discrepancy": null,
+      "notes": "No technical document evidence found."
+    }
+  ],
+  "investigation_reports": [],
+  "score_report": {
+    "total_score": 30.0,
+    "max_score": 30.0,
+    "score_percentage": 100.0,
+    "breakdown": [
+      {
+        "requirement_id": "LEG_GST",
+        "weight": 10.0,
+        "score": 10.0,
+        "status": "PASS",
+        "reason": "Full score \u2014 GST registration active. Returns filed regularly."
+      },
+      {
+        "requirement_id": "LEG_UDYAM",
+        "weight": 5.0,
+        "score": 5.0,
+        "status": "PASS",
+        "reason": "Full score \u2014 Udyam registration active. Name uses abbreviated form."
+      },
+      {
+        "requirement_id": "LEG_PAN",
+        "weight": 5.0,
+        "score": 0.0,
+        "status": "VERIFICATION_UNAVAILABLE",
+        "reason": "Excluded from scoring \u2014 pending manual verification."
+      },
+      {
+        "requirement_id": "LEG_EPFO",
+        "weight": 5.0,
+        "score": 5.0,
+        "status": "PASS",
+        "reason": "Full score \u2014 EPFO active. Name uses abbreviated form."
+      },
+      {
+        "requirement_id": "LEG_ESIC",
+        "weight": 5.0,
+        "score": 0.0,
+        "status": "VERIFICATION_UNAVAILABLE",
+        "reason": "Excluded from scoring \u2014 pending manual verification."
+      },
+      {
+        "requirement_id": "LEG_ITR",
+        "weight": 5.0,
+        "score": 0.0,
+        "status": "VERIFICATION_UNAVAILABLE",
+        "reason": "Excluded from scoring \u2014 pending manual verification."
+      },
+      {
+        "requirement_id": "LEG_MCA21",
+        "weight": 5.0,
+        "score": 5.0,
+        "status": "PASS",
+        "reason": "Full score \u2014 Company registered and active on MCA21."
+      },
+      {
+        "requirement_id": "LEG_BLACKLIST",
+        "weight": 5.0,
+        "score": 5.0,
+        "status": "PASS",
+        "reason": "Full score \u2014 Entity not found in any blacklist or debarment database. Clear."
+      },
+      {
+        "requirement_id": "LEG_STARTUP",
+        "weight": 5.0,
+        "score": 0.0,
+        "status": "VERIFICATION_UNAVAILABLE",
+        "reason": "Excluded from scoring \u2014 pending manual verification."
+      },
+      {
+        "requirement_id": "FIN_TURNOVER",
+        "weight": 0.0,
+        "score": 0.0,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "reason": "Zero score \u2014 insufficient evidence. No financial evidence found in bidder documents."
+      },
+      {
+        "requirement_id": "EXP_SIMILAR_PROJ",
+        "weight": 0.0,
+        "score": 0.0,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "reason": "Zero score \u2014 insufficient evidence. No project experience evidence found."
+      },
+      {
+        "requirement_id": "TEC_ISO9001",
+        "weight": 0.0,
+        "score": 0.0,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "reason": "Zero score \u2014 insufficient evidence. No technical document evidence found."
+      }
+    ],
+    "mandatory_requirements_met": false,
+    "mandatory_fail_reasons": [
+      "FIN_TURNOVER (Minimum Average Annual Turnover): INSUFFICIENT_EVIDENCE \u2014 No financial evidence found in bidder documents.",
+      "EXP_SIMILAR_PROJ (Similar Infrastructure Project Experience): INSUFFICIENT_EVIDENCE \u2014 No project experience evidence found."
+    ]
+  },
+  "recommendation": {
+    "recommendation_id": "REC-E150811D",
+    "generated_by": "RecommendationLLM",
+    "narrative": "LEG_GST (Valid GST Registration) PASS - verification succeeded. LEG_UDYAM (Udyam Registration) PASS - verification succeeded. LEG_PAN (PAN Verification) VERIFICATION_UNAVAILABLE - no verification result found. LEG_EPFO (EPFO Registration) PASS - verification succeeded. LEG_ESIC (ESIC Registration) VERIFICATION_UNAVAILABLE - verification API unavailable. LEG_ITR (Income Tax Compliance) VERIFICATION_UNAVAILABLE - no verification result found. LEG_MCA21 (MCA21 Company Registration) PASS - verification succeeded. LEG_BLACKLIST (Blacklisting / Debarment Check) PASS - verification succeeded. LEG_STARTUP (Startup India / DPIIT Recognition) VERIFICATION_UNAVAILABLE - no verification result found. FIN_TURNOVER (Minimum Average Annual Turnover) INSUFFICIENT_EVIDENCE - no financial evidence found. EXP_SIMILAR_PROJ (Similar Infrastructure Project Experience) INSUFFICIENT_EVIDENCE - no project experience evidence found. TEC_ISO9001 (ISO 9001:2015 Certification Preference) INSUFFICIENT_EVIDENCE - no technical document evidence found. Overall score is 100.0%.",
+    "structured_flags": [
+      {
+        "flag": "MANUAL_VERIFICATION_NEEDED",
+        "requirement_id": "LEG_PAN",
+        "detail": "Verification unavailable for LEG_PAN (PAN Verification)."
+      },
+      {
+        "flag": "MANUAL_VERIFICATION_NEEDED",
+        "requirement_id": "LEG_ESIC",
+        "detail": "Verification unavailable for LEG_ESIC (ESIC Registration) due to API_UNAVAILABLE."
+      },
+      {
+        "flag": "MANUAL_VERIFICATION_NEEDED",
+        "requirement_id": "LEG_ITR",
+        "detail": "Verification unavailable for LEG_ITR (Income Tax Compliance)."
+      },
+      {
+        "flag": "MANUAL_VERIFICATION_NEEDED",
+        "requirement_id": "LEG_STARTUP",
+        "detail": "Verification unavailable for LEG_STARTUP (Startup India / DPIIT Recognition)."
+      },
+      {
+        "flag": "MANUAL_VERIFICATION_NEEDED",
+        "requirement_id": "FIN_TURNOVER",
+        "detail": "Verification unavailable for FIN_TURNOVER (Minimum Average Annual Turnover) \u2013 insufficient evidence."
+      },
+      {
+        "flag": "MANUAL_VERIFICATION_NEEDED",
+        "requirement_id": "EXP_SIMILAR_PROJ",
+        "detail": "Verification unavailable for EXP_SIMILAR_PROJ (Similar Infrastructure Project Experience) \u2013 insufficient evidence."
+      },
+      {
+        "flag": "MANUAL_VERIFICATION_NEEDED",
+        "requirement_id": "TEC_ISO9001",
+        "detail": "Verification unavailable for TEC_ISO9001 (ISO 9001:2015 Certification Preference) \u2013 insufficient evidence."
+      }
+    ],
+    "overall_assessment": "REFER_TO_EVALUATOR"
+  },
+  "critic_decision": {
+    "decision": "VALID",
+    "checks_performed": [
+      {
+        "check": "Narrative correctly states the status of LEG_GST",
+        "result": "PASS",
+        "detail": "Narrative states PASS, matching compliance result PASS."
+      },
+      {
+        "check": "Narrative correctly states the status of LEG_UDYAM",
+        "result": "PASS",
+        "detail": "Narrative states PASS, matching compliance result PASS."
+      },
+      {
+        "check": "Narrative correctly states the status of LEG_PAN",
+        "result": "PASS",
+        "detail": "Narrative states VERIFICATION_UNAVAILABLE, matching compliance result VERIFICATION_UNAVAILABLE."
+      },
+      {
+        "check": "Narrative correctly states the status of LEG_EPFO",
+        "result": "PASS",
+        "detail": "Narrative states PASS, matching compliance result PASS."
+      },
+      {
+        "check": "Narrative correctly states the status of LEG_ESIC",
+        "result": "PASS",
+        "detail": "Narrative states VERIFICATION_UNAVAILABLE, matching compliance result VERIFICATION_UNAVAILABLE."
+      },
+      {
+        "check": "Narrative correctly states the status of LEG_ITR",
+        "result": "PASS",
+        "detail": "Narrative states VERIFICATION_UNAVAILABLE, matching compliance result VERIFICATION_UNAVAILABLE."
+      },
+      {
+        "check": "Narrative correctly states the status of LEG_MCA21",
+        "result": "PASS",
+        "detail": "Narrative states PASS, matching compliance result PASS."
+      },
+      {
+        "check": "Narrative correctly states the status of LEG_BLACKLIST",
+        "result": "PASS",
+        "detail": "Narrative states PASS, matching compliance result PASS."
+      },
+      {
+        "check": "Narrative correctly states the status of LEG_STARTUP",
+        "result": "PASS",
+        "detail": "Narrative states VERIFICATION_UNAVAILABLE, matching compliance result VERIFICATION_UNAVAILABLE."
+      },
+      {
+        "check": "Narrative correctly states the status of FIN_TURNOVER",
+        "result": "PASS",
+        "detail": "Narrative states INSUFFICIENT_EVIDENCE, matching compliance result INSUFFICIENT_EVIDENCE."
+      },
+      {
+        "check": "Narrative correctly states the status of EXP_SIMILAR_PROJ",
+        "result": "PASS",
+        "detail": "Narrative states INSUFFICIENT_EVIDENCE, matching compliance result INSUFFICIENT_EVIDENCE."
+      },
+      {
+        "check": "Narrative correctly states the status of TEC_ISO9001",
+        "result": "PASS",
+        "detail": "Narrative states INSUFFICIENT_EVIDENCE, matching compliance result INSUFFICIENT_EVIDENCE."
+      },
+      {
+        "check": "Numeric values accurate",
+        "result": "PASS",
+        "detail": "Overall score reported as 100.0% matches ground\u2011truth score 100.0%."
+      },
+      {
+        "check": "No hallucinated facts",
+        "result": "PASS",
+        "detail": "All claims are supported by the structured compliance data."
+      },
+      {
+        "check": "No critical omissions",
+        "result": "PASS",
+        "detail": "All mandatory failures (FIN_TURNOVER, EXP_SIMILAR_PROJ) are mentioned."
+      },
+      {
+        "check": "Overall assessment appropriate",
+        "result": "PASS",
+        "detail": "Narrative recommends REFER_TO_EVALUATOR, which aligns with mandatory failures present."
+      },
+      {
+        "check": "No citation errors",
+        "result": "PASS",
+        "detail": "All requirement IDs referenced correctly."
+      },
+      {
+        "check": "No CONTRADICTION requirement without HOLD_FOR_VERIFICATION",
+        "result": "PASS",
+        "detail": "No requirement has status CONTRADICTION."
+      }
+    ],
+    "notes": "Narrative is factually grounded and accurate."
+  },
+  "final_status": "PENDING_HUMAN_REVIEW",
+  "review_required_reasons": [
+    "FIN_TURNOVER (Minimum Average Annual Turnover): INSUFFICIENT_EVIDENCE \u2014 No financial evidence found in bidder documents.",
+    "EXP_SIMILAR_PROJ (Similar Infrastructure Project Experience): INSUFFICIENT_EVIDENCE \u2014 No project experience evidence found.",
+    "LEG_PAN: Manual verification required -- No verification result found for keyword: income_tax_pan_api",
+    "LEG_ESIC: Manual verification required -- Verification API unavailable: ESIC_GOV_API. Cannot treat as VERIFIED.",
+    "LEG_ITR: Manual verification required -- No verification result found for keyword: income_tax_itr_api",
+    "LEG_STARTUP: Manual verification required -- No verification result found for keyword: dpiit_startup_api"
+  ],
+  "pipeline_audit_log": []
+}

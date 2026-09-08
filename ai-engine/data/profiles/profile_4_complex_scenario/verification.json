@@ -1,0 +1,99 @@
+{
+  "verifications": [
+    {
+      "verification_id": "VER-P4-01",
+      "type": "gst_verification",
+      "api": "GSTN_GOV_API",
+      "identifier": "27AABCA1234R1Z5",
+      "status": "SUCCESS",
+      "api_response": {
+        "gstin": "27AABCA1234R1Z5",
+        "legal_name": "ABC Infrastructure Private Limited",
+        "registration_date": "2017-07-01",
+        "gst_status": "ACTIVE"
+      },
+      "notes": "GST registration active and verified."
+    },
+    {
+      "verification_id": "VER-P4-02",
+      "type": "udyam_verification",
+      "api": "UDYAM_GOV_API",
+      "identifier": "UDYAM-MH-01-0012345",
+      "status": "SUCCESS",
+      "api_response": {
+        "udyam_number": "UDYAM-MH-01-0012345",
+        "enterprise_name": "ABC Infrastructure Private Limited",
+        "enterprise_category": "Medium",
+        "udyam_status": "ACTIVE"
+      },
+      "notes": "Udyam registration active. Legal name matches exactly."
+    },
+    {
+      "verification_id": "VER-P4-03",
+      "type": "pan_verification",
+      "api": "INCOME_TAX_PAN_API",
+      "identifier": "AABCA1234R",
+      "status": "SUCCESS",
+      "api_response": {
+        "pan_number": "AABCA1234R",
+        "entity_name": "ABC INFRASTRUCTURE PVT LTD",
+        "pan_status": "ACTIVE"
+      },
+      "notes": "PAN active. Name variation detected."
+    },
+    {
+      "verification_id": "VER-P4-04",
+      "type": "income_tax_verification",
+      "api": "INCOME_TAX_RETURN_API",
+      "identifier": "AABCA1234R",
+      "status": "SUCCESS",
+      "api_response": {
+        "pan_number": "AABCA1234R",
+        "itr_filing_status": "NOT_FILED",
+        "assessment_years_filed": [],
+        "compliance_status": "NON_COMPLIANT"
+      },
+      "notes": "No ITR filings found for assessment years."
+    },
+    {
+      "verification_id": "VER-P4-05",
+      "type": "mca21_verification",
+      "api": "MCA21_GOV_API",
+      "identifier": "U45200MH2010PTC123456",
+      "status": "SUCCESS",
+      "api_response": {
+        "cin": "U45200MH2010PTC123456",
+        "company_name": "ABC Infrastructure Private Limited",
+        "company_status": "ACTIVE",
+        "incorporation_date": "2010-04-15"
+      },
+      "notes": "Company active on MCA21."
+    },
+    {
+      "verification_id": "VER-P4-06",
+      "type": "epfo_verification",
+      "api": "EPFO_GOV_API",
+      "identifier": "PU/PUN/1234567/000",
+      "status": "SUCCESS",
+      "api_response": {
+        "epfo_code": "PU/PUN/1234567/000",
+        "establishment_name": "ABC Infrastructure Private Limited",
+        "epfo_status": "ACTIVE"
+      },
+      "notes": "EPFO active."
+    },
+    {
+      "verification_id": "VER-P4-07",
+      "type": "gem_blacklist_verification",
+      "api": "GEM_BLACKLIST_API",
+      "identifier": "AABCA1234R",
+      "status": "SUCCESS",
+      "api_response": {
+        "pan_number": "AABCA1234R",
+        "is_blacklisted": false,
+        "debarred": false
+      },
+      "notes": "No blacklisting or debarment found."
+    }
+  ]
+}

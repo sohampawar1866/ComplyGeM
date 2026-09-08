@@ -1,0 +1,151 @@
+{
+  "bidder_id": "BIDDER-2025-company_1",
+  "bidder_name": "Nagpur Precision Traders Pvt Ltd",
+  "tender_id": "TENDER-MOWR-2025-089",
+  "submission_date": "2026-09-08",
+  "documents": [
+    {
+      "document_id": "DOC-L01",
+      "document_type": "bank_cheque",
+      "ocr_type": "structured",
+      "filename": "bank_cheque.pdf",
+      "pages": 1,
+      "fields": {
+        "bank_name": "State Bank of India",
+        "ifsc_code": "SBIN0004123",
+        "account_number": "392019482710",
+        "account_holder_name": "Nagpur Precision Traders Pvt Ltd"
+      }
+    },
+    {
+      "document_id": "DOC-L02",
+      "document_type": "bis_license",
+      "ocr_type": "structured",
+      "filename": "bis_license.pdf",
+      "pages": 1,
+      "fields": {
+        "licence_number": "CM/L-7800123410",
+        "standard_number": null,
+        "issuing_body": "Bureau of Indian Standards"
+      }
+    },
+    {
+      "document_id": "DOC-L03",
+      "document_type": "epfo_certificate",
+      "ocr_type": "structured",
+      "filename": "epfo_form.pdf",
+      "pages": 1,
+      "fields": {
+        "epfo_number": "MH/NGP/0098234",
+        "establishment_name": "RAJESH DESHMUKH",
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L04",
+      "document_type": "esic_certificate",
+      "ocr_type": "structured",
+      "filename": "esic_certificate.pdf",
+      "pages": 1,
+      "fields": {
+        "esic_number": "52000170240000911",
+        "employer_name": "Nagpur Precision Traders Pvt Ltd",
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L05",
+      "document_type": "gst_certificate",
+      "ocr_type": "structured",
+      "filename": "gst_certificate.pdf",
+      "pages": 3,
+      "fields": {
+        "gstin": "27ABCDE1234F1Z5",
+        "legal_name": "Nagpur Precision Traders Pvt Ltd",
+        "trade_name": "Nagpur Precision Traders",
+        "registration_date": "16/03/2021",
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L06",
+      "document_type": "itr_acknowledgement",
+      "ocr_type": "structured",
+      "filename": "itr_acknowledgement.pdf",
+      "pages": 1,
+      "fields": {
+        "pan_number": "ABCDE1234F",
+        "assessment_year": "AY2025-26",
+        "assessment_years_filed": [
+          "2025-26"
+        ],
+        "filing_status": "FILED",
+        "acknowledgement_number": "987654321012345",
+        "filing_date": null
+      }
+    },
+    {
+      "document_id": "DOC-L07",
+      "document_type": "certificate_of_incorporation",
+      "ocr_type": "structured",
+      "filename": "mca_certificate.pdf",
+      "pages": 1,
+      "fields": {
+        "cin": "U28112MH2018PTC304123",
+        "company_name": "NAGPUR PRECISION TRADERS PVT LTD",
+        "company_status": "ACTIVE",
+        "incorporation_date": "28/08/2020"
+      }
+    },
+    {
+      "document_id": "DOC-L08",
+      "document_type": "mii_declaration",
+      "ocr_type": "structured",
+      "filename": "mii_declaration.pdf",
+      "pages": 1,
+      "fields": {
+        "local_content_percentage": "78%",
+        "supplier_category": "Class-I Local Supplier (Local Content >= 50%)",
+        "deponent_name": "Rajesh Deshmukh (Managing Director)"
+      }
+    },
+    {
+      "document_id": "DOC-L09",
+      "document_type": "oem_authorization",
+      "ocr_type": "structured",
+      "filename": "oem_authorization.pdf",
+      "pages": 1,
+      "fields": {
+        "oem_name": "BHARAT HEAVY ENGINEERING CORP (OEM DIVISION)",
+        "authorized_partner": null,
+        "validity": "31st December 2026 or completion of contract"
+      }
+    },
+    {
+      "document_id": "DOC-L10",
+      "document_type": "pan_card",
+      "ocr_type": "structured",
+      "filename": "pan_card.pdf",
+      "pages": 1,
+      "fields": {
+        "pan_number": "ABCDE1234F",
+        "entity_name": "RAJESH DESHMUKH",
+        "entity_type": "Individual"
+      }
+    },
+    {
+      "document_id": "DOC-L11",
+      "document_type": "udyam_certificate",
+      "ocr_type": "structured",
+      "filename": "udyam_certificate.pdf",
+      "pages": 2,
+      "fields": {
+        "udyam_number": "UDYAM-MH-33-0011234",
+        "enterprise_name": "NAGPUR PRECISION TRADERS PVT LTD",
+        "enterprise_category": "Micro",
+        "registration_date": "02/10/2021",
+        "status": "ACTIVE"
+      }
+    }
+  ]
+}

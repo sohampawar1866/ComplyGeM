@@ -1,0 +1,200 @@
+{
+  "bidder_id": "BIDDER-2025-0042",
+  "bidder_name": "ABC Infrastructure Private Limited",
+  "tender_id": "TENDER-2025-PERFECT-001",
+  "submission_date": "2025-10-10",
+  "documents": [
+    {
+      "document_id": "DOC-L01",
+      "document_type": "gst_certificate",
+      "ocr_type": "structured",
+      "filename": "GST_Registration_Certificate_ABC.pdf",
+      "pages": 1,
+      "fields": {
+        "gstin": "27AABCA1234R1Z5",
+        "legal_name": "ABC Infrastructure Private Limited",
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L02",
+      "document_type": "udyam_certificate",
+      "ocr_type": "structured",
+      "filename": "Udyam_Registration_Certificate_ABC.pdf",
+      "pages": 1,
+      "fields": {
+        "udyam_number": "UDYAM-MH-01-0012345",
+        "enterprise_name": "ABC Infrastructure Private Limited",
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L03",
+      "document_type": "pan_card",
+      "ocr_type": "structured",
+      "filename": "PAN_Card_ABC.pdf",
+      "pages": 1,
+      "fields": {
+        "pan_number": "AABCA1234R",
+        "entity_name": "ABC Infrastructure Private Limited"
+      }
+    },
+    {
+      "document_id": "DOC-L04",
+      "document_type": "epfo_certificate",
+      "ocr_type": "structured",
+      "filename": "EPFO_Registration_ABC.pdf",
+      "pages": 1,
+      "fields": {
+        "epfo_number": "PU/PUN/1234567/000",
+        "establishment_name": "ABC Infrastructure Private Limited",
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L06",
+      "document_type": "certificate_of_incorporation",
+      "ocr_type": "structured",
+      "filename": "MCA_Certificate_ABC.pdf",
+      "pages": 1,
+      "fields": {
+        "cin": "U45200MH2010PTC123456",
+        "company_name": "ABC Infrastructure Private Limited",
+        "company_status": "ACTIVE"
+      }
+    },
+    {
+      "document_id": "DOC-L07",
+      "document_type": "itr_acknowledgement",
+      "ocr_type": "structured",
+      "filename": "ITR_AY2024_25.pdf",
+      "pages": 1,
+      "fields": {
+        "pan_number": "AABCA1234R",
+        "assessment_year": "AY2024-25"
+      }
+    },
+    {
+      "document_id": "DOC-B00",
+      "document_type": "bid_proposal",
+      "ocr_type": "raw",
+      "filename": "ABC_Technical_Bid.pdf",
+      "pages": 5,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B00-CH-01",
+          "page": 1,
+          "text": "ABC Infrastructure Private Limited. GSTIN: 27AABCA1234R1Z5. PAN: AABCA1234R. EPFO: PU/PUN/1234567/000. Udyam: UDYAM-MH-01-0012345."
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B01",
+      "document_type": "audited_financial_statements",
+      "ocr_type": "raw",
+      "filename": "ABC_Audited_FS_FY2023_25.pdf",
+      "pages": 15,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B01-CH-01",
+          "page": 5,
+          "text": "STATEMENT OF PROFIT AND LOSS. FY 2022-23. Revenue from Operations: Rs. 12,40,00,000."
+        },
+        {
+          "chunk_id": "DOC-B01-CH-02",
+          "page": 10,
+          "text": "STATEMENT OF PROFIT AND LOSS. FY 2023-24. Revenue from Operations: Rs. 14,80,00,000."
+        },
+        {
+          "chunk_id": "DOC-B01-CH-03",
+          "page": 15,
+          "text": "STATEMENT OF PROFIT AND LOSS. FY 2024-25. Revenue from Operations: Rs. 16,50,00,000."
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B02",
+      "document_type": "work_order",
+      "ocr_type": "raw",
+      "filename": "NHAI_WorkOrder_1.pdf",
+      "pages": 2,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B02-CH-01",
+          "page": 1,
+          "text": "WORK ORDER. NHAI/WO/2021/0887. Date: 12-March-2021. Issued to ABC Infrastructure Private Limited. Highway Widening Project. Value: Rs. 3,50,00,000."
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B03",
+      "document_type": "completion_certificate",
+      "ocr_type": "raw",
+      "filename": "NHAI_CompletionCert_1.pdf",
+      "pages": 1,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B03-CH-01",
+          "page": 1,
+          "text": "COMPLETION CERTIFICATE. ABC Infrastructure Private Limited completed Highway Widening Project. Value: Rs. 3,50,00,000. Date of Completion: 28-October-2022."
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B04",
+      "document_type": "work_order",
+      "ocr_type": "raw",
+      "filename": "PWD_WorkOrder_2.pdf",
+      "pages": 2,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B04-CH-01",
+          "page": 1,
+          "text": "WORK ORDER. PWD/MH/2022/345. Date: 05-July-2022. Issued to ABC Infrastructure Private Limited. Rural Road Project. Value: Rs. 2,80,00,000."
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B05",
+      "document_type": "completion_certificate",
+      "ocr_type": "raw",
+      "filename": "PWD_CompletionCert_2.pdf",
+      "pages": 1,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B05-CH-01",
+          "page": 1,
+          "text": "COMPLETION CERTIFICATE. ABC Infrastructure Private Limited completed Rural Road Project. Value: Rs. 2,80,00,000. Date of Completion: 14-August-2023."
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B06",
+      "document_type": "work_order",
+      "ocr_type": "raw",
+      "filename": "PMC_WorkOrder_3.pdf",
+      "pages": 2,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B06-CH-01",
+          "page": 1,
+          "text": "WORK ORDER. PMC/CIVIL/2023/112. Date: 10-January-2023. Issued to ABC Infrastructure Private Limited. Flyover Construction. Value: Rs. 4,20,00,000."
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B07",
+      "document_type": "completion_certificate",
+      "ocr_type": "raw",
+      "filename": "PMC_CompletionCert_3.pdf",
+      "pages": 1,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B07-CH-01",
+          "page": 1,
+          "text": "COMPLETION CERTIFICATE. ABC Infrastructure Private Limited completed Flyover Construction. Value: Rs. 4,20,00,000. Date of Completion: 15-November-2024."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "verifications": [
+    {
+      "verification_id": "VER-001",
+      "type": "gst_verification",
+      "api": "GSTN_GOV_API",
+      "identifier": "27AABCA1234R1Z5",
+      "status": "SUCCESS",
+      "api_response": {
+        "gstin": "27AABCA1234R1Z5",
+        "legal_name": "ABC Infrastructure Private Limited",
+        "trade_name": "ABC Infrastructure",
+        "registration_date": "2017-07-01",
+        "gst_status": "ACTIVE",
+        "taxpayer_type": "Regular",
+        "state": "Maharashtra",
+        "last_return_filed": "2025-08-20",
+        "return_filing_status": "REGULAR"
+      },
+      "notes": "GST registration active. Returns filed regularly."
+    },
+    {
+      "verification_id": "VER-002",
+      "type": "udyam_verification",
+      "api": "UDYAM_GOV_API",
+      "identifier": "UDYAM-MH-01-0012345",
+      "status": "SUCCESS",
+      "api_response": {
+        "udyam_number": "UDYAM-MH-01-0012345",
+        "enterprise_name": "ABC Infra Pvt Ltd",
+        "enterprise_category": "Small",
+        "major_activity": "Construction",
+        "registration_date": "2020-09-15",
+        "udyam_status": "ACTIVE"
+      },
+      "notes": "Udyam registration active. Name uses abbreviated form."
+    },
+    {
+      "verification_id": "VER-003",
+      "type": "pan_verification",
+      "api": "INCOME_TAX_PAN_API",
+      "identifier": "AABCA1234R",
+      "status": "SUCCESS",
+      "api_response": {
+        "pan_number": "AABCA1234R",
+        "entity_name": "ABC Infrastructure Private Limited",
+        "pan_status": "ACTIVE",
+        "entity_type": "Company"
+      },
+      "notes": "PAN active and valid. Entity name matches."
+    },
+    {
+      "verification_id": "VER-004",
+      "type": "income_tax_verification",
+      "api": "INCOME_TAX_RETURN_API",
+      "identifier": "AABCA1234R",
+      "status": "SUCCESS",
+      "api_response": {
+        "pan_number": "AABCA1234R",
+        "itr_filing_status": "FILED",
+        "assessment_years_filed": ["AY2022-23", "AY2023-24", "AY2024-25"],
+        "last_filed_date": "2025-07-31",
+        "compliance_status": "COMPLIANT"
+      },
+      "notes": "ITR filed for last 3 assessment years. Compliant."
+    },
+    {
+      "verification_id": "VER-005",
+      "type": "mca21_verification",
+      "api": "MCA21_GOV_API",
+      "identifier": "U45200MH2010PTC123456",
+      "status": "SUCCESS",
+      "api_response": {
+        "cin": "U45200MH2010PTC123456",
+        "company_name": "ABC Infrastructure Private Limited",
+        "company_status": "ACTIVE",
+        "incorporation_date": "2010-04-15",
+        "registered_state": "Maharashtra",
+        "company_category": "Private"
+      },
+      "notes": "Company registered and active on MCA21."
+    },
+    {
+      "verification_id": "VER-006",
+      "type": "iso_certification",
+      "api": "QUALITY_COUNCIL_API",
+      "identifier": "ISO-MH-2022-9001-4567",
+      "status": "MANUAL_REVIEW",
+      "api_response": null,
+      "notes": "ISO certificates require manual document inspection. Cannot verify programmatically."
+    },
+    {
+      "verification_id": "VER-007",
+      "type": "epfo_verification",
+      "api": "EPFO_GOV_API",
+      "identifier": "PU/PUN/1234567/000",
+      "status": "SUCCESS",
+      "api_response": {
+        "epfo_number": "PU/PUN/1234567/000",
+        "establishment_name": "ABC INFRA",
+        "employees_covered": 142,
+        "last_ecr_filed": "2025-09-01",
+        "status": "ACTIVE"
+      },
+      "notes": "EPFO active. Name uses abbreviated form."
+    },
+    {
+      "verification_id": "VER-008",
+      "type": "esic_verification",
+      "api": "ESIC_GOV_API",
+      "identifier": "33000123450001001",
+      "status": "API_UNAVAILABLE",
+      "api_response": null,
+      "notes": "ESIC API is currently down for maintenance. Cannot auto-verify."
+    },
+    {
+      "verification_id": "VER-009",
+      "type": "gem_blacklist_verification",
+      "api": "GEM_DEBARMENT_API",
+      "identifier": "AABCA1234R",
+      "status": "SUCCESS",
+      "api_response": {
+        "pan_number": "AABCA1234R",
+        "entity_name": "ABC Infrastructure Private Limited",
+        "is_blacklisted": false,
+        "is_debarred": false,
+        "blacklist_databases_checked": ["GeM", "CVC", "MCA21", "CBI"],
+        "last_checked": "2025-10-10"
+      },
+      "notes": "Entity not found in any blacklist or debarment database. Clear."
+    },
+    {
+      "verification_id": "VER-010",
+      "type": "startup_india_verification",
+      "api": "DPIIT_STARTUP_INDIA_API",
+      "identifier": "DIPP12345",
+      "status": "SUCCESS",
+      "api_response": {
+        "dpiit_recognition_number": "DIPP12345",
+        "entity_name": "ABC Infrastructure Private Limited",
+        "recognition_status": "RECOGNIZED",
+        "recognition_date": "2022-03-15",
+        "valid_until": "2027-03-14",
+        "sector": "Infrastructure"
+      },
+      "notes": "DPIIT Startup India recognition active. Optional benefit applies."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+    "document_id": "DOC-L11",
+    "document_type": "udyam_certificate",
+    "ocr_type": "structured",
+    "filename": "udyam_certificate.pdf",
+    "pages": 2,
+    "fields": {
+        "udyam_number": "UDYAM-MH-33-0044120",
+        "enterprise_name": "CLAUD FERNANDEZ",
+        "enterprise_category": "Micro",
+        "registration_date": "02/11/2019",
+        "status": "ACTIVE"
+    }
+}

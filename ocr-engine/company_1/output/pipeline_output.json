@@ -1,0 +1,400 @@
+{
+  "metadata": {
+    "run_id": "RUN-B95C6BAC43",
+    "tender_id": "TENDER-MOWR-2025-089",
+    "bidder_id": "BIDDER-2025-company_1",
+    "bidder_name": "Nagpur Precision Traders Pvt Ltd",
+    "evaluation_timestamp": "2026-09-08T14:01:55.442162+00:00",
+    "pipeline_latency_seconds": 10.27
+  },
+  "section_1_legal_requirements": {
+    "summary": {
+      "total_presets_selected": 6,
+      "passed": 3,
+      "name_mismatch_resolved": 0,
+      "genuine_contradictions": 2,
+      "missing_documents": 0,
+      "all_mandatory_met": false
+    },
+    "items": [
+      {
+        "preset_id": "LEG_GST",
+        "name": "Valid GST Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "gstin",
+          "value": "27ABCDE1234F1Z5",
+          "document_name": "DOC-L05",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "GSTN_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "gstin": "27ABCDE1234F1Z5",
+            "legal_name": "Nagpur Precision Traders Pvt Ltd",
+            "registration_date": "16/03/2021",
+            "gst_status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "GST registration active on GSTN portal."
+      },
+      {
+        "preset_id": "LEG_PAN",
+        "name": "PAN Verification",
+        "mandatory": true,
+        "status": "CONTRADICTION",
+        "is_correct": false,
+        "input_bidder_declared": {
+          "field_name": "pan_number",
+          "value": "ABCDE1234F",
+          "document_name": "DOC-L10",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "INCOME_TAX_PAN_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "pan_number": "ABCDE1234F",
+            "entity_name": "NAGPUR PRECISION TRADERS PRIVATE LIMITED",
+            "pan_status": "ACTIVE"
+          }
+        },
+        "discrepancy": {
+          "field": "Entity Name (PAN)",
+          "bidder_declared": "RAJESH DESHMUKH",
+          "api_returned": "NAGPUR PRECISION TRADERS PRIVATE LIMITED",
+          "difference_type": "GENUINE_DATA_CONTRADICTION",
+          "resolution": "ESCALATE_TO_OFFICER",
+          "resolution_notes": "The PAN number belongs to the company NAGPUR PRECISION TRADERS PRIVATE LIMITED, whereas the bidder documents list an individual name RAJESH DESHMUKH. This indicates the bidder is using a company PAN incorrectly or has provided incorrect entity details. The discrepancy cannot be resolved by simple abbreviation or typo correction."
+        },
+        "investigation_report": {
+          "investigation_id": "INV-C27B1EE4",
+          "trigger": "CONTRADICTION",
+          "requirement_id": "LEG_PAN",
+          "discrepancy_type": "NAME_MISMATCH",
+          "detected_in_bid": "RAJESH DESHMUKH",
+          "detected_in_gov_api": "NAGPUR PRECISION TRADERS PRIVATE LIMITED",
+          "field_in_question": "Entity Name (PAN)",
+          "status": "ESCALATE",
+          "agent_reasoning": "Extracted PAN number 'ABCDE1234F' from EV-STRUCT-2F992E8E with 0.99 confidence.\nExtracted entity name 'RAJESH DESHMUKH' from EV-STRUCT-AE3ED8C2 with 0.99 confidence.\nQueried INCOME_TAX_PAN_API for PAN 'ABCDE1234F' and received entity name 'NAGPUR PRECISION TRADERS PRIVATE LIMITED' and status 'ACTIVE'.\nCompared the API entity name with the bidder declared name and found a direct mismatch. The PAN belongs to a registered company, not an individual.",
+          "evidence_examined": [
+            "VER-OCR-06",
+            "VER-OCR-07",
+            "EV-STRUCT-AE3ED8C2",
+            "VER-OCR-02",
+            "VER-OCR-05",
+            "VER-OCR-01",
+            "VER-OCR-04",
+            "EV-STRUCT-2F992E8E",
+            "VER-OCR-03"
+          ],
+          "findings": "The PAN number belongs to the company NAGPUR PRECISION TRADERS PRIVATE LIMITED, whereas the bidder documents list an individual name RAJESH DESHMUKH. This indicates the bidder is using a company PAN incorrectly or has provided incorrect entity details. The discrepancy cannot be resolved by simple abbreviation or typo correction.",
+          "human_recommendation": "Request the bidder to provide an official document (e.g., company registration certificate, authorized signatory list, or affidavit) confirming that RAJESH DESHMUKH is the authorized representative of NAGPUR PRECISION TRADERS PRIVATE LIMITED, or alternatively provide the correct individual PAN if the bidder is a private individual. Verify the authenticity of the provided documents before proceeding.",
+          "escalate_to_human": true
+        },
+        "notes": "Mismatch found between bidder documents and official API records."
+      },
+      {
+        "preset_id": "LEG_EPFO",
+        "name": "EPFO Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "epfo_number",
+          "value": "MH/NGP/0098234",
+          "document_name": "DOC-L03",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "EPFO_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "establishment_code": "MH/NGP/0098234",
+            "establishment_name": "RAJESH DESHMUKH",
+            "status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "EPFO establishment registered and active."
+      },
+      {
+        "preset_id": "LEG_ESIC",
+        "name": "ESIC Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "esic_number",
+          "value": "52000170240000911",
+          "document_name": "DOC-L04",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "ESIC_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "employer_code": "52000170240000911",
+            "employer_name": "Nagpur Precision Traders Pvt Ltd",
+            "status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "ESIC employer code active on portal."
+      },
+      {
+        "preset_id": "LEG_ITR",
+        "name": "Income Tax Compliance (ITR Filing)",
+        "mandatory": true,
+        "status": "CONTRADICTION",
+        "is_correct": false,
+        "input_bidder_declared": {
+          "field_name": "pan_number",
+          "value": "ABCDE1234F",
+          "document_name": "DOC-L06",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "INCOME_TAX_PAN_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "pan_number": "ABCDE1234F",
+            "entity_name": "NAGPUR PRECISION TRADERS PRIVATE LIMITED",
+            "pan_status": "ACTIVE"
+          }
+        },
+        "discrepancy": {
+          "field": "Assessment Years Filed",
+          "bidder_declared": "3 years",
+          "api_returned": "0 year(s): []",
+          "difference_type": "GENUINE_DATA_CONTRADICTION",
+          "resolution": "ESCALATE_TO_OFFICER",
+          "resolution_notes": "The bidder claims 3 years of ITR filings, but the Income Tax portal shows zero filings. Document evidence indicates at least one assessment year (AY2025-26), but the portal does not reflect it. This inconsistency suggests either incomplete filings, delayed updates, or potential misreporting."
+        },
+        "investigation_report": {
+          "investigation_id": "INV-9A26FF37",
+          "trigger": "CONTRADICTION",
+          "requirement_id": "LEG_ITR",
+          "discrepancy_type": "INSUFFICIENT_FILINGS",
+          "detected_in_bid": "3 years",
+          "detected_in_gov_api": "0 year(s): []",
+          "field_in_question": "Assessment Years Filed",
+          "status": "ESCALATE",
+          "agent_reasoning": "Reviewed bidder's declaration of 3 assessment years filed.\nChecked Income Tax PAN API response: PAN active, no ITR filings recorded.\nExamined document EV-STRUCT-C2D08A11: assessment_year AY2025-26 present, indicating at least one filing year.\nNoted that the API returned 0 filings, conflicting with the document evidence.\nCross-checked other verification results: all other verifications succeeded, but income_tax_verification indicates no ITR filings.\nDetermined that the discrepancy likely arises from missing or incomplete ITR filings on the official portal.",
+          "evidence_examined": [
+            "VER-OCR-06",
+            "VER-OCR-07",
+            "VER-OCR-02",
+            "VER-OCR-05",
+            "VER-OCR-01",
+            "EV-STRUCT-F0591D15",
+            "EV-STRUCT-C2D08A11",
+            "VER-OCR-04",
+            "VER-OCR-03"
+          ],
+          "findings": "The bidder claims 3 years of ITR filings, but the Income Tax portal shows zero filings. Document evidence indicates at least one assessment year (AY2025-26), but the portal does not reflect it. This inconsistency suggests either incomplete filings, delayed updates, or potential misreporting.",
+          "human_recommendation": "Request the bidder to provide certified copies of ITR returns for the last 3 assessment years, or an affidavit confirming filings. Verify with the Income Tax Department if the filings are pending or have been omitted. Escalate to compliance team for further investigation.",
+          "escalate_to_human": true
+        },
+        "notes": "Mismatch found between bidder documents and official API records."
+      },
+      {
+        "preset_id": "LEG_STARTUP",
+        "name": "Startup India / DPIIT Recognition",
+        "mandatory": false,
+        "status": "VERIFICATION_UNAVAILABLE",
+        "is_correct": false,
+        "input_bidder_declared": null,
+        "output_gov_api": null,
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "No verification result found for keyword: dpiit_startup_api"
+      }
+    ]
+  },
+  "section_2_additional_documents": {
+    "summary": {
+      "total_requirements": 3,
+      "passed": 0,
+      "failed": 3,
+      "all_mandatory_met": false
+    },
+    "items": [
+      {
+        "requirement_id": "FIN_TURNOVER",
+        "name": "Financial Turnover",
+        "category": "financial",
+        "mandatory": true,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "tender_rule": "The bidder must have achieved a minimum average annual financial turnover of Rs. 10.00 Crore during the last three financial years (FY 2022-23, FY 2023-24, and FY 2024-25). Audited financial balance sheets and profit & loss statements certified by a practicing Chartered Accountant must be enclosed.",
+        "bidder_extracted_evidence": [],
+        "evaluation_calculation": null,
+        "investigation_report": null,
+        "notes": "No financial evidence found in bidder documents."
+      },
+      {
+        "requirement_id": "EXP_SIMILAR_PROJ",
+        "name": "Similar Project Experience",
+        "category": "experience",
+        "mandatory": true,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "tender_rule": "The bidder shall have successfully executed and completed at least three (3) similar infrastructure projects, each having a contract value of not less than Rs. 2.00 Crore, during the preceding five (5) years ending on the bid submission date. Work completion certificates issued by the client authority must be submitted.",
+        "bidder_extracted_evidence": [],
+        "evaluation_calculation": null,
+        "investigation_report": null,
+        "notes": "No project experience evidence found."
+      },
+      {
+        "requirement_id": "TEC_ISO9001",
+        "name": "Technical Quality Certification",
+        "category": "technical",
+        "mandatory": true,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "tender_rule": "The bidder should possess a valid ISO 9001:2015 Quality Management System certification from an accredited certification agency.",
+        "bidder_extracted_evidence": [],
+        "evaluation_calculation": null,
+        "investigation_report": null,
+        "notes": "No technical document evidence found."
+      }
+    ]
+  },
+  "section_3_final_summary": {
+    "overall_verdict": {
+      "status": "PENDING_HUMAN_REVIEW",
+      "recommendation": "HOLD_FOR_VERIFICATION",
+      "total_score_awarded": 20.0,
+      "total_score_possible": 30.0,
+      "score_percentage": 66.67,
+      "mandatory_requirements_met": false
+    },
+    "error_and_flag_counters": {
+      "total_requirements_evaluated": 9,
+      "passed_checks": 3,
+      "discrepancies_resolved": 0,
+      "genuine_contradictions": 2,
+      "missing_mandatory_documents": 3,
+      "high_priority_flags_count": 8
+    },
+    "high_priority_flags": [
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "LEG_PAN",
+        "message": "PAN Verification (LEG_PAN) is a mandatory requirement but has a CONTRADICTION status."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "LEG_ITR",
+        "message": "Income Tax Compliance (ITR Filing) (LEG_ITR) is a mandatory requirement but has a CONTRADICTION status."
+      },
+      {
+        "flag_type": "MANUAL_VERIFICATION_NEEDED",
+        "requirement_id": "LEG_STARTUP",
+        "message": "Verification unavailable for Startup India / DPIIT Recognition (LEG_STARTUP)."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "FIN_TURNOVER",
+        "message": "Financial Turnover (FIN_TURNOVER) is a mandatory requirement but has a INSUFFICIENT_EVIDENCE status."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "EXP_SIMILAR_PROJ",
+        "message": "Similar Project Experience (EXP_SIMILAR_PROJ) is a mandatory requirement but has a INSUFFICIENT_EVIDENCE status."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "TEC_ISO9001",
+        "message": "Technical Quality Certification (TEC_ISO9001) is a mandatory requirement but has a INSUFFICIENT_EVIDENCE status."
+      },
+      {
+        "flag_type": "INVESTIGATION_ESCALATED",
+        "requirement_id": "LEG_PAN",
+        "message": "Investigation for LEG_PAN (Entity Name (PAN)) escalated for human review."
+      },
+      {
+        "flag_type": "INVESTIGATION_ESCALATED",
+        "requirement_id": "LEG_ITR",
+        "message": "Investigation for LEG_ITR (Assessment Years Filed) escalated for human review."
+      }
+    ],
+    "critic_report": {
+      "decision": "VALID",
+      "checks_performed": [
+        {
+          "check": "Narrative correctly states the status of LEG_GST",
+          "result": "PASS",
+          "detail": "Narrative says GST registration is valid, matching PASS in compliance results."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_EPFO",
+          "result": "PASS",
+          "detail": "Narrative says EPFO registration is valid, matching PASS in compliance results."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_ESIC",
+          "result": "PASS",
+          "detail": "Narrative says ESIC registration is valid, matching PASS in compliance results."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_PAN",
+          "result": "PASS",
+          "detail": "Narrative describes a PAN mismatch, which aligns with CONTRADICTION status in results."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_ITR",
+          "result": "PASS",
+          "detail": "Narrative describes ITR filing contradiction, matching CONTRADICTION status in results."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_STARTUP",
+          "result": "PASS",
+          "detail": "Narrative notes verification unavailable, matching VERIFICATION_UNAVAILABLE status."
+        },
+        {
+          "check": "Narrative correctly states the status of FIN_TURNOVER",
+          "result": "PASS",
+          "detail": "Narrative says insufficient evidence for financial turnover, matching INSUFFICIENT_EVIDENCE."
+        },
+        {
+          "check": "Narrative correctly states the status of EXP_SIMILAR_PROJ",
+          "result": "PASS",
+          "detail": "Narrative says insufficient evidence for similar project experience, matching INSUFFICIENT_EVIDENCE."
+        },
+        {
+          "check": "Narrative correctly states the status of TEC_ISO9001",
+          "result": "PASS",
+          "detail": "Narrative says insufficient evidence for ISO 9001 certification, matching INSUFFICIENT_EVIDENCE."
+        },
+        {
+          "check": "Numeric values (score and percentage) are accurate",
+          "result": "PASS",
+          "detail": "Narrative reports Score 20.0/30.0 (66.7%), which matches ground\u2011truth 20.0/30.0 = 66.67%."
+        },
+        {
+          "check": "No hallucinated facts or unsupported claims",
+          "result": "PASS",
+          "detail": "All statements are supported by the structured compliance data."
+        },
+        {
+          "check": "No omission of mandatory failures",
+          "result": "PASS",
+          "detail": "Narrative mentions all mandatory failures: PAN, ITR, turnover, experience, ISO certification."
+        },
+        {
+          "check": "Contradiction enforcement satisfied",
+          "result": "PASS",
+          "detail": "Since there are CONTRADICTION statuses, narrative correctly recommends HOLD_FOR_VERIFICATION."
+        }
+      ],
+      "notes": "Narrative is factually grounded and accurate."
+    },
+    "executive_narrative": "Executive Evaluation Summary:\nBidder: Nagpur Precision Traders Pvt Ltd | Tender: TENDER-MOWR-2025-089\nOverall Verdict: HOLD FOR VERIFICATION | Score: 20.0/30.0 (66.7%)\n\nVerified Statutory Credentials: Valid GST Registration (LEG_GST), EPFO Registration (LEG_EPFO), ESIC Registration (LEG_ESIC) were all verified against the respective government portals and found to be current and valid.\n\nCritical Contradictions & Portal Mismatches: The PAN verification (LEG_PAN) shows a clear mismatch between the entity name declared as 'RAJESH DESHMUKH' in the bidder\u2019s documents and the official API record for the PAN, which belongs to 'NAGPUR PRECISION TRADERS PRIVATE LIMITED'. The Income Tax Compliance (LEG_ITR) also contradicts the portal data, with the bidder claiming filings for three assessment years while the Income Tax portal lists zero filings. Startup India / DPIIT recognition (LEG_STARTUP) could not be verified due to absence of a response from the DPIIT API.\n\nTechnical Shortfalls & Committee Recommendations: The bidder lacks sufficient evidence for Financial Turnover (FIN_TURNOVER), Similar Project Experience (EXP_SIMILAR_PROJ), and Technical Quality Certification (TEC_ISO9001). It is recommended that the committee request the bidder to submit audited financial statements, detailed project experience reports, and ISO 9001 certification documents. Additionally, the committee should consider escalating the PAN and ITR discrepancies to the compliance team for further verification before any decision is finalized."
+  }
+}

@@ -1,0 +1,12 @@
+{
+    "document_id": "DOC-L09",
+    "document_type": "oem_authorization",
+    "ocr_type": "structured",
+    "filename": "oem_authorization.pdf",
+    "pages": 1,
+    "fields": {
+        "oem_name": "BHARAT HEAVY ENGINEERING CORP (OEM DIVISION)",
+        "authorized_partner": null,
+        "validity": "31st December 2026 or completion of contract"
+    }
+}

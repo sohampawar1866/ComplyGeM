@@ -1,0 +1,317 @@
+{
+  "metadata": {
+    "run_id": "RUN-AA8DC7E624",
+    "tender_id": "TENDER-2025-MISSING-003",
+    "bidder_id": "BIDDER-2025-0042",
+    "bidder_name": "ABC Infrastructure Private Limited",
+    "evaluation_timestamp": "2026-09-08T08:28:51.308234+00:00",
+    "pipeline_latency_seconds": 12.9
+  },
+  "section_1_legal_requirements": {
+    "summary": {
+      "total_presets_selected": 6,
+      "passed": 3,
+      "name_mismatch_resolved": 0,
+      "genuine_contradictions": 1,
+      "missing_documents": 0,
+      "all_mandatory_met": false
+    },
+    "items": [
+      {
+        "preset_id": "LEG_GST",
+        "name": "Valid GST Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "gstin",
+          "value": "27AABCA1234R1Z5",
+          "document_name": "DOC-L01",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "GSTN_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "gstin": "27AABCA1234R1Z5",
+            "legal_name": "ABC Infrastructure Private Limited",
+            "gst_status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "GST registration active."
+      },
+      {
+        "preset_id": "LEG_PAN",
+        "name": "PAN Verification",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": {
+          "field_name": "pan_number",
+          "value": "AABCA1234R",
+          "document_name": "DOC-L03",
+          "document_source": "Page 1"
+        },
+        "output_gov_api": {
+          "api_name": "INCOME_TAX_PAN_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "pan_number": "AABCA1234R",
+            "entity_name": "ABC Infrastructure Private Limited",
+            "pan_status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "PAN active."
+      },
+      {
+        "preset_id": "LEG_EPFO",
+        "name": "EPFO Registration",
+        "mandatory": true,
+        "status": "PASS",
+        "is_correct": true,
+        "input_bidder_declared": null,
+        "output_gov_api": {
+          "api_name": "EPFO_GOV_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "epfo_number": "PU/PUN/1234567/000",
+            "establishment_name": "ABC Infrastructure Private Limited",
+            "status": "ACTIVE"
+          }
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "EPFO active."
+      },
+      {
+        "preset_id": "LEG_ESIC",
+        "name": "ESIC Registration",
+        "mandatory": true,
+        "status": "VERIFICATION_UNAVAILABLE",
+        "is_correct": false,
+        "input_bidder_declared": null,
+        "output_gov_api": {
+          "api_name": "ESIC_GOV_API",
+          "status": "API_UNAVAILABLE",
+          "verified_data": null
+        },
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "Verification API unavailable: ESIC_GOV_API. Cannot treat as VERIFIED."
+      },
+      {
+        "preset_id": "LEG_ITR",
+        "name": "Income Tax Compliance (ITR Filing)",
+        "mandatory": true,
+        "status": "CONTRADICTION",
+        "is_correct": false,
+        "input_bidder_declared": {
+          "field_name": "Assessment Years Filed",
+          "value": "3 years",
+          "document_name": null,
+          "document_source": null
+        },
+        "output_gov_api": {
+          "api_name": "INCOME_TAX_PAN_API",
+          "status": "SUCCESS",
+          "verified_data": {
+            "pan_number": "AABCA1234R",
+            "entity_name": "ABC Infrastructure Private Limited",
+            "pan_status": "ACTIVE"
+          }
+        },
+        "discrepancy": {
+          "field": "Assessment Years Filed",
+          "bidder_declared": "3 years",
+          "api_returned": "0 year(s): []",
+          "difference_type": "GENUINE_DATA_CONTRADICTION",
+          "resolution": "ESCALATE_TO_OFFICER",
+          "resolution_notes": "No evidence to confirm 3 years of ITR filings; API indicates no filings. Discrepancy remains unresolved."
+        },
+        "investigation_report": {
+          "investigation_id": "INV-3592A9BF",
+          "trigger": "CONTRADICTION",
+          "requirement_id": "LEG_ITR",
+          "discrepancy_type": "INSUFFICIENT_FILINGS",
+          "detected_in_bid": "3 years",
+          "detected_in_gov_api": "0 years",
+          "field_in_question": "Assessment Years Filed",
+          "status": "UNRESOLVED",
+          "agent_reasoning": "Reviewed bidder's declaration of 3 years of ITR filings.\nChecked Income Tax PAN API response; API returned 0 years of filings.\nNo supporting documents provided for ITR filings.\nConsidered possibility of new entity or recent registration.\nNo evidence of entity age or registration date.\nNo alternative sources of ITR filing data available.",
+          "evidence_examined": [
+            "VER-P3-02",
+            "VER-P3-04",
+            "VER-P3-03",
+            "VER-P3-01"
+          ],
+          "findings": "No evidence to confirm 3 years of ITR filings; API indicates no filings. Discrepancy remains unresolved.",
+          "human_recommendation": "Request copies of ITR returns for the last 3 years from the bidder, or obtain official confirmation from Income Tax Department. Verify entity age to determine filing requirement.",
+          "escalate_to_human": true
+        },
+        "notes": "Mismatch found between bidder documents and official API records."
+      },
+      {
+        "preset_id": "LEG_STARTUP",
+        "name": "Startup India / DPIIT Recognition",
+        "mandatory": false,
+        "status": "VERIFICATION_UNAVAILABLE",
+        "is_correct": false,
+        "input_bidder_declared": null,
+        "output_gov_api": null,
+        "discrepancy": null,
+        "investigation_report": null,
+        "notes": "No verification result found for keyword: dpiit_startup_api"
+      }
+    ]
+  },
+  "section_2_additional_documents": {
+    "summary": {
+      "total_requirements": 2,
+      "passed": 0,
+      "failed": 2,
+      "all_mandatory_met": false
+    },
+    "items": [
+      {
+        "requirement_id": "FIN_TURNOVER",
+        "name": "Minimum average annual turnover",
+        "category": "financial",
+        "mandatory": true,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "tender_rule": "The bidder must have a minimum average annual turnover of Rs. 10 Crore during the last three financial years (FY 2022-23, FY 2023-24, FY 2024-25).",
+        "bidder_extracted_evidence": [],
+        "evaluation_calculation": null,
+        "investigation_report": null,
+        "notes": "No financial evidence found in bidder documents."
+      },
+      {
+        "requirement_id": "EXP_SIMILAR_PROJ",
+        "name": "Similar project experience",
+        "category": "experience",
+        "mandatory": true,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "tender_rule": "The bidder shall have successfully completed at least three (3) similar infrastructure projects, each of contract value not less than Rs. 2 Crore, within the preceding five (5) years.",
+        "bidder_extracted_evidence": [],
+        "evaluation_calculation": null,
+        "investigation_report": null,
+        "notes": "No project experience evidence found."
+      }
+    ]
+  },
+  "section_3_final_summary": {
+    "overall_verdict": {
+      "status": "PENDING_HUMAN_REVIEW",
+      "recommendation": "HOLD_FOR_VERIFICATION",
+      "total_score_awarded": 20.0,
+      "total_score_possible": 25.0,
+      "score_percentage": 80.0,
+      "mandatory_requirements_met": false
+    },
+    "error_and_flag_counters": {
+      "total_requirements_evaluated": 8,
+      "passed_checks": 3,
+      "discrepancies_resolved": 0,
+      "genuine_contradictions": 1,
+      "missing_mandatory_documents": 2,
+      "high_priority_flags_count": 5
+    },
+    "high_priority_flags": [
+      {
+        "flag_type": "MANUAL_VERIFICATION_NEEDED",
+        "requirement_id": "LEG_ESIC",
+        "message": "Verification unavailable for ESIC Registration (LEG_ESIC)."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "LEG_ITR",
+        "message": "Income Tax Compliance (ITR Filing) (LEG_ITR) is a mandatory requirement but has a CONTRADICTION status."
+      },
+      {
+        "flag_type": "MANUAL_VERIFICATION_NEEDED",
+        "requirement_id": "LEG_STARTUP",
+        "message": "Verification unavailable for Startup India / DPIIT Recognition (LEG_STARTUP)."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "FIN_TURNOVER",
+        "message": "Minimum average annual turnover (FIN_TURNOVER) is a mandatory requirement but has a INSUFFICIENT_EVIDENCE status."
+      },
+      {
+        "flag_type": "MANDATORY_FAIL",
+        "requirement_id": "EXP_SIMILAR_PROJ",
+        "message": "Similar project experience (EXP_SIMILAR_PROJ) is a mandatory requirement but has a INSUFFICIENT_EVIDENCE status."
+      }
+    ],
+    "critic_report": {
+      "decision": "VALID",
+      "checks_performed": [
+        {
+          "check": "Narrative correctly states the status of LEG_GST",
+          "result": "PASS",
+          "detail": "Narrative says GST registration is valid (PASS), matching compliance results."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_PAN",
+          "result": "PASS",
+          "detail": "Narrative says PAN verification is valid (PASS), matching compliance results."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_EPFO",
+          "result": "PASS",
+          "detail": "Narrative says EPFO registration is valid (PASS), matching compliance results."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_ESIC",
+          "result": "PASS",
+          "detail": "Narrative notes ESIC verification unavailable due to API limits, matching VERIFICATION_UNAVAILABLE status."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_ITR",
+          "result": "PASS",
+          "detail": "Narrative identifies a contradiction in ITR filing, matching CONTRADICTION status."
+        },
+        {
+          "check": "Narrative correctly states the status of LEG_STARTUP",
+          "result": "PASS",
+          "detail": "Narrative notes Startup India/DPIIT verification unavailable, matching VERIFICATION_UNAVAILABLE status."
+        },
+        {
+          "check": "Narrative correctly states the status of FIN_TURNOVER",
+          "result": "PASS",
+          "detail": "Narrative says no evidence for minimum turnover, matching INSUFFICIENT_EVIDENCE."
+        },
+        {
+          "check": "Narrative correctly states the status of EXP_SIMILAR_PROJ",
+          "result": "PASS",
+          "detail": "Narrative says no evidence for similar project experience, matching INSUFFICIENT_EVIDENCE."
+        },
+        {
+          "check": "Numeric values (score and percentage) are accurate",
+          "result": "PASS",
+          "detail": "Narrative reports Score 20.0/25.0 = 80.0%, which matches ground\u2011truth scores."
+        },
+        {
+          "check": "Narrative contains no hallucinated facts",
+          "result": "PASS",
+          "detail": "All claims are supported by the structured compliance data."
+        },
+        {
+          "check": "Narrative does not omit any mandatory failures",
+          "result": "PASS",
+          "detail": "All mandatory failures (LEG_ITR, FIN_TURNOVER, EXP_SIMILAR_PROJ) are mentioned."
+        },
+        {
+          "check": "Contradiction enforcement satisfied (HOLD_FOR_VERIFICATION)",
+          "result": "PASS",
+          "detail": "Presence of a CONTRADICTION leads to HOLD_FOR_VERIFICATION recommendation, as required."
+        }
+      ],
+      "notes": "Narrative is factually grounded and accurate."
+    },
+    "executive_narrative": "Executive Evaluation Summary:\nBidder: ABC Infrastructure Private Limited | Tender: TENDER-2025-MISSING-003\nOverall Verdict: HOLD FOR VERIFICATION | Score: 20.0/25.0 (80.0%)\n\n1. Overview & Verdict: The bidder, ABC Infrastructure Private Limited, has achieved a score of 20.0 out of a possible 25.0, translating to 80.0%. This score exceeds the minimum qualifying threshold of 60.0%; however, the presence of a contradiction in the Income Tax Compliance (ITR Filing) requirement necessitates a HOLD FOR VERIFICATION status. The mandatory requirements are not fully satisfied.\n\n2. Verified Statutory Credentials: The bidder has successfully met the following statutory credentials with verified portal status: Valid GST Registration (LEG_GST), PAN Verification (LEG_PAN), and EPFO Registration (LEG_EPFO).\n\n3. Critical Contradictions & Portal Mismatches: The Income Tax Compliance (ITR Filing) requirement (LEG_ITR) presents a contradiction, with the bidder claiming three years of filings while the Income Tax Department API indicates zero filings. Additionally, verification for ESIC Registration (LEG_ESIC) and Startup India / DPIIT Recognition (LEG_STARTUP) is unavailable due to API limitations, and no evidence has been provided for Minimum average annual turnover (FIN_TURNOVER) or Similar project experience (EXP_SIMILAR_PROJ).\n\n4. Technical Shortfalls & Committee Recommendations: The bidder lacks sufficient evidence for Minimum average annual turnover (FIN_TURNOVER) and Similar project experience (EXP_SIMILAR_PROJ). It is recommended that the committee request audited financial statements covering the last three fiscal years, copies of ITR returns for the same period, and official confirmation from the Income Tax Department regarding filing status. Verification of the entity\u2019s age should be pursued to determine filing obligations. Pending resolution of these issues, the committee should consider the bidder as a candidate for further scrutiny but not yet eligible for award.\n"
+  }
+}

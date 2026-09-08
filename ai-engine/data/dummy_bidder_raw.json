@@ -1,0 +1,179 @@
+{
+  "bidder_id": "BIDDER-2025-0042",
+  "bidder_name": "ABC Infrastructure Private Limited",
+  "tender_id": "TENDER-2025-INFRA-001",
+  "submission_date": "2025-10-10",
+  "documents": [
+    {
+      "document_id": "DOC-B00",
+      "document_type": "bid_proposal",
+      "ocr_type": "raw",
+      "filename": "ABC_Technical_Bid_TENDER2025.pdf",
+      "pages": 15,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B00-CH-01",
+          "page": 1,
+          "text": "TECHNICAL BID SUBMISSION. Tender Reference: TENDER-2025-INFRA-001. Submitted by: ABC Infrastructure Private Limited. Registered Office: 401, Prestige Tower, Baner Road, Pune - 411045, Maharashtra. Contact: Mr. Rajesh Sharma, Director. Email: bids@abcinfra.com. Phone: +91-9876543210.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 280 }
+        },
+        {
+          "chunk_id": "DOC-B00-CH-02",
+          "page": 2,
+          "text": "COMPANY OVERVIEW. ABC Infrastructure Private Limited is a Pune-based civil engineering and infrastructure development company incorporated in 2010. We specialise in road construction, highway widening, bridge construction, and urban infrastructure projects for government clients including NHAI, PWD Maharashtra, and Pune Municipal Corporation. The company employs over 450 skilled professionals and owns modern construction equipment.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 320 }
+        },
+        {
+          "chunk_id": "DOC-B00-CH-03",
+          "page": 3,
+          "text": "FINANCIAL CAPABILITY. Average Annual Turnover (FY2023-FY2025): Rs. 14.57 Crore. The company has consistently maintained positive EBITDA margins. Detailed audited financial statements are provided separately as Annexure A.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 260 }
+        },
+        {
+          "chunk_id": "DOC-B00-CH-04",
+          "page": 4,
+          "text": "TECHNICAL APPROACH. We propose to execute the project using a phased construction methodology with full adherence to IRC standards and MoRTH specifications. Our project management team will be led by a senior civil engineer with 20+ years of highway construction experience. Equipment deployment plan is attached as Annexure B.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 310 }
+        },
+        {
+          "chunk_id": "DOC-B00-CH-05",
+          "page": 5,
+          "text": "STATUTORY COMPLIANCE DECLARATION. We hereby declare that: (a) Our GST Registration No. is 27AABCA1234R1Z5 and is currently ACTIVE. (b) Our PAN is AABCA1234R. (c) We are registered under Udyam Registration No. UDYAM-MH-01-0012345 as a Small Enterprise. (d) We are NOT blacklisted or debarred on any government portal including GeM. (e) All statutory returns including Income Tax Returns and GST Returns are filed and up to date.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 380 }
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B01",
+      "document_type": "audited_financial_statements",
+      "ocr_type": "raw",
+      "filename": "ABC_Audited_FS_FY2023_25.pdf",
+      "pages": 30,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B01-CH-01",
+          "page": 5,
+          "text": "STATEMENT OF PROFIT AND LOSS. FY 2022-23 (AY 2023-24). Revenue from Operations: Rs. 12,40,00,000. Other Income: Rs. 18,00,000. Total Revenue: Rs. 12,58,00,000. Total Expenses: Rs. 11,30,00,000. Net Profit Before Tax: Rs. 1,28,00,000.",
+          "bounding_box": { "x1": 60, "y1": 100, "x2": 550, "y2": 340 }
+        },
+        {
+          "chunk_id": "DOC-B01-CH-02",
+          "page": 13,
+          "text": "STATEMENT OF PROFIT AND LOSS. FY 2023-24 (AY 2024-25). Revenue from Operations: Rs. 14,80,00,000. Other Income: Rs. 22,00,000. Total Revenue: Rs. 15,02,00,000. Total Expenses: Rs. 13,40,00,000. Net Profit Before Tax: Rs. 1,62,00,000.",
+          "bounding_box": { "x1": 60, "y1": 100, "x2": 550, "y2": 340 }
+        },
+        {
+          "chunk_id": "DOC-B01-CH-03",
+          "page": 22,
+          "text": "STATEMENT OF PROFIT AND LOSS. FY 2024-25 (AY 2025-26). Revenue from Operations: Rs. 16,50,00,000. Other Income: Rs. 30,00,000. Total Revenue: Rs. 16,80,00,000. Total Expenses: Rs. 14,80,00,000. Net Profit Before Tax: Rs. 2,00,00,000.",
+          "bounding_box": { "x1": 60, "y1": 100, "x2": 550, "y2": 340 }
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B02",
+      "document_type": "work_order",
+      "ocr_type": "raw",
+      "filename": "NHAI_WorkOrder_WO2021_0887.pdf",
+      "pages": 4,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B02-CH-01",
+          "page": 1,
+          "text": "WORK ORDER. No. NHAI/WO/2021/0887. Date: 12-March-2021. Issued to: ABC Infrastructure Private Limited. Project: Four-Lane Highway Widening, NH-48, Pune-Mumbai Expressway Service Road, Package 3. Contract Value: Rs. 3,50,00,000. Completion Period: 18 months from date of commencement.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 320 }
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B03",
+      "document_type": "completion_certificate",
+      "ocr_type": "raw",
+      "filename": "NHAI_CompletionCert_2022.pdf",
+      "pages": 2,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B03-CH-01",
+          "page": 1,
+          "text": "COMPLETION CERTIFICATE. This is to certify that ABC Infrastructure Private Limited has successfully completed the work for Four-Lane Highway Widening, NH-48 (Package 3), Contract No. NHAI/WO/2021/0887. Project Value: Rs. 3,50,00,000. Date of Completion: 28-October-2022. Quality of work is found satisfactory. Issued by: Regional Officer, NHAI, Pune.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 350 }
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B04",
+      "document_type": "work_order",
+      "ocr_type": "raw",
+      "filename": "PWD_WorkOrder_2022_345.pdf",
+      "pages": 3,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B04-CH-01",
+          "page": 1,
+          "text": "WORK ORDER. No. PWD/MH/2022/345. Date: 05-July-2022. Client: Public Works Department, Maharashtra. Contractor: ABC Infrastructure Private Limited. Project: Rural Road Construction under PMGSY, Ahmednagar District, Package 7. Contract Value: Rs. 2,80,00,000. Completion: 12 months.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 300 }
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B05",
+      "document_type": "completion_certificate",
+      "ocr_type": "raw",
+      "filename": "PWD_CompletionCert_2023.pdf",
+      "pages": 2,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B05-CH-01",
+          "page": 1,
+          "text": "COMPLETION CERTIFICATE. Public Works Department, Maharashtra certifies that ABC Infrastructure Private Limited has completed PMGSY Rural Road Construction, Ahmednagar District, Package 7. Contract No. PWD/MH/2022/345. Contract Value: Rs. 2,80,00,000. Date of Completion: 14-August-2023. Work quality found as per specifications.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 320 }
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B06",
+      "document_type": "work_order",
+      "ocr_type": "raw",
+      "filename": "PMC_WorkOrder_2022_WO88.pdf",
+      "pages": 3,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B06-CH-01",
+          "page": 1,
+          "text": "WORK ORDER. Pune Municipal Corporation. WO No. PMC/CIVIL/2022/WO88. Contractor: ABC Infrastructure Private Limited. Work: Reconstruction and Widening of Internal Roads, Hadapsar Ward, Pune. Estimated Cost: Rs. 1,90,00,000. Period of Completion: 9 months.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 300 }
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B07",
+      "document_type": "completion_certificate",
+      "ocr_type": "raw",
+      "filename": "PMC_CompletionCert_2023.pdf",
+      "pages": 2,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B07-CH-01",
+          "page": 1,
+          "text": "COMPLETION CERTIFICATE. Pune Municipal Corporation certifies that ABC Infrastructure Private Limited has completed Road Reconstruction, Hadapsar Ward. WO No. PMC/CIVIL/2022/WO88. Contract Value: Rs. 1,90,00,000. Completion Date: 20-September-2023. Note: Project value below Rs. 2 Crore threshold.",
+          "bounding_box": { "x1": 60, "y1": 80, "x2": 550, "y2": 320 }
+        }
+      ]
+    },
+    {
+      "document_id": "DOC-B08",
+      "document_type": "iso_certificate",
+      "ocr_type": "raw",
+      "filename": "ISO_9001_Certificate_ABC.pdf",
+      "pages": 2,
+      "parsed_text_chunks": [
+        {
+          "chunk_id": "DOC-B08-CH-01",
+          "page": 1,
+          "text": "CERTIFICATE OF CONFORMITY. ISO 9001:2015 Quality Management System. Certificate Number: ISO-MH-2022-9001-4567. Awarded to: ABC Infrastructure Private Limited. Scope: Design, supply and construction of civil infrastructure including roads, bridges and urban development projects. Issuing Body: Bureau Veritas Certification India Pvt Ltd. Date of Issue: 15-September-2022. Valid Until: 14-September-2025. Accreditation: NABCB.",
+          "bounding_box": { "x1": 60, "y1": 100, "x2": 550, "y2": 380 }
+        }
+      ]
+    }
+  ]
+}

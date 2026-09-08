@@ -1,0 +1,13 @@
+{
+    "document_id": "DOC-L01",
+    "document_type": "bank_cheque",
+    "ocr_type": "structured",
+    "filename": "bank_cheque.pdf",
+    "pages": 1,
+    "fields": {
+        "bank_name": "State Bank of India",
+        "ifsc_code": "SBIN0004123",
+        "account_number": "392019482710",
+        "account_holder_name": "Nagpur Precision Traders Pvt Ltd"
+    }
+}

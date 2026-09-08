@@ -40,9 +40,14 @@ const createTender = asyncHandler(async (req, res) => {
 })
 
 const getAllTenders = asyncHandler(async (req, res) => {
-    const tenders = await Tender.find({ status: "published" }).sort({ createdAt: -1 })
-    return res.status(200).json(new ApiResponse(200, tenders, "Tenders fetched successfully"))
-})
+    const { status } = req.query;
+    const filter = {};
+    if (status && status !== "all") {
+        filter.status = status;
+    }
+    const tenders = await Tender.find(filter).sort({ createdAt: -1 });
+    return res.status(200).json(new ApiResponse(200, tenders, "Tenders fetched successfully"));
+});
 
 const getTenderById = asyncHandler(async (req, res) => {
     const tender = await Tender.findOne({ tender_id: req.params.tender_id })

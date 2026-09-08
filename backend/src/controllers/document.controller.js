@@ -52,7 +52,11 @@ const saveOcrExtraction = asyncHandler(async (req, res) => {
 })
 
 const getDocumentById = asyncHandler(async (req, res) => {
-    const document = await Document.findOne({ document_id: req.params.document_id });
+    const id = req.params.document_id;
+    let document = await Document.findOne({ document_id: id });
+    if (!document && id && id.match(/^[0-9a-fA-F]{24}$/)) {
+        document = await Document.findById(id);
+    }
     if (!document) {
         throw new ApiError(404, "Document not found");
     }

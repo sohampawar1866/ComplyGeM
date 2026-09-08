@@ -71,12 +71,19 @@ const getBidsByTenderId = asyncHandler(async (req, res) => {
 })
 
 const getBidById = asyncHandler(async (req, res) => {
-    const bid = await Bid.findById(req.params.id).populate("documents complianceReport tender bidder")
-    if (!bid) {
-        throw new ApiError(404, "Bid not found")
+    const id = req.params.id;
+    let bid = null;
+    if (id && id.match(/^[0-9a-fA-F]{24}$/)) {
+        bid = await Bid.findById(id).populate("documents complianceReport tender bidder");
     }
-    return res.status(200).json(new ApiResponse(200, bid, "Bid details fetched"))
-})
+    if (!bid) {
+        bid = await Bid.findOne({ bidder_id: id }).populate("documents complianceReport tender bidder");
+    }
+    if (!bid) {
+        throw new ApiError(404, "Bid not found");
+    }
+    return res.status(200).json(new ApiResponse(200, bid, "Bid details fetched"));
+});
 
 export {
     submitBid,

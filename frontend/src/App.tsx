@@ -12,6 +12,7 @@ import { OfficerDashboard } from './pages/OfficerDashboard'
 import { TenderCreate } from './pages/TenderCreate'
 import { BidReviewWorkbench } from './pages/BidReviewWorkbench'
 import { AuditLogs } from './pages/AuditLogs'
+import { OfficerLogicHelp } from './pages/OfficerLogicHelp'
 
 export const App: React.FC = () => {
   return (
@@ -29,6 +30,7 @@ export const App: React.FC = () => {
           <Route path="/officer/create-tender" element={<TenderCreate />} />
           <Route path="/officer/review/:bidId" element={<BidReviewWorkbench />} />
           <Route path="/officer/audit" element={<AuditLogs />} />
+          <Route path="/officer/logic" element={<OfficerLogicHelp />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

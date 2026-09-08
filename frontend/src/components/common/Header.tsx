@@ -127,12 +127,22 @@ export const Header: React.FC = () => {
               <Link
                 to="/officer"
                 className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-                  location.pathname.startsWith('/officer') && location.pathname !== '/officer/audit'
+                  isActive('/officer')
                     ? 'bg-slate-100 text-cpcl-navy font-semibold'
                     : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
                 }`}
               >
                 Officer Cockpit
+              </Link>
+              <Link
+                to="/officer/logic"
+                className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
+                  isActive('/officer/logic')
+                    ? 'bg-slate-100 text-cpcl-navy font-semibold'
+                    : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
+                }`}
+              >
+                Verification Logic
               </Link>
               <Link
                 to="/officer/audit"
@@ -300,6 +310,13 @@ export const Header: React.FC = () => {
                   className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
                 >
                   Officer Cockpit
+                </Link>
+                <Link
+                  to="/officer/logic"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+                >
+                  Verification Logic &amp; Rules
                 </Link>
                 <Link
                   to="/officer/create-tender"

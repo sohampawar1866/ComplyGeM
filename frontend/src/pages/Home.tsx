@@ -1,15 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ColorBlock } from '../components/common/ColorBlock'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import { apiClient } from '../api/client'
 import { Tender } from '../api/types'
 import { formatINR, formatDate } from '../lib/utils'
 import {
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
   ArrowRight,
   Search,
   Clock,
@@ -61,7 +57,7 @@ export const Home: React.FC = () => {
 
               {/* Approachable Bidder-Friendly Subtext */}
               <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl font-normal">
-                Find active tenders from Chennai Petroleum Corporation Limited. Submit your bid proposals online with instant, automated verification of your GST, PAN, MSME Udyam, and Make in India certificates — fast, fair, and transparent.
+                Find active tenders from Chennai Petroleum Corporation Limited. Submit your bid proposals online with instant, automated verification of your GST, PAN, MSME Udyam, and Make in India certificates - fast, fair, and transparent.
               </p>
 
               {/* Interactive Quick Tender Search Box */}
@@ -101,19 +97,20 @@ export const Home: React.FC = () => {
                 >
                   Browse Open Tenders
                 </Button>
+
                 <Button
                   size="md"
                   variant="outline"
                   className="w-full sm:w-auto"
                   onClick={() => navigate('/auth')}
                 >
-                  Vendor Login &amp; Submission
+                  Bidder Portal Sign-In
                 </Button>
               </div>
 
-              {/* Discreet Officer Login Link */}
-              <div className="text-xs text-slate-400 font-mono pt-1">
-                CPCL Procurement Official?{' '}
+              {/* Discreet officer login link at bottom */}
+              <div className="pt-2 text-xs text-slate-500">
+                Are you a CPCL Procurement Officer?{' '}
                 <button
                   type="button"
                   onClick={() => navigate('/auth?role=officer')}
@@ -121,44 +118,6 @@ export const Home: React.FC = () => {
                 >
                   Officer Portal Sign-In &rarr;
                 </button>
-              </div>
-
-              {/* Structured Trust Metrics Panel */}
-              <div className="pt-4">
-                <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-subtle grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div>
-                    <div className="text-2xl sm:text-3xl font-bold font-mono text-cpcl-navy tracking-tight">
-                      &lt; 45s
-                    </div>
-                    <div className="text-xs text-slate-500 font-medium mt-0.5">
-                      Verification Speed
-                    </div>
-                  </div>
-                  <div className="border-l border-slate-100 sm:pl-4">
-                    <div className="text-2xl sm:text-3xl font-bold font-mono text-cpcl-navy tracking-tight">
-                      99.4%
-                    </div>
-                    <div className="text-xs text-slate-500 font-medium mt-0.5">
-                      OCR Accuracy Rate
-                    </div>
-                  </div>
-                  <div className="border-l border-slate-100 sm:pl-4">
-                    <div className="text-2xl sm:text-3xl font-bold font-mono text-cpcl-navy tracking-tight">
-                      10.5 MMTPA
-                    </div>
-                    <div className="text-xs text-slate-500 font-medium mt-0.5">
-                      Refining Scale
-                    </div>
-                  </div>
-                  <div className="border-l border-slate-100 sm:pl-4">
-                    <div className="text-2xl sm:text-3xl font-bold font-mono text-[#de2d26] tracking-tight">
-                      ₹14,800+ Cr
-                    </div>
-                    <div className="text-xs text-slate-500 font-medium mt-0.5">
-                      Annual Procurement
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -172,31 +131,8 @@ export const Home: React.FC = () => {
                   className="w-full h-80 sm:h-96 lg:h-[480px] object-cover object-center group-hover:scale-105 transition-transform duration-700"
                 />
 
-                {/* Subtle readable bottom gradient (not murky/dark) */}
+                {/* Readable bottom gradient */}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#001428]/90 via-[#001428]/20 to-black/10 pointer-events-none" />
-
-                {/* Top-Right Floating Verification Chip */}
-                <div className="hidden min-[420px]:flex absolute top-4 right-4 bg-white/95 backdrop-blur-md rounded-2xl px-3.5 py-2.5 shadow-card border border-slate-200/90 items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                    <CheckCircle2 className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-slate-900 leading-tight">
-                      Rule 144(xi) Screened
-                    </p>
-                    <p className="text-[10px] text-slate-500 font-mono">
-                      Land-Border Verified
-                    </p>
-                  </div>
-                </div>
-
-                {/* Top-Left Floating Live Status Chip */}
-                <div className="absolute top-4 left-4 bg-[#001428]/85 backdrop-blur-md rounded-2xl px-3 py-1.5 shadow-card border border-white/20 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#de2d26] animate-pulse" />
-                  <span className="text-[10px] font-mono text-white font-semibold uppercase tracking-wider">
-                    Live Registry Handshake
-                  </span>
-                </div>
 
                 {/* Bottom Caption Overlay */}
                 <div className="absolute bottom-5 left-5 right-5 text-white">
@@ -222,149 +158,77 @@ export const Home: React.FC = () => {
       </section>
 
       {/* ------------------------------------------------------------- */}
+      {/* 3 SIMPLE STEPS FOR BIDDERS & CONTRACTORS */}
       {/* ------------------------------------------------------------- */}
-      {/* 5 SIMPLE ADVANTAGES FOR BIDDERS & SUPPLIERS */}
-      {/* ------------------------------------------------------------- */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-20">
-        <div className="mb-12 max-w-3xl">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-16">
+        <div className="mb-10 max-w-2xl">
           <span className="font-mono text-xs uppercase tracking-widest font-semibold text-cpcl-navy/80 block mb-2">
-            Automated Bid Evaluation - How It Works
+            Supplier Participation Guide
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cpcl-navy-dark">
-            Simple, Transparent &amp; Fair for Every Supplier
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cpcl-navy-dark">
+            How to Bid on CPCL Opportunities
           </h2>
-          <p className="text-slate-600 text-base mt-3 leading-relaxed">
-            ComplyGeM verifies your statutory documents and eligibility upfront, eliminating weeks of manual paperwork and ensuring a transparent evaluation process for all bidders.
+          <p className="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+            Follow three simple steps to discover refinery solicitations, submit your statutory documents online, and track your qualification status.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          {/* Bento Tile 1: Document Upload (Large: 8 cols) */}
-          <div className="md:col-span-8">
-            <ColorBlock
-              variant="white"
-              eyebrow="Capability 01 - Smart Document Upload"
-              title="Instant Certificate Reading"
-              description="Simply upload your balance sheet, PAN card, and GST certificate. The system reads and fills key figures automatically so you don't have to enter them manually."
-              accentBar="navy"
-              className="h-full"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                  <div className="font-mono text-xs font-bold text-cpcl-navy mb-1">Financial Statements</div>
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Automatically extracts audited annual turnover and net worth from balance sheet PDFs.
-                  </p>
-                </div>
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                  <div className="font-mono text-xs font-bold text-cpcl-navy mb-1">CA UDIN Check</div>
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Reads the 18-digit Chartered Accountant UDIN code on audit certificates instantly.
-                  </p>
-                </div>
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                  <div className="font-mono text-xs font-bold text-cpcl-navy mb-1">Immediate Feedback</div>
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Flags any blurry scans or missing pages before you submit your final bid proposal.
-                  </p>
-                </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Step 1 */}
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-subtle flex flex-col justify-between">
+            <div>
+              <div className="w-10 h-10 rounded-full bg-cpcl-navy text-white flex items-center justify-center font-bold text-sm mb-5">
+                01
               </div>
-            </ColorBlock>
+              <h3 className="text-lg font-bold text-cpcl-navy-dark tracking-tight mb-2">
+                Find Open Solicitations
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Browse active procurement opportunities across CPCL Manali refinery units. Filter by engineering category, contract value, and MSE preference.
+              </p>
+            </div>
+            <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-cpcl-navy">
+              <span>View Requirements</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
           </div>
 
-          {/* Bento Tile 2: Live Gov Registry Cross-Check (Small: 4 cols) */}
-          <div className="md:col-span-4">
-            <ColorBlock
-              variant="navy-tint"
-              eyebrow="Capability 02 - Direct Verification"
-              title="Official Registry Check"
-              description="Directly confirms your active status with official government databases to avoid administrative disqualifications."
-              accentBar="saffron"
-              className="h-full flex flex-col justify-between"
-            >
-              <div className="space-y-3 mt-4">
-                <div className="flex items-center justify-between p-3 bg-white rounded-xl border border-slate-200 text-xs">
-                  <span className="font-semibold text-slate-700">GSTN Status</span>
-                  <Badge variant="compliant" size="sm">Active (33-TN)</Badge>
-                </div>
-                <div className="flex items-center justify-between p-3 bg-white rounded-xl border border-slate-200 text-xs">
-                  <span className="font-semibold text-slate-700">MSME Udyam</span>
-                  <Badge variant="msme" size="sm">Class-I Small Enterprise</Badge>
-                </div>
-                <div className="flex items-center justify-between p-3 bg-white rounded-xl border border-slate-200 text-xs">
-                  <span className="font-semibold text-slate-700">Income Tax PAN</span>
-                  <Badge variant="compliant" size="sm">Operative &amp; Verified</Badge>
-                </div>
+          {/* Step 2 */}
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-subtle flex flex-col justify-between">
+            <div>
+              <div className="w-10 h-10 rounded-full bg-cpcl-red text-white flex items-center justify-center font-bold text-sm mb-5">
+                02
               </div>
-            </ColorBlock>
+              <h3 className="text-lg font-bold text-cpcl-navy-dark tracking-tight mb-2">
+                Submit Documents Online
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Upload your audited balance sheet, GSTIN, PAN, and MSME Udyam details. Guided checks ensure all required certificates are uploaded correctly before final submission.
+              </p>
+            </div>
+            <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-cpcl-navy">
+              <span>Paperless Filing</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
           </div>
 
-          {/* Bento Tile 3: Rule 144(xi) Land Border Compliance (4 cols) */}
-          <div className="md:col-span-4">
-            <ColorBlock
-              variant="white"
-              eyebrow="Capability 03 - National Security"
-              title="Rule 144(xi) Compliance"
-              description="A guided undertaking confirms compliance with Ministry of Finance Land-Border rules, protecting public security."
-              accentBar="red"
-              className="h-full"
-            >
-              <div className="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-2xl">
-                <div className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    Indian manufacturers and registered suppliers complete this statutory requirement with a standard digital declaration.
-                  </p>
-                </div>
+          {/* Step 3 */}
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-subtle flex flex-col justify-between">
+            <div>
+              <div className="w-10 h-10 rounded-full bg-cpcl-saffron text-white flex items-center justify-center font-bold text-sm mb-5">
+                03
               </div>
-            </ColorBlock>
-          </div>
-
-          {/* Bento Tile 4: Make in India (MII) Local Content Checker (4 cols) */}
-          <div className="md:col-span-4">
-            <ColorBlock
-              variant="slate"
-              eyebrow="Capability 04 - Domestic Supplier Support"
-              title="Make in India Preference"
-              description="Calculates local content percentage automatically, ensuring eligible Class-I Indian suppliers receive their lawful procurement benefits."
-              accentBar="saffron"
-              className="h-full"
-            >
-              <div className="mt-4 space-y-2">
-                <div className="flex justify-between text-xs font-semibold text-slate-700">
-                  <span>Class-I Local Content</span>
-                  <span className="font-mono text-cpcl-navy">68% / Min 50%</span>
-                </div>
-                <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
-                  <div className="bg-cpcl-saffron h-full rounded-full w-[68%]" />
-                </div>
-                <p className="text-[11px] text-slate-500 pt-1">
-                  Higher domestic value addition qualifies your firm for tender purchase preference.
-                </p>
-              </div>
-            </ColorBlock>
-          </div>
-
-          {/* Bento Tile 5: Explainable AI Scorecard & Audit Trail (4 cols) */}
-          <div className="md:col-span-4">
-            <ColorBlock
-              variant="white"
-              eyebrow="Capability 05 - Transparency"
-              title="Fair &amp; Traceable Results"
-              description="Every verification check is digitally signed and logged. Bidders can view their exact compliance status with zero guesswork."
-              accentBar="navy"
-              className="h-full flex flex-col justify-between"
-            >
-              <div className="mt-4 p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-1.5">
-                <div className="flex items-center gap-2 text-emerald-700 font-semibold text-xs">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>Transparent Evaluation Scorecard</span>
-                </div>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Full visibility into criteria satisfaction, statutory registry checks, and officer qualification orders.
-                </p>
-              </div>
-            </ColorBlock>
+              <h3 className="text-lg font-bold text-cpcl-navy-dark tracking-tight mb-2">
+                Track Real-Time Status
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Monitor your submission on your vendor dashboard. Receive clear milestone updates, technical compliance remarks, and qualification notices transparently.
+              </p>
+            </div>
+            <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-cpcl-navy">
+              <span>Transparent Updates</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
           </div>
         </div>
       </section>

@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Users,
   History,
+  BookOpen,
 } from 'lucide-react'
 
 export const OfficerDashboard: React.FC = () => {
@@ -57,6 +58,15 @@ export const OfficerDashboard: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+              onClick={() => navigate('/officer/logic')}
+              leftIcon={<BookOpen className="w-3.5 h-3.5" />}
+            >
+              System Logic &amp; Help
+            </Button>
             <Button
               variant="outline"
               size="sm"

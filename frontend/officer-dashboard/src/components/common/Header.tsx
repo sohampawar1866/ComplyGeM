@@ -92,60 +92,64 @@ export const Header: React.FC = () => {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1 lg:gap-2">
-          <Link
-            to="/"
-            className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-              isActive('/')
-                ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-            }`}
-          >
-            Cockpit
-          </Link>
-          <Link
-            to="/tenders"
-            className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-              isActive('/tenders')
-                ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-            }`}
-          >
-            Tenders
-          </Link>
-          <Link
-            to="/logic"
-            className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-              isActive('/logic')
-                ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-            }`}
-          >
-            Verification Logic
-          </Link>
-          <Link
-            to="/audit"
-            className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-              isActive('/audit')
-                ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-            }`}
-          >
-            Audit Trail
-          </Link>
-        </nav>
+        {isAuthenticated && (
+          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+            <Link
+              to="/"
+              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
+                isActive('/')
+                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
+                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
+              }`}
+            >
+              Cockpit
+            </Link>
+            <Link
+              to="/tenders"
+              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
+                isActive('/tenders')
+                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
+                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
+              }`}
+            >
+              Tenders
+            </Link>
+            <Link
+              to="/logic"
+              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
+                isActive('/logic')
+                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
+                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
+              }`}
+            >
+              Verification Logic
+            </Link>
+            <Link
+              to="/audit"
+              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
+                isActive('/audit')
+                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
+                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
+              }`}
+            >
+              Audit Trail
+            </Link>
+          </nav>
+        )}
 
         {/* User / Action Area */}
         <div className="hidden md:flex items-center gap-3">
-          <Button
-            size="sm"
-            variant="outline"
-            className="text-xs"
-            onClick={() => navigate('/create-tender')}
-            leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
-          >
-            New Tender
-          </Button>
+          {isAuthenticated && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-xs"
+              onClick={() => navigate('/create-tender')}
+              leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
+            >
+              New Tender
+            </Button>
+          )}
 
           {isAuthenticated && user ? (
             <div className="flex items-center gap-2">
@@ -194,43 +198,45 @@ export const Header: React.FC = () => {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
-          <div className="flex flex-col space-y-1">
-            <Link
-              to="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
-            >
-              Officer Cockpit
-            </Link>
-            <Link
-              to="/tenders"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
-            >
-              Tender Management
-            </Link>
-            <Link
-              to="/logic"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
-            >
-              Verification Logic &amp; Simulator
-            </Link>
-            <Link
-              to="/create-tender"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
-            >
-              Create New Tender
-            </Link>
-            <Link
-              to="/audit"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
-            >
-              Audit Trail
-            </Link>
-          </div>
+          {isAuthenticated && (
+            <div className="flex flex-col space-y-1">
+              <Link
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+              >
+                Officer Cockpit
+              </Link>
+              <Link
+                to="/tenders"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+              >
+                Tender Management
+              </Link>
+              <Link
+                to="/logic"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+              >
+                Verification Logic &amp; Simulator
+              </Link>
+              <Link
+                to="/create-tender"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+              >
+                Create New Tender
+              </Link>
+              <Link
+                to="/audit"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+              >
+                Audit Trail
+              </Link>
+            </div>
+          )}
 
           <div className="pt-3 border-t border-slate-100">
             {isAuthenticated ? (

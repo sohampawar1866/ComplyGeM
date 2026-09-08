@@ -1,13 +1,15 @@
 import React, { useState } from 'react'
-import { useNavigate, Link, useSearchParams } from 'react-router-dom'
+import { useNavigate, Link, useSearchParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Lock, ArrowRight, Sparkles, CheckCircle2, Info } from 'lucide-react'
 
 export const Auth: React.FC = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const verified = searchParams.get('verified')
   const { login } = useAuth()
+  const destination = (location.state as any)?.from?.pathname || '/my-bids'
   
   const [email, setEmail] = useState('bidder@apexvalves.com')
   const [password, setPassword] = useState('••••••••')
@@ -18,7 +20,7 @@ export const Auth: React.FC = () => {
     setIsLoading(true)
     try {
       await login('bidder', { email, password })
-      navigate('/my-bids')
+      navigate(destination, { replace: true })
     } finally {
       setIsLoading(false)
     }
@@ -28,7 +30,7 @@ export const Auth: React.FC = () => {
     setIsLoading(true)
     try {
       await login('bidder', { email: 'bidder@apexvalves.com', password: 'password' })
-      navigate('/my-bids')
+      navigate(destination, { replace: true })
     } finally {
       setIsLoading(false)
     }

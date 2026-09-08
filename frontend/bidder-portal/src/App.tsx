@@ -2,6 +2,7 @@ import React from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Header } from './components/common/Header'
 import { Footer } from './components/common/Footer'
+import { ProtectedRoute } from './components/common/ProtectedRoute'
 import { Home } from './pages/Home'
 import { Auth } from './pages/Auth'
 import { Register } from './pages/Register'
@@ -21,6 +22,7 @@ export const App: React.FC = () => {
       <Header />
       <main className="flex-grow">
         <Routes>
+          {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/login" element={<Auth />} />
@@ -29,12 +31,15 @@ export const App: React.FC = () => {
           <Route path="/email-verified" element={<EmailVerified />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/dashboard" element={<BidderDashboard />} />
           <Route path="/tenders" element={<Tenders />} />
           <Route path="/tenders/:id" element={<TenderDetail />} />
-          <Route path="/submit-bid/:tenderId" element={<BidWizard />} />
-          <Route path="/my-bids" element={<MyBids />} />
-          <Route path="/bids/:bidId" element={<BidStatus />} />
+
+          {/* Protected Bidder Routes */}
+          <Route path="/dashboard" element={<ProtectedRoute><BidderDashboard /></ProtectedRoute>} />
+          <Route path="/submit-bid/:tenderId" element={<ProtectedRoute><BidWizard /></ProtectedRoute>} />
+          <Route path="/my-bids" element={<ProtectedRoute><MyBids /></ProtectedRoute>} />
+          <Route path="/bids/:bidId" element={<ProtectedRoute><BidStatus /></ProtectedRoute>} />
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

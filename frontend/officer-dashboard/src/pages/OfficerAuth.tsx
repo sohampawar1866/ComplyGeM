@@ -1,14 +1,16 @@
 import React, { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { apiClient } from '../api/client'
 import { Lock, ArrowRight, ShieldAlert, UserCheck, Mail, User, CheckCircle2, Info } from 'lucide-react'
 
 export const OfficerAuth: React.FC = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const verified = searchParams.get('verified')
   const { login } = useAuth()
+  const destination = (location.state as any)?.from?.pathname || '/'
 
   const [mode, setMode] = useState<'LOGIN' | 'REGISTER' | 'FORGOT'>('LOGIN')
   
@@ -35,7 +37,7 @@ export const OfficerAuth: React.FC = () => {
     setMsg(null)
     try {
       await login('officer', { email, password })
-      navigate('/')
+      navigate(destination, { replace: true })
     } catch (err: any) {
       setMsg({ type: 'error', text: 'Authentication failed. Verify your credentials.' })
     } finally {
@@ -47,7 +49,7 @@ export const OfficerAuth: React.FC = () => {
     setIsLoading(true)
     try {
       await login('officer', { email: 'rajesh.kumar@cpcl.co.in', password: 'password' })
-      navigate('/')
+      navigate(destination, { replace: true })
     } finally {
       setIsLoading(false)
     }

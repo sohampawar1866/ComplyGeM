@@ -2,6 +2,7 @@ import React from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Header } from './components/common/Header'
 import { Footer } from './components/common/Footer'
+import { ProtectedRoute } from './components/common/ProtectedRoute'
 import { OfficerDashboard } from './pages/OfficerDashboard'
 import { BidReviewWorkbench } from './pages/BidReviewWorkbench'
 import { TenderCreate } from './pages/TenderCreate'
@@ -20,25 +21,29 @@ export const App: React.FC = () => {
       <Header />
       <main className="flex-grow">
         <Routes>
-          <Route path="/" element={<OfficerDashboard />} />
-          <Route path="/officer" element={<OfficerDashboard />} />
-          <Route path="/officer/dashboard" element={<OfficerDashboard />} />
-          <Route path="/tenders" element={<TenderManagement />} />
-          <Route path="/officer/tenders" element={<TenderManagement />} />
-          <Route path="/tenders/:tenderId/bids" element={<TenderBidList />} />
-          <Route path="/tenders/:tenderId/shortlist" element={<ShortlistPage />} />
-          <Route path="/review/:bidId" element={<BidReviewWorkbench />} />
-          <Route path="/bids/:bidId/report" element={<ComplianceReportDetail />} />
-          <Route path="/create-tender" element={<TenderCreate />} />
-          <Route path="/officer/create-tender" element={<TenderCreate />} />
-          <Route path="/logic" element={<OfficerLogicHelp />} />
-          <Route path="/officer/logic" element={<OfficerLogicHelp />} />
-          <Route path="/audit" element={<AuditLogs />} />
-          <Route path="/officer/audit" element={<AuditLogs />} />
+          {/* Public Auth Routes */}
           <Route path="/login" element={<OfficerAuth />} />
           <Route path="/officer/login" element={<OfficerAuth />} />
           <Route path="/set-password" element={<OfficerSetPassword />} />
           <Route path="/officer/set-password" element={<OfficerSetPassword />} />
+
+          {/* Protected Officer Cockpit Routes */}
+          <Route path="/" element={<ProtectedRoute><OfficerDashboard /></ProtectedRoute>} />
+          <Route path="/officer" element={<ProtectedRoute><OfficerDashboard /></ProtectedRoute>} />
+          <Route path="/officer/dashboard" element={<ProtectedRoute><OfficerDashboard /></ProtectedRoute>} />
+          <Route path="/tenders" element={<ProtectedRoute><TenderManagement /></ProtectedRoute>} />
+          <Route path="/officer/tenders" element={<ProtectedRoute><TenderManagement /></ProtectedRoute>} />
+          <Route path="/tenders/:tenderId/bids" element={<ProtectedRoute><TenderBidList /></ProtectedRoute>} />
+          <Route path="/tenders/:tenderId/shortlist" element={<ProtectedRoute><ShortlistPage /></ProtectedRoute>} />
+          <Route path="/review/:bidId" element={<ProtectedRoute><BidReviewWorkbench /></ProtectedRoute>} />
+          <Route path="/bids/:bidId/report" element={<ProtectedRoute><ComplianceReportDetail /></ProtectedRoute>} />
+          <Route path="/create-tender" element={<ProtectedRoute><TenderCreate /></ProtectedRoute>} />
+          <Route path="/officer/create-tender" element={<ProtectedRoute><TenderCreate /></ProtectedRoute>} />
+          <Route path="/logic" element={<ProtectedRoute><OfficerLogicHelp /></ProtectedRoute>} />
+          <Route path="/officer/logic" element={<ProtectedRoute><OfficerLogicHelp /></ProtectedRoute>} />
+          <Route path="/audit" element={<ProtectedRoute><AuditLogs /></ProtectedRoute>} />
+          <Route path="/officer/audit" element={<ProtectedRoute><AuditLogs /></ProtectedRoute>} />
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

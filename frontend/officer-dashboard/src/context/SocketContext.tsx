@@ -32,7 +32,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         autoConnect: true,
         reconnectionAttempts: 3,
         timeout: 3000,
-        transports: ['websocket', 'polling'],
+        transports: ['polling', 'websocket'],
       })
 
       socketInstance.on('connect', () => {

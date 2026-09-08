@@ -15,6 +15,9 @@ export const Header: React.FC = () => {
   const { user, isAuthenticated, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  const displayName = user?.name || user?.company_name || user?.email?.split('@')[0] || 'Bidder'
+  const displayInitial = (displayName.charAt(0) || 'B').toUpperCase()
+
   const isActive = (path: string) => {
     if (path === '/' && location.pathname === '/') return true
     if (path !== '/' && location.pathname.startsWith(path)) return true
@@ -143,11 +146,11 @@ export const Header: React.FC = () => {
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
                 <div className="w-6 h-6 rounded-full bg-cpcl-navy text-white flex items-center justify-center font-bold text-xs">
-                  {user.name.charAt(0)}
+                  {displayInitial}
                 </div>
                 <div className="text-left text-xs max-w-[160px] truncate">
-                  <p className="font-semibold text-cpcl-navy leading-none truncate">{user.name}</p>
-                  <p className="text-[10px] text-slate-500 font-mono mt-0.5 truncate">{user.email}</p>
+                  <p className="font-semibold text-cpcl-navy leading-none truncate">{displayName}</p>
+                  <p className="text-[10px] text-slate-500 font-mono mt-0.5 truncate">{user.email || 'Authenticated'}</p>
                 </div>
               </div>
               <button
@@ -233,7 +236,7 @@ export const Header: React.FC = () => {
                 }}
                 leftIcon={<LogOut className="w-3.5 h-3.5" />}
               >
-                Sign Out ({user?.name})
+                Sign Out ({displayName})
               </Button>
             ) : (
               <Button

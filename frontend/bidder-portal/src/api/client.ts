@@ -138,14 +138,14 @@ export const apiClient = {
       if (!u) return null
       return {
         id: u._id || u.id,
-        email: u.email,
-        name: u.name,
+        email: u.email || '',
+        name: u.name || u.company_name || u.companyName || u.email?.split('@')[0] || 'Bidder',
         role: (u.role?.toLowerCase() as any) || 'bidder',
-        company_name: u.company_name || u.name,
+        company_name: u.company_name || u.companyName || u.name || 'Bidder',
         pan_number: u.pan_number,
         gstin: u.gstin,
         phone: u.phone,
-        is_verified: u.isEmailVerified,
+        is_verified: Boolean(u.isEmailVerified || u.is_verified),
       }
     } catch {
       return null

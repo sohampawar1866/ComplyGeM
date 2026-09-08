@@ -158,8 +158,8 @@ export const Header: React.FC = () => {
                   <ShieldCheck className="w-3.5 h-3.5 text-cpcl-saffron" />
                 </div>
                 <div className="text-left text-xs max-w-[170px] truncate">
-                  <p className="font-semibold text-cpcl-navy leading-none truncate">{user.name}</p>
-                  <p className="text-[10px] text-slate-500 font-mono mt-0.5 truncate">DGM - Contracts</p>
+                  <p className="font-semibold text-cpcl-navy leading-none truncate">{user.name || user.email || 'Officer'}</p>
+                  <p className="text-[10px] text-slate-500 font-mono mt-0.5 truncate">{user.officer_designation || 'CPCL Officer'}</p>
                 </div>
               </div>
               <button
@@ -250,7 +250,7 @@ export const Header: React.FC = () => {
                 }}
                 leftIcon={<LogOut className="w-3.5 h-3.5" />}
               >
-                Sign Out ({user?.name})
+                Sign Out ({user?.name || 'Officer'})
               </Button>
             ) : (
               <Button

@@ -199,9 +199,13 @@ function mapBackendReport(r: any): ComplianceReport {
 
   const sec3 = r.section_3_final_summary || r.full_report?.report?.section_3_final_summary || {}
   const rawCritic = sec3.critic_report || r.critic_report || r.full_report?.report?.section_3_final_summary?.critic_report || r.full_report?.critic_decision || {}
-  const criticDecision = rawCritic.decision || (rawCritic.critic_consensus === false ? 'FLAG_FOR_HUMAN_REVIEW' : 'VALID')
-  const isCriticConsensus = rawCritic.critic_consensus !== undefined ? !!rawCritic.critic_consensus : (criticDecision === 'VALID')
-  const criticScore = rawCritic.confidence_score !== undefined ? rawCritic.confidence_score : (r.metadata?.confidenceScore || 0.984)
+  const isCriticConsensus = rawCritic.decision === 'VALID' || rawCritic.critic_consensus === true
+  const criticDecision = rawCritic.decision || (isCriticConsensus ? 'VALID' : 'FLAG_FOR_HUMAN_REVIEW')
+  
+  const checksList = Array.isArray(rawCritic.checks_performed) ? rawCritic.checks_performed : []
+  const passedChecksCount = checksList.filter((c: any) => c.result === 'PASS').length
+  const computedScore = checksList.length > 0 ? passedChecksCount / checksList.length : (isCriticConsensus ? 1.0 : 0.6)
+  const criticScore = rawCritic.confidence_score !== undefined ? rawCritic.confidence_score : computedScore
 
   const criticReport = {
     decision: criticDecision,
@@ -209,15 +213,21 @@ function mapBackendReport(r: any): ComplianceReport {
     confidence_score: criticScore,
     assessment: rawCritic.assessment || rawCritic.notes || 'Sovereign statutory verification audit completed.',
     notes: rawCritic.notes || '',
-    checks_performed: Array.isArray(rawCritic.checks_performed) ? rawCritic.checks_performed : [],
+    checks_performed: checksList,
   }
 
   const rawCounters = sec3.error_and_flag_counters || r.error_and_flag_counters || {}
   const errorAndFlagCounters = {
-    contradictions: rawCounters.contradictions !== undefined ? rawCounters.contradictions : discrepancies.filter(d => d.severity === 'CRITICAL').length,
-    missing_documents: rawCounters.missing_documents !== undefined ? rawCounters.missing_documents : (Array.isArray(r.documentChecks) ? r.documentChecks.filter((d: any) => d.status === 'MISSING').length : 0),
+    contradictions: rawCounters.contradictions !== undefined
+      ? rawCounters.contradictions
+      : (rawCounters.genuine_contradictions !== undefined ? rawCounters.genuine_contradictions : discrepancies.filter(d => d.severity === 'CRITICAL').length),
+    missing_documents: rawCounters.missing_documents !== undefined
+      ? rawCounters.missing_documents
+      : (rawCounters.missing_mandatory_documents !== undefined ? rawCounters.missing_mandatory_documents : (Array.isArray(r.documentChecks) ? r.documentChecks.filter((d: any) => d.status === 'MISSING').length : 0)),
     unverified: rawCounters.unverified !== undefined ? rawCounters.unverified : discrepancies.filter(d => d.severity === 'HIGH' || d.severity === 'MEDIUM').length,
-    critical_failures: rawCounters.critical_failures !== undefined ? rawCounters.critical_failures : (r.riskLevel === 'High' ? 1 : 0),
+    critical_failures: rawCounters.critical_failures !== undefined
+      ? rawCounters.critical_failures
+      : (rawCounters.high_priority_flags_count !== undefined ? rawCounters.high_priority_flags_count : (r.riskLevel === 'High' ? 1 : 0)),
   }
 
   const caUdin = {

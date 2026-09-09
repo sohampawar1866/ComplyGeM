@@ -69,24 +69,24 @@ export const ScrollProgressRail: React.FC<ScrollProgressRailProps> = ({
     };
 
     return (
-        <div className="fixed right-6 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-3.5 items-center bg-white/90 backdrop-blur-xl p-3 rounded-full border border-slate-200 shadow-sm transition-all duration-300">
+        <div className="fixed right-5 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-1.5 items-center bg-white/90 backdrop-blur-xl py-3.5 px-1 rounded-full border border-slate-200/90 shadow-subtle transition-all duration-300 w-[22px]">
             {panels.map((panel, idx) => {
                 const isActive = activeIndex === idx;
                 return (
                     <button
                         key={panel.id}
                         onClick={() => scrollToPanel(panel.id)}
-                        className="group relative flex items-center justify-center p-1.5 focus:outline-none cursor-pointer"
+                        className="group relative flex items-center justify-center py-1 focus:outline-none cursor-pointer"
                         aria-label={`Jump to ${panel.label}`}
                     >
                         <span
-                            className={`block rounded-full transition-all duration-300 ${
+                            className={`block rounded-full transition-all duration-300 ease-out ${
                                 isActive
-                                    ? "w-4 h-4 bg-amber-accent ring-4 ring-amber-accent/40 shadow-[0_0_12px_rgba(200,133,15,0.6)] scale-110"
-                                    : "w-2.5 h-2.5 bg-slate-300 group-hover:bg-slate-500 group-hover:scale-125"
+                                    ? "w-1.5 h-7 bg-amber-accent shadow-[0_0_8px_rgba(200,133,15,0.6)] ring-2 ring-amber-accent/30"
+                                    : "w-1 h-3 bg-slate-300 group-hover:bg-slate-500 group-hover:h-4"
                             }`}
                         />
-                        <span className="absolute right-12 px-3.5 py-1.5 bg-slate-800 text-white text-xs rounded-xl shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none border border-slate-700 font-medium tracking-wide font-sans translate-x-2 group-hover:translate-x-0">
+                        <span className="absolute right-7 px-2.5 py-1 bg-slate-900/95 text-white text-[11px] rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap pointer-events-none border border-slate-700 font-medium tracking-wide font-sans translate-x-1 group-hover:translate-x-0 z-50">
                             {panel.label}
                         </span>
                     </button>

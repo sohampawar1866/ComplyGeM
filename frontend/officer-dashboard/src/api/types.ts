@@ -122,6 +122,15 @@ export interface ComplianceReport {
     }
   }
   discrepancies: Discrepancy[]
+  section_1_legal_requirements?: Record<string, any>
+  section_2_additional_documents?: Record<string, any>
+  section_3_final_summary?: Record<string, any>
+  full_report?: Record<string, any>
+  metadata?: Record<string, any>
+  ai_summary?: string
+  verifications?: any[]
+  documentChecks?: any[]
+  criteriaEvaluations?: any[]
   officer_decision?: {
     decision: 'QUALIFIED' | 'DISQUALIFIED' | 'CLARIFICATION_REQUIRED'
     officer_name: string

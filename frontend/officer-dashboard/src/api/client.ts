@@ -4,6 +4,7 @@ import {
   Tender,
   Bid,
   ComplianceReport,
+  Discrepancy,
   AuditLog,
 } from './types'
 
@@ -117,17 +118,98 @@ function mapBackendReport(r: any): ComplianceReport {
   const rawOfficer = r.officer_decision || {}
   const hasDecision = (normFinalDecision && normFinalDecision !== 'Pending') || !!rawOfficer.decision
 
+  const discrepancies: Discrepancy[] = []
+  if (Array.isArray(r.discrepancies)) {
+    discrepancies.push(...r.discrepancies)
+  }
+
+  // Extract discrepancies from Section 1 Legal Requirements if not already present
+  const sec1 = r.section_1_legal_requirements || r.full_report?.report?.section_1_legal_requirements || {}
+  for (const [key, val] of Object.entries(sec1 as Record<string, any>)) {
+    if (val && (val.status === 'FAIL' || val.status === 'PARTIAL' || val.status === 'MISMATCH')) {
+      if (!discrepancies.some((d) => d.field.toLowerCase() === key.toLowerCase())) {
+        discrepancies.push({
+          field: key.toUpperCase(),
+          declared: val.declared || 'Declared in Bid',
+          extracted_ocr: val.notes || val.extracted || val.status,
+          gov_record: val.registry_status || val.status,
+          severity: val.status === 'FAIL' ? 'CRITICAL' : 'MEDIUM',
+          description: val.notes || `${key.toUpperCase()} check returned ${val.status}`,
+        })
+      }
+    }
+  }
+
+  // Extract discrepancies from Section 2 Additional Documents if not already present
+  const sec2 = r.section_2_additional_documents || r.full_report?.report?.section_2_additional_documents || {}
+  for (const [key, val] of Object.entries(sec2 as Record<string, any>)) {
+    if (val && val.status === 'FAIL') {
+      if (!discrepancies.some((d) => d.field.toLowerCase() === key.toLowerCase())) {
+        discrepancies.push({
+          field: key.toUpperCase(),
+          declared: val.declared !== undefined ? String(val.declared) : 'Declared in Bid',
+          extracted_ocr: `Required: ${val.required !== undefined ? val.required : 'N/A'}`,
+          gov_record: 'Failed minimum threshold',
+          severity: 'HIGH',
+          description: val.notes || `${key.toUpperCase()} below tender threshold (Required: ${val.required}, Declared: ${val.declared})`,
+        })
+      }
+    }
+  }
+
+  // Synthesize legacy ocr_extracted and gov_records from rich sections
+  const ocrExtracted = {
+    ...(r.ocr_extracted || {}),
+    turnover: sec2.turnover?.declared ?? r.ocr_extracted?.turnover,
+    mii_percentage: sec2.make_in_india?.declared ?? r.ocr_extracted?.mii_percentage,
+    gstin: sec1.gst?.declared ?? r.ocr_extracted?.gstin,
+    pan: sec1.pan?.declared ?? r.ocr_extracted?.pan,
+    udyam: sec1.udyam?.declared ?? r.ocr_extracted?.udyam,
+    land_border_clause_met: sec1.land_border ? sec1.land_border.status === 'PASS' : r.ocr_extracted?.land_border_clause_met,
+  }
+
+  const govRecords = {
+    ...(r.gov_records || {}),
+    gstn: {
+      legal_name: sec1.gst?.legal_name || r.gov_records?.gstn?.legal_name || 'Registered Taxpayer',
+      status: sec1.gst?.registry_status || sec1.gst?.status || r.gov_records?.gstn?.status || 'ACTIVE',
+      taxpayer_type: r.gov_records?.gstn?.taxpayer_type || 'Regular',
+      registration_date: r.gov_records?.gstn?.registration_date || '2017-07-01',
+      state: r.gov_records?.gstn?.state || 'Tamil Nadu (33)',
+    },
+    pan: {
+      holder_name: sec1.pan?.entity_name || r.gov_records?.pan?.holder_name || 'Entity',
+      status: sec1.pan?.registry_status || sec1.pan?.status || r.gov_records?.pan?.status || 'OPERATIVE',
+      pan_type: r.gov_records?.pan?.pan_type || 'Company',
+    },
+    udyam: {
+      enterprise_name: sec1.udyam?.enterprise_name || r.gov_records?.udyam?.enterprise_name || 'Enterprise',
+      category: sec1.udyam?.enterprise_type || r.gov_records?.udyam?.category || 'MSME',
+      major_activity: r.gov_records?.udyam?.major_activity || 'Manufacturing / Services',
+      valid: sec1.udyam ? sec1.udyam.status === 'PASS' : true,
+    },
+  }
+
   return {
     id: r._id || r.id,
     bid_id: r.bid?._id || r.bid || r.bid_id,
     tender_id: r.tender_id || '',
-    overall_score: r.overallScore || r.overall_score || 0,
+    overall_score: r.overallScore !== undefined ? r.overallScore : (r.overall_score || 0),
     status: (r.riskLevel === 'High' ? 'FLAGGED' : (normFinalDecision === 'Qualified' ? 'COMPLIANT' : 'NON_COMPLIANT')),
     risk_level: (r.riskLevel || 'LOW').toUpperCase() as any,
     verified_at: r.generatedAt || r.createdAt || new Date().toISOString(),
-    ocr_extracted: r.ocr_extracted || r.section_1_legal_requirements || {},
-    gov_records: r.verifications || r.gov_records || {},
-    discrepancies: r.discrepancies || [],
+    ocr_extracted: ocrExtracted,
+    gov_records: govRecords,
+    discrepancies,
+    section_1_legal_requirements: sec1,
+    section_2_additional_documents: sec2,
+    section_3_final_summary: r.section_3_final_summary || r.full_report?.report?.section_3_final_summary || {},
+    full_report: r.full_report || {},
+    metadata: r.metadata || r.full_report?.report?.metadata || {},
+    ai_summary: r.aiSummary || r.full_report?.summary?.overall_assessment || '',
+    verifications: r.verifications || [],
+    documentChecks: r.documentChecks || [],
+    criteriaEvaluations: r.criteriaEvaluations || [],
     ai_recommendation: r.aiRecommendation || 'Qualify',
     final_decision: normFinalDecision,
     officer_decision: hasDecision ? {

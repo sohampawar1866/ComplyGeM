@@ -319,20 +319,21 @@ export const BidReviewWorkbench: React.FC = () => {
                       status: isDiscrepant ? 'DISCREPANCY' : 'VERIFIED',
                     }
                   })
-                : [
-                    {
-                      id: 'AUDITED_BALANCE_SHEET',
-                      label: 'Audited Financial Accounts',
-                      file: `${bid.company_name.replace(/\s+/g, '_')}_Financials.pdf`,
-                      status: report.discrepancies.some((d) => d.field.toLowerCase().includes('turnover')) ? 'DISCREPANCY' : 'VERIFIED',
-                    },
-                    {
-                      id: 'GST_CERTIFICATE',
-                      label: 'GST Registration Certificate',
-                      file: `${bid.company_name.replace(/\s+/g, '_')}_GST.pdf`,
-                      status: 'VERIFIED',
-                    },
-                  ]
+                : (report.documentChecks && report.documentChecks.length > 0)
+                ? report.documentChecks.map((dc: any) => ({
+                    id: dc.docType,
+                    label: dc.docType.replace(/_/g, ' '),
+                    file: `${dc.docType}.pdf`,
+                    status: dc.status === 'PASS' || dc.status === 'verified' ? 'VERIFIED' : 'DISCREPANCY',
+                  }))
+                : Object.keys(report.section_1_legal_requirements || {}).length > 0
+                ? Object.keys(report.section_1_legal_requirements || {}).map((secKey) => ({
+                    id: secKey.toUpperCase(),
+                    label: `${secKey.toUpperCase()} Certificate`,
+                    file: `${secKey}_certificate.pdf`,
+                    status: ((report.section_1_legal_requirements as any)?.[secKey]?.status === 'PASS' ? 'VERIFIED' : 'DISCREPANCY') as any,
+                  }))
+                : []
               ).map((doc) => (
                 <button
                   key={doc.id}
@@ -451,137 +452,121 @@ export const BidReviewWorkbench: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {/* Row 1: Legal Name */}
-                  <tr className="hover:bg-slate-50/50">
-                    <td className="py-3 px-3.5 font-medium text-slate-800">Legal Entity Name</td>
-                    <td className="py-3 px-3.5 font-mono text-slate-700">
-                      {report.ocr_extracted.company_name || bid.company_name}
-                    </td>
-                    <td className="py-3 px-3.5 font-mono text-slate-700">
-                      {report.gov_records.gstn?.legal_name || bid.company_name.toUpperCase()}
-                    </td>
-                    <td className="py-3 px-3.5 text-center">
-                      <span className="text-emerald-600 font-bold">PASS</span>
-                    </td>
-                  </tr>
+                  {(() => {
+                    const rows: Array<{
+                      field: string
+                      extracted: string
+                      govRecord: string
+                      status: 'PASS' | 'FAIL' | 'FLAG'
+                    }> = []
 
-                  {/* Row 2: GSTIN Status */}
-                  <tr className="hover:bg-slate-50/50">
-                    <td className="py-3 px-3.5 font-medium text-slate-800">GSTIN Registration</td>
-                    <td className="py-3 px-3.5 font-mono text-slate-700">
-                      {report.ocr_extracted.gstin || bid.gstin}
-                    </td>
-                    <td className="py-3 px-3.5 font-mono text-emerald-700 font-semibold">
-                      {report.gov_records.gstn?.status || 'ACTIVE'} ({report.gov_records.gstn?.state || 'TN-33'})
-                    </td>
-                    <td className="py-3 px-3.5 text-center">
-                      <span className="text-emerald-600 font-bold">PASS</span>
-                    </td>
-                  </tr>
+                    const sec1 = report.section_1_legal_requirements || {}
+                    const sec2 = report.section_2_additional_documents || {}
 
-                  {/* Row 3: Annual Turnover (Highlighted if Discrepant) */}
-                  <tr
-                    className={
-                      report.discrepancies.some((d) => d.field.includes('Turnover'))
-                        ? 'bg-red-50/60'
-                        : 'hover:bg-slate-50/50'
+                    // 1. Legal Entity Name
+                    const legalExtracted = report.ocr_extracted.company_name || bid.company_name
+                    const legalGov = report.gov_records.gstn?.legal_name || (sec1.gst as any)?.legal_name || bid.company_name.toUpperCase()
+                    rows.push({
+                      field: 'Legal Entity Name',
+                      extracted: legalExtracted,
+                      govRecord: legalGov,
+                      status: legalExtracted.toLowerCase() === legalGov.toLowerCase() || !report.discrepancies.some(d => d.field.toLowerCase().includes('name')) ? 'PASS' : 'FAIL',
+                    })
+
+                    // 2. GSTIN Registration
+                    const gstinExtracted = (sec1.gst as any)?.declared || report.ocr_extracted.gstin || bid.gstin
+                    if (gstinExtracted) {
+                      const gstStatus = (sec1.gst as any)?.registry_status || report.gov_records.gstn?.status || 'ACTIVE'
+                      rows.push({
+                        field: 'GSTIN Registration',
+                        extracted: gstinExtracted,
+                        govRecord: `${gstStatus} (${report.gov_records.gstn?.state || 'State Taxpayer'})`,
+                        status: gstStatus === 'ACTIVE' || gstStatus === 'PASS' || gstStatus === 'Valid' ? 'PASS' : 'FAIL',
+                      })
                     }
-                  >
-                    <td className="py-3 px-3.5 font-medium text-slate-800">
-                      Annual Audited Turnover
-                    </td>
-                    <td className="py-3 px-3.5 font-mono font-bold text-cpcl-red">
-                      {formatINR(report.ocr_extracted.turnover || bid.annual_turnover)}
-                    </td>
-                    <td className="py-3 px-3.5 font-mono font-semibold text-slate-700">
-                      {(report.gov_records as any)?.itr?.turnover
-                        ? `ITR-6: ${formatINR((report.gov_records as any).itr.turnover)}`
-                        : (report.discrepancies.find((d) => d.field.toLowerCase().includes('turnover'))?.gov_record
-                            ? `Registry: ${formatINR(Number(report.discrepancies.find((d) => d.field.toLowerCase().includes('turnover'))?.gov_record))}`
-                            : 'ITR-6 Cross-Checked')}
-                    </td>
-                    <td className="py-3 px-3.5 text-center">
-                      {report.discrepancies.some((d) => d.field.toLowerCase().includes('turnover')) ? (
-                        <span className="text-cpcl-red font-bold animate-pulse">FAIL</span>
-                      ) : (
-                        <span className="text-emerald-600 font-bold">PASS</span>
-                      )}
-                    </td>
-                  </tr>
 
-                  {/* Row 4: CA UDIN Verification */}
-                  <tr
-                    className={
-                      report.discrepancies.some((d) => d.field.toLowerCase().includes('udin'))
-                        ? 'bg-red-50/60'
-                        : 'hover:bg-slate-50/50'
+                    // 3. Permanent Account Number (PAN)
+                    const panExtracted = (sec1.pan as any)?.declared || report.ocr_extracted.pan || bid.pan
+                    if (panExtracted) {
+                      const panStatus = (sec1.pan as any)?.registry_status || report.gov_records.pan?.status || 'OPERATIVE'
+                      rows.push({
+                        field: 'Permanent Account Number (PAN)',
+                        extracted: panExtracted,
+                        govRecord: `NSDL: ${panStatus} (${report.gov_records.pan?.pan_type || 'Company'})`,
+                        status: panStatus === 'OPERATIVE' || panStatus === 'VALID' || panStatus === 'PASS' ? 'PASS' : 'FAIL',
+                      })
                     }
-                  >
-                    <td className="py-3 px-3.5 font-medium text-slate-800">CA UDIN Seal</td>
-                    <td className="py-3 px-3.5 font-mono text-slate-700">
-                      {report.ocr_extracted.ca_udinn || 'Not Extracted'}
-                    </td>
-                    <td className="py-3 px-3.5 font-mono text-slate-500">
-                      {report.discrepancies.some((d) => d.field.toLowerCase().includes('udin'))
-                        ? 'ICAI Portal: Unregistered / Discrepancy'
-                        : 'ICAI Portal: Verified Active'}
-                    </td>
-                    <td className="py-3 px-3.5 text-center">
-                      {report.discrepancies.some((d) => d.field.toLowerCase().includes('udin')) ? (
-                        <span className="text-cpcl-red font-bold">FAIL</span>
-                      ) : (
-                        <span className="text-emerald-600 font-bold">PASS</span>
-                      )}
-                    </td>
-                  </tr>
 
-                  {/* Row 5: Make In India % */}
-                  <tr
-                    className={
-                      report.discrepancies.some((d) => d.field.includes('Make in India'))
-                        ? 'bg-amber-50/50'
-                        : 'hover:bg-slate-50/50'
+                    // 4. Dynamic items from Section 2 (Turnover, Make in India, etc.)
+                    for (const [key, val] of Object.entries(sec2)) {
+                      if (!val || typeof val !== 'object') continue
+                      const v = val as any
+                      const isTurnover = key.toLowerCase().includes('turnover')
+                      const isMii = key.toLowerCase().includes('india') || key.toLowerCase().includes('mii')
+                      const extStr = v.declared !== undefined ? (isTurnover ? formatINR(v.declared) : isMii ? `${v.declared}%` : String(v.declared)) : 'N/A'
+                      const reqStr = v.required !== undefined ? (isTurnover ? `Threshold: ${formatINR(v.required)}` : isMii ? `Threshold: >= ${v.required}%` : `Required: ${v.required}`) : 'Tender Threshold'
+                      const isFail = v.status === 'FAIL' || (v.declared !== undefined && v.required !== undefined && Number(v.declared) < Number(v.required))
+                      rows.push({
+                        field: key.replace(/_/g, ' ').toUpperCase(),
+                        extracted: extStr,
+                        govRecord: reqStr,
+                        status: isFail ? 'FAIL' : 'PASS',
+                      })
                     }
-                  >
-                    <td className="py-3 px-3.5 font-medium text-slate-800">
-                      Make In India Local Content %
-                    </td>
-                    <td className="py-3 px-3.5 font-mono font-semibold text-cpcl-saffron">
-                      {report.ocr_extracted.mii_percentage || bid.make_in_india_pct}% Local
-                    </td>
-                    <td className="py-3 px-3.5 font-mono text-slate-700">
-                      Tender Threshold: &ge;50% (Class-I)
-                    </td>
-                    <td className="py-3 px-3.5 text-center">
-                      {report.discrepancies.some((d) => d.field.includes('Make in India')) ? (
-                        <span className="text-amber-700 font-bold">FLAG</span>
-                      ) : (
-                        <span className="text-emerald-600 font-bold">PASS</span>
-                      )}
-                    </td>
-                  </tr>
 
-                  {/* Row 6: Rule 144(xi) Land Border Screen */}
-                  <tr className="hover:bg-slate-50/50">
-                    <td className="py-3 px-3.5 font-medium text-slate-800">
-                      Rule 144(xi) Land Border Screening
-                    </td>
-                    <td className="py-3 px-3.5 font-mono text-slate-700">
-                      {report.ocr_extracted.land_border_clause_met
-                        ? 'Affidavit Met'
-                        : 'Beneficial Ownership Flagged'}
-                    </td>
-                    <td className="py-3 px-3.5 font-mono text-slate-700">
-                      DPIIT Registration Database
-                    </td>
-                    <td className="py-3 px-3.5 text-center">
-                      {report.ocr_extracted.land_border_clause_met ? (
-                        <span className="text-emerald-600 font-bold">PASS</span>
-                      ) : (
-                        <span className="text-cpcl-red font-bold">FAIL</span>
-                      )}
-                    </td>
-                  </tr>
+                    // Fallback to bid fields if section 2 has not been generated
+                    if (Object.keys(sec2).length === 0) {
+                      rows.push({
+                        field: 'Annual Financial Turnover',
+                        extracted: formatINR(report.ocr_extracted.turnover || bid.annual_turnover || 0),
+                        govRecord: 'Tender Threshold (ITR Cross-Checked)',
+                        status: report.discrepancies.some(d => d.field.toLowerCase().includes('turnover')) ? 'FAIL' : 'PASS',
+                      })
+                      rows.push({
+                        field: 'Make In India Local Content %',
+                        extracted: `${report.ocr_extracted.mii_percentage || bid.make_in_india_pct || 0}% Local`,
+                        govRecord: 'Threshold: >= 50% (Class-I)',
+                        status: (report.ocr_extracted.mii_percentage || bid.make_in_india_pct || 0) >= 50 ? 'PASS' : 'FLAG',
+                      })
+                    }
+
+                    // 5. Land Border Clause
+                    if ((sec1 as any).land_border || report.ocr_extracted.land_border_clause_met !== undefined) {
+                      const passed = (sec1 as any).land_border ? (sec1 as any).land_border.status === 'PASS' : !!report.ocr_extracted.land_border_clause_met
+                      rows.push({
+                        field: 'Rule 144(xi) Land Border Screen',
+                        extracted: passed ? 'Undertaking Signed & Certified' : 'Beneficial Ownership Flagged / Missing',
+                        govRecord: 'DPIIT National Security Registry',
+                        status: passed ? 'PASS' : 'FAIL',
+                      })
+                    }
+
+                    return rows.map((row, idx) => (
+                      <tr
+                        key={idx}
+                        className={
+                          row.status === 'FAIL'
+                            ? 'bg-red-50/60'
+                            : row.status === 'FLAG'
+                            ? 'bg-amber-50/50'
+                            : 'hover:bg-slate-50/50'
+                        }
+                      >
+                        <td className="py-3 px-3.5 font-medium text-slate-800">{row.field}</td>
+                        <td className="py-3 px-3.5 font-mono font-semibold text-slate-800">{row.extracted}</td>
+                        <td className="py-3 px-3.5 font-mono text-slate-600">{row.govRecord}</td>
+                        <td className="py-3 px-3.5 text-center">
+                          {row.status === 'PASS' ? (
+                            <span className="text-emerald-600 font-bold">PASS</span>
+                          ) : row.status === 'FAIL' ? (
+                            <span className="text-cpcl-red font-bold animate-pulse">FAIL</span>
+                          ) : (
+                            <span className="text-amber-700 font-bold">FLAG</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  })()}
                 </tbody>
               </table>
             </div>
@@ -597,30 +582,46 @@ export const BidReviewWorkbench: React.FC = () => {
                 </span>
               </div>
               <div className="bg-white border border-slate-300 rounded-xl p-4 font-mono text-[11px] text-slate-600 leading-relaxed space-y-2">
-                {report.ocr_extracted.company_name && (
-                  <div className="p-1 bg-slate-100 rounded text-slate-800 font-semibold">
-                    [Certificate Header] - Legal Name: &quot;{report.ocr_extracted.company_name}&quot;
+                {/* Dynamically render all extracted items */}
+                {(report.ocr_extracted.company_name || bid.company_name) && (
+                  <div className="p-1.5 bg-slate-100 rounded text-slate-800 font-semibold">
+                    [Certificate Header] - Legal Entity Name: &quot;{report.ocr_extracted.company_name || bid.company_name}&quot;
                   </div>
                 )}
-                {report.ocr_extracted.turnover && (
-                  <div className="p-1 bg-blue-50 rounded text-blue-900">
-                    [Audited Financial Table] - Extracted Annual Turnover: &quot;{formatINR(report.ocr_extracted.turnover)}&quot;
+                {(report.ocr_extracted.gstin || bid.gstin) && (
+                  <div className="p-1.5 bg-blue-50/70 rounded text-blue-900">
+                    [Tax Registration] - Extracted GSTIN: &quot;{report.ocr_extracted.gstin || bid.gstin}&quot;
+                  </div>
+                )}
+                {(report.ocr_extracted.pan || bid.pan) && (
+                  <div className="p-1.5 bg-blue-50/70 rounded text-blue-900">
+                    [Income Tax Department] - Extracted PAN: &quot;{report.ocr_extracted.pan || bid.pan}&quot;
+                  </div>
+                )}
+                {(report.ocr_extracted.turnover || bid.annual_turnover) && (
+                  <div className="p-1.5 bg-emerald-50/70 rounded text-emerald-900">
+                    [Audited Financials] - Extracted Annual Turnover: &quot;{formatINR(report.ocr_extracted.turnover || bid.annual_turnover || 0)}&quot;
                   </div>
                 )}
                 {report.ocr_extracted.ca_udinn && (
-                  <div className="p-1 bg-purple-50 rounded text-purple-900">
+                  <div className="p-1.5 bg-purple-50 rounded text-purple-900">
                     [Chartered Accountant Seal] - UDIN: &quot;{report.ocr_extracted.ca_udinn}&quot;
+                  </div>
+                )}
+                {(report.ocr_extracted.mii_percentage !== undefined || bid.make_in_india_pct !== undefined) && (
+                  <div className="p-1.5 bg-amber-50 rounded text-amber-900">
+                    [Make in India Declaration] - Verified Local Content: &quot;{report.ocr_extracted.mii_percentage ?? bid.make_in_india_pct}%&quot;
                   </div>
                 )}
                 {report.discrepancies.length > 0 ? (
                   report.discrepancies.map((d, i) => (
-                    <div key={i} className="p-1 bg-red-50 rounded text-cpcl-red font-semibold">
-                      [Discrepancy Highlight] - {d.field}: Declared &quot;{String(d.declared)}&quot; vs Found &quot;{String(d.extracted_ocr || d.gov_record)}&quot;
+                    <div key={i} className="p-1.5 bg-red-50 rounded text-cpcl-red font-semibold">
+                      [Discrepancy Flag] - {d.field}: Declared &quot;{String(d.declared)}&quot; vs Found &quot;{String(d.extracted_ocr || d.gov_record)}&quot; ({d.description})
                     </div>
                   ))
                 ) : (
-                  <div className="p-1 bg-emerald-50 rounded text-emerald-800">
-                    [All Clear] - Zero discrepancies detected against government registries.
+                  <div className="p-1.5 bg-emerald-50 rounded text-emerald-800 font-semibold">
+                    [All Clear] - Zero statutory discrepancies detected against government registries.
                   </div>
                 )}
               </div>

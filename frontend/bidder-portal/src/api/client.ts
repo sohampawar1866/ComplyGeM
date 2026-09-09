@@ -206,7 +206,11 @@ function mapBackendReport(r: any): ComplianceReport {
     section_1_legal_requirements: r.section_1_legal_requirements,
     section_2_additional_documents: r.section_2_additional_documents,
     section_3_final_summary: r.section_3_final_summary,
-  } as any
+    full_report: r.full_report || {},
+    metadata: r.metadata || {},
+    documentChecks: r.documentChecks || [],
+    criteriaEvaluations: r.criteriaEvaluations || [],
+  }
 }
 
 // -------------------------------------------------------------

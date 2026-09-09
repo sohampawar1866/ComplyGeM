@@ -1,8 +1,41 @@
 import mongoose from "mongoose"
+import path from "path"
 import { asyncHandler } from "../utils/asyncHandler.js"
 import { ApiError } from "../utils/apiError.js"
 import { ApiResponse } from "../utils/apiResponse.js"
 import { Tender, AuditLog } from "../models/index.js"
+import pythonBridgeService from "../services/pythonBridge.service.js"
+
+const parseTenderDocument = asyncHandler(async (req, res) => {
+    if (!req.file) {
+        throw new ApiError(400, "Please upload a valid tender document (.pdf, .docx, .json)")
+    }
+
+    const filePath = req.file.path
+    const isTendersFolder = req.file.destination && req.file.destination.includes("tenders")
+    const relativeUrl = `/uploads/${isTendersFolder ? "tenders/" : ""}${path.basename(filePath)}`
+
+    try {
+        const parsed = await pythonBridgeService.parseTenderDocument(filePath)
+        return res.status(200).json(
+            new ApiResponse(
+                200,
+                {
+                    file_url: relativeUrl,
+                    file_name: req.file.originalname,
+                    file_size: req.file.size,
+                    page_count: parsed.page_count || 1,
+                    character_count: parsed.character_count || (parsed.full_text ? parsed.full_text.length : 0),
+                    full_text: parsed.full_text || "",
+                    auto_detected: parsed.auto_detected || {},
+                },
+                "Tender document parsed successfully"
+            )
+        )
+    } catch (err) {
+        throw new ApiError(500, `Failed to parse tender document: ${err.message}`)
+    }
+})
 
 const createTender = asyncHandler(async (req, res) => {
     const {
@@ -14,6 +47,10 @@ const createTender = asyncHandler(async (req, res) => {
         department,
         description,
         full_text,
+        tender_document_url,
+        tender_document_name,
+        tender_document_size,
+        tender_document_pages,
         category,
         emdAmount,
         estimated_value,
@@ -83,6 +120,10 @@ const createTender = asyncHandler(async (req, res) => {
         department: department || refinery_unit || "Procurement Directorate",
         description,
         full_text: full_text || description,
+        tender_document_url: tender_document_url || undefined,
+        tender_document_name: tender_document_name || undefined,
+        tender_document_size: tender_document_size ? Number(tender_document_size) : 0,
+        tender_document_pages: tender_document_pages ? Number(tender_document_pages) : 0,
         category,
         emdAmount: emdAmount || estimated_value || 0,
         estimated_value: estimated_value || emdAmount || 0,
@@ -150,6 +191,7 @@ const closeTender = asyncHandler(async (req, res) => {
 })
 
 export {
+    parseTenderDocument,
     createTender,
     getAllTenders,
     getTenderById,

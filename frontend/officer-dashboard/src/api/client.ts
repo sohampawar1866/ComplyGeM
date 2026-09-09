@@ -2,6 +2,7 @@ import axios from 'axios'
 import {
   User,
   Tender,
+  TenderParseResult,
   Bid,
   ComplianceReport,
   Discrepancy,
@@ -121,6 +122,11 @@ function mapBackendTender(t: any): Tender {
     published_at: t.bidStartDate || t.published_at || t.createdAt || new Date().toISOString(),
     location: t.location || t.organization || '',
     refinery_unit: t.refinery_unit || t.department || '',
+    full_text: t.full_text || t.description || '',
+    tender_document_url: t.tender_document_url || '',
+    tender_document_name: t.tender_document_name || '',
+    tender_document_size: t.tender_document_size ?? 0,
+    tender_document_pages: t.tender_document_pages ?? 0,
     total_bids: t.totalBidsReceived ?? t.total_bids ?? 0,
   }
 }
@@ -437,11 +443,14 @@ export const apiClient = {
       const res = await api.get('/auth/me')
       const u = res.data?.data
       if (!u) return null
+      if (u.role !== 'PROCUREMENT_OFFICER' && u.role !== 'ADMIN' && u.role !== 'SUPERADMIN') {
+        return null
+      }
       return {
         id: u._id || u.id,
         email: u.email,
         name: u.name,
-        role: 'officer',
+        role: (u.role === 'ADMIN' || u.role === 'SUPERADMIN') ? 'admin' : 'officer',
         officer_department: u.officer_department || '',
         officer_designation: u.officer_designation || '',
         is_verified: u.isEmailVerified,
@@ -476,12 +485,28 @@ export const apiClient = {
     return mapBackendTender(t)
   },
 
+  async uploadAndParseTenderDocument(file: File): Promise<TenderParseResult> {
+    const formData = new FormData()
+    formData.append('document', file)
+    const res = await api.post('/tenders/parse-document', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+    return res.data?.data
+  },
+
   async createTender(tenderData: Partial<Tender>): Promise<Tender> {
     const payload = {
       tender_id: tenderData.tender_number || `CPCL/MR/2026/PROC/${Date.now().toString().substring(7)}`,
       tender_number: tenderData.tender_number,
       title: tenderData.title,
       description: tenderData.description,
+      full_text: tenderData.full_text,
+      tender_document_url: tenderData.tender_document_url,
+      tender_document_name: tenderData.tender_document_name,
+      tender_document_size: tenderData.tender_document_size,
+      tender_document_pages: tenderData.tender_document_pages,
       category: tenderData.category,
       emdAmount: tenderData.estimated_value,
       estimated_value: tenderData.estimated_value,

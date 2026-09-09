@@ -18,6 +18,7 @@ import {
   Send,
   Lock,
   AlertTriangle,
+  FileText,
 } from 'lucide-react'
 
 import { useDebarment } from '../context/DebarmentContext'
@@ -52,6 +53,17 @@ export const TenderDetail: React.FC = () => {
 
   const handleDownloadNIT = () => {
     if (!tender) return
+
+    // If official uploaded document exists, open/download it directly
+    if (tender.tender_document_url) {
+      const backendBase = ((import.meta as any).env?.VITE_API_URL || 'http://localhost:8000/api/v1').replace(/\/api\/v1\/?$/, '')
+      const fullUrl = tender.tender_document_url.startsWith('http')
+        ? tender.tender_document_url
+        : `${backendBase}${tender.tender_document_url}`
+      window.open(fullUrl, '_blank')
+      return
+    }
+
     const content = `================================================================================
 CHENNAI PETROLEUM CORPORATION LIMITED (CPCL)
 (A Government of India Enterprise and Group Company of IndianOil)
@@ -197,6 +209,34 @@ Contact: procurement@cpcl.co.in | https://cpcl.co.in
             <p className="text-slate-700 text-sm sm:text-base leading-relaxed mb-6">
               {tender.description}
             </p>
+
+            {tender.tender_document_url && (
+              <div className="mb-6 p-4 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between flex-wrap gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-cpcl-navy/10 border border-cpcl-navy/20 flex items-center justify-center text-cpcl-navy">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-sm font-bold text-cpcl-navy block">
+                      Official Tender Document (NIT / RFP)
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      {tender.tender_document_name || 'Official_Tender_Notice.pdf'}
+                      {tender.tender_document_pages ? ` • ${tender.tender_document_pages} Pages` : ''}
+                      {tender.tender_document_size ? ` • ${(tender.tender_document_size / (1024 * 1024)).toFixed(2)} MB` : ''}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDownloadNIT}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-cpcl-navy text-white hover:bg-cpcl-navy/90 transition-colors shadow-sm"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download Official PDF
+                </button>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
               <div className="flex items-start gap-2">
@@ -352,7 +392,7 @@ Contact: procurement@cpcl.co.in | https://cpcl.co.in
                 onClick={handleDownloadNIT}
                 leftIcon={<Download className="w-3.5 h-3.5" />}
               >
-                Download Official Tender NIT (Document)
+                {tender.tender_document_url ? 'Download Official Tender PDF' : 'Download Official Tender NIT (Document)'}
               </Button>
             </div>
 

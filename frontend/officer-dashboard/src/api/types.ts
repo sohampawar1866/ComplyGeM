@@ -32,7 +32,28 @@ export interface Tender {
   published_at: string
   location: string
   refinery_unit: string
+  full_text?: string
+  tender_document_url?: string
+  tender_document_name?: string
+  tender_document_size?: number
+  tender_document_pages?: number
   total_bids?: number
+}
+
+export interface TenderParseResult {
+  file_url: string
+  file_name: string
+  file_size: number
+  page_count: number
+  character_count: number
+  full_text: string
+  auto_detected: {
+    tender_number?: string | null
+    title?: string | null
+    estimated_value?: number | null
+    min_turnover?: number | null
+    min_make_in_india_pct?: number | null
+  }
 }
 
 export interface BidDocument {

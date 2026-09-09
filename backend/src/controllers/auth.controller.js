@@ -49,6 +49,15 @@ const generateAccessAndRefreshToken = async (userId) => {
     }
 };
 
+export const getCookieOptions = (req) => {
+    const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
+    return {
+        httpOnly: true,
+        secure: isHttps || (process.env.NODE_ENV === "production" && req.hostname !== "localhost" && req.hostname !== "127.0.0.1"),
+        sameSite: isHttps ? "none" : "lax",
+    };
+};
+
 const forgotPassword = asyncHandler(async (req, res) => {
     const forgotPasswordSchema = z.object({
         email: z
@@ -227,11 +236,7 @@ const logoutUser = asyncHandler(async (req, res) => {
         }
     );
 
-    const cookieOptions = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    };
+    const cookieOptions = getCookieOptions(req);
 
     return res
         .status(200)
@@ -480,14 +485,7 @@ const loginOfficer = asyncHandler(async (req, res) => {
         "-password -refreshToken -verificationCode -verificationCodeExpiry -forgotPasswordToken -forgotPasswordExpiry"
     );
 
-    const cookieOptions = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite:
-            process.env.NODE_ENV === "production"
-                ? "none"
-                : "lax",
-    };
+    const cookieOptions = getCookieOptions(req);
 
     return res
         .status(200)
@@ -631,14 +629,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     const { accessToken, refreshToken } =
         await generateAccessAndRefreshToken(user._id);
 
-    const cookieOptions = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite:
-            process.env.NODE_ENV === "production"
-                ? "none"
-                : "lax",
-    };
+    const cookieOptions = getCookieOptions(req);
 
     return res
         .status(200)

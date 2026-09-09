@@ -423,6 +423,155 @@ export async function runTestProfile(profileName, timeoutMs = 120000) {
     });
 }
 
+/**
+ * Parse a tender document (.pdf, .docx, .json) to extract full text, page count, and metadata.
+ * Uses HTTP bridge if available, otherwise executes PyMuPDF directly via Python subprocess.
+ * @param {string} filePath
+ * @returns {Promise<{ full_text: string, page_count: number, character_count: number, auto_detected: object }>}
+ */
+export async function parseTenderDocument(filePath) {
+    const alive = await isBridgeAlive(1000);
+    if (alive) {
+        try {
+            const res = await httpPostJson("/api/v1/tender/parse", { file_path: filePath });
+            if (res && res.status === "success") {
+                return res;
+            }
+        } catch (err) {
+            console.warn("[pythonBridge] HTTP tender parse failed, falling back to Python CLI:", err.message);
+        }
+    }
+
+    // Direct Python subprocess fallback using PyMuPDF (fitz)
+    return new Promise((resolve, reject) => {
+        const pythonScript = `
+import sys
+import json
+import re
+from pathlib import Path
+
+file_path = sys.argv[1]
+p = Path(file_path)
+
+full_text = ""
+page_count = 1
+suffix = p.suffix.lower()
+
+if suffix == ".pdf":
+    import fitz
+    doc = fitz.open(str(p))
+    page_count = len(doc)
+    pages = [page.get_text() for page in doc]
+    doc.close()
+    full_text = "\\n".join(pages)
+elif suffix == ".docx":
+    import docx
+    doc = docx.Document(str(p))
+    full_text = "\\n".join([p.text for p in doc.paragraphs])
+    page_count = max(1, len(full_text) // 2500)
+elif suffix == ".json":
+    with open(str(p), "r", encoding="utf-8-sig") as f:
+        data = json.load(f)
+    full_text = data.get("tender_text", "")
+
+auto_detected = {
+    "tender_number": None,
+    "title": None,
+    "estimated_value": None,
+    "min_turnover": None,
+    "min_make_in_india_pct": None,
+}
+
+m_id = re.search(r'(?:Tender\\s*(?:ID|Ref|No|Reference|Number)[:\\s]*)([A-Z0-9/\\-_]+)', full_text, re.IGNORECASE)
+if m_id:
+    auto_detected["tender_number"] = m_id.group(1).strip()
+else:
+    m_id2 = re.search(r'(?:CPCL|GEM|TENDER)[/\\-_A-Za-z0-9]+', full_text)
+    if m_id2:
+        auto_detected["tender_number"] = m_id2.group(0).strip()
+
+m_title = re.search(r'(?:Tender\\s*Title|Scope\\s*of\\s*Work|Subject)[:\\s]*([^\\n\\r]+)', full_text, re.IGNORECASE)
+if m_title:
+    auto_detected["title"] = m_title.group(1).strip()
+
+m_val = re.search(r'(?:Estimated\\s*(?:Tender\\s*)?Value|Contract\\s*Value)[:\\s]*(?:Rs\\.?|INR|₹)?\\s*([\\d,.]+)\\s*(Crore|Cr|Lakh|Lac)?', full_text, re.IGNORECASE)
+if m_val:
+    try:
+        num = float(m_val.group(1).replace(",", ""))
+        unit = (m_val.group(2) or "").lower()
+        if "cr" in unit:
+            num *= 10000000
+        elif "la" in unit:
+            num *= 100000
+        auto_detected["estimated_value"] = num
+    except Exception:
+        pass
+
+m_to = re.search(r'(?:minimum\\s*(?:average\\s*)?(?:annual\\s*)?turnover)[:\\s]*(?:of\\s*)?(?:Rs\\.?|INR|₹)?\\s*([\\d,.]+)\\s*(Crore|Cr|Lakh|Lac)?', full_text, re.IGNORECASE)
+if m_to:
+    try:
+        num = float(m_to.group(1).replace(",", ""))
+        unit = (m_to.group(2) or "").lower()
+        if "cr" in unit:
+            num *= 10000000
+        elif "la" in unit:
+            num *= 100000
+        auto_detected["min_turnover"] = num
+    except Exception:
+        pass
+
+m_mii = re.search(r'(?:Make\\s*in\\s*India|Local\\s*Content)[^%\\n\\r]*?(\\d{1,3})\\s*%', full_text, re.IGNORECASE)
+if m_mii:
+    try:
+        auto_detected["min_make_in_india_pct"] = int(m_mii.group(1))
+    except Exception:
+        pass
+
+result = {
+    "status": "success",
+    "file_path": str(p),
+    "page_count": page_count,
+    "full_text": full_text.strip(),
+    "character_count": len(full_text.strip()),
+    "auto_detected": auto_detected,
+}
+print(json.dumps(result))
+`;
+
+        const proc = spawn(PYTHON_BIN, ["-c", pythonScript, filePath], {
+            cwd: PROJECT_ROOT,
+            env: { ...process.env },
+        });
+
+        let stdout = "";
+        let stderr = "";
+
+        proc.stdout.on("data", (data) => {
+            stdout += data.toString();
+        });
+        proc.stderr.on("data", (data) => {
+            stderr += data.toString();
+        });
+
+        proc.on("close", (code) => {
+            if (code === 0) {
+                try {
+                    const parsed = JSON.parse(stdout.trim());
+                    resolve(parsed);
+                } catch (err) {
+                    reject(new Error(`Failed to parse Python tender extraction output: ${err.message}`));
+                }
+            } else {
+                reject(new Error(`Python tender parsing failed (code ${code}): ${stderr || stdout}`));
+            }
+        });
+
+        proc.on("error", (err) => {
+            reject(new Error(`Failed to spawn Python process: ${err.message}`));
+        });
+    });
+}
+
 export default {
     isBridgeAlive,
     getBridgeHealth,
@@ -431,4 +580,5 @@ export default {
     extractOcrData,
     evaluateCompliance,
     processBidEndToEnd,
+    parseTenderDocument,
 };

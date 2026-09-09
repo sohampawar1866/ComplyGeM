@@ -109,6 +109,11 @@ describe('ComplyGeM Backend Integration & Contract Test Suite', () => {
         },
       ],
       required_documents: ['GST Certificate', 'Audited Financials', 'Land Border Undertaking'],
+      tender_document_url: '/uploads/tenders/nit-CPCL-2026.pdf',
+      tender_document_name: 'nit-CPCL-2026.pdf',
+      tender_document_size: 1048576,
+      tender_document_pages: 14,
+      full_text: 'TENDER SPECIFICATIONS AND GENERAL CONDITIONS FOR CPCL REFINERY HCU-III',
       status: 'published',
     })
 
@@ -117,6 +122,9 @@ describe('ComplyGeM Backend Integration & Contract Test Suite', () => {
     assert.equal(tender.min_turnover, 50000000)
     assert.equal(tender.min_make_in_india_pct, 50)
     assert.equal(tender.land_border_compliance, true)
+    assert.equal(tender.tender_document_url, '/uploads/tenders/nit-CPCL-2026.pdf')
+    assert.equal(tender.tender_document_name, 'nit-CPCL-2026.pdf')
+    assert.equal(tender.tender_document_pages, 14)
     assert.equal(tender.selected_legal_preset_ids.length, 4)
     assert.equal(tender.eligibility_criteria.length, 2)
     assert.equal(tender.eligibility_criteria[0].operator, '>=')

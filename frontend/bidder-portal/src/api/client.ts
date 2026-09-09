@@ -119,6 +119,11 @@ function mapBackendTender(t: any): Tender {
     published_at: t.bidStartDate || t.published_at || t.createdAt || new Date().toISOString(),
     location: t.location || t.organization || '',
     refinery_unit: t.refinery_unit || t.department || '',
+    full_text: t.full_text || t.description || '',
+    tender_document_url: t.tender_document_url || '',
+    tender_document_name: t.tender_document_name || '',
+    tender_document_size: t.tender_document_size ?? 0,
+    tender_document_pages: t.tender_document_pages ?? 0,
   }
 }
 

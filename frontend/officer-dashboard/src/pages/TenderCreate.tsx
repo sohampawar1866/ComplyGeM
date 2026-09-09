@@ -12,6 +12,13 @@ import {
   FileText,
   Sparkles,
   BookmarkPlus,
+  UploadCloud,
+  FileUp,
+  Loader2,
+  ChevronDown,
+  ChevronUp,
+  AlertCircle,
+  FileCheck,
 } from 'lucide-react'
 import {
   Select,
@@ -66,6 +73,7 @@ const getInitialKnownDocs = (): string[] => {
 export const TenderCreate: React.FC = () => {
   const navigate = useNavigate()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   // Form Fields
   const [tenderNumber, setTenderNumber] = useState(
@@ -98,6 +106,92 @@ export const TenderCreate: React.FC = () => {
   const [selectedKnownDoc, setSelectedKnownDoc] = useState<string>('')
   const [customDocText, setCustomDocText] = useState<string>('')
   const [docFeedback, setDocFeedback] = useState<{ type: 'error' | 'success'; message: string } | null>(null)
+
+  // Official Tender Document PDF / DOCX Ingestion State
+  const [tenderFile, setTenderFile] = useState<File | null>(null)
+  const [isParsingDoc, setIsParsingDoc] = useState(false)
+  const [parseError, setParseError] = useState<string | null>(null)
+  const [uploadedDocInfo, setUploadedDocInfo] = useState<{
+    file_url: string
+    file_name: string
+    file_size: number
+    page_count: number
+    character_count: number
+    full_text: string
+  } | null>(null)
+  const [showFullTextPreview, setShowFullTextPreview] = useState(false)
+
+  const processSelectedFile = async (file: File) => {
+    setTenderFile(file)
+    setIsParsingDoc(true)
+    setParseError(null)
+    try {
+      const res = await apiClient.uploadAndParseTenderDocument(file)
+      setUploadedDocInfo({
+        file_url: res.file_url,
+        file_name: res.file_name,
+        file_size: res.file_size,
+        page_count: res.page_count,
+        character_count: res.character_count,
+        full_text: res.full_text,
+      })
+
+      // Auto-detect and populate empty/default fields if found in NIT
+      if (res.auto_detected) {
+        if (res.auto_detected.tender_number && (!tenderNumber || tenderNumber.startsWith('CPCL/MR/2026/PROC/'))) {
+          setTenderNumber(res.auto_detected.tender_number)
+        }
+        if (res.auto_detected.title && !title) {
+          setTitle(res.auto_detected.title)
+        }
+        if (res.auto_detected.estimated_value && estimatedValue === 0) {
+          setEstimatedValue(res.auto_detected.estimated_value)
+        }
+        if (res.auto_detected.min_turnover && minTurnover === 0) {
+          setMinTurnover(res.auto_detected.min_turnover)
+        }
+        if (res.auto_detected.min_make_in_india_pct && res.auto_detected.min_make_in_india_pct > 0) {
+          setMinMiiPct(res.auto_detected.min_make_in_india_pct)
+        }
+      }
+
+      // If description is empty or short, seed it from first ~350 chars of extracted text
+      if (!description && res.full_text) {
+        const cleanSnippet = res.full_text
+          .replace(/\s+/g, ' ')
+          .slice(0, 350)
+          .trim()
+        setDescription(cleanSnippet + '...')
+      }
+    } catch (err: any) {
+      console.error('Failed to parse tender document', err)
+      setParseError(err?.response?.data?.message || err.message || 'Failed to parse tender document. You can still publish manually.')
+    } finally {
+      setIsParsingDoc(false)
+    }
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      processSelectedFile(file)
+    }
+  }
+
+  const handleDropFile = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    const file = e.dataTransfer.files?.[0]
+    if (file) {
+      processSelectedFile(file)
+    }
+  }
+
+  const handleRemoveUploadedDoc = () => {
+    setTenderFile(null)
+    setUploadedDocInfo(null)
+    setParseError(null)
+    setShowFullTextPreview(false)
+  }
 
   const handleAddKnownDoc = () => {
     if (!selectedKnownDoc) return
@@ -178,12 +272,18 @@ export const TenderCreate: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
+    setSubmitError(null)
     try {
       const selectedPresets = mapDocsToPresetIds(requiredDocs, landBorderCompliance, msePreference)
       const created = await apiClient.createTender({
         tender_number: tenderNumber,
         title,
         description,
+        full_text: uploadedDocInfo?.full_text || description,
+        tender_document_url: uploadedDocInfo?.file_url,
+        tender_document_name: uploadedDocInfo?.file_name,
+        tender_document_size: uploadedDocInfo?.file_size,
+        tender_document_pages: uploadedDocInfo?.page_count,
         category,
         estimated_value: estimatedValue,
         min_turnover: minTurnover,
@@ -196,6 +296,19 @@ export const TenderCreate: React.FC = () => {
         closing_date: new Date(closingDate).toISOString(),
       })
       navigate(`/tenders/${created.id}/bids`)
+    } catch (err: any) {
+      console.error('Failed to publish tender', err)
+      const status = err?.response?.status
+      const msg = err?.response?.data?.message || err?.message || 'Failed to publish tender.'
+      if (status === 403) {
+        setSubmitError(
+          'Access Denied (403 Forbidden): Your current session does not have CPCL Procurement Officer permissions. Please sign in with an authorized CPCL officer account (e.g. officer@cpcl.co.in) to publish tenders.'
+        )
+      } else if (status === 401) {
+        setSubmitError('Authentication Required (401): Please sign in as a Procurement Officer to publish tenders.')
+      } else {
+        setSubmitError(`Error publishing tender: ${msg}`)
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -234,6 +347,162 @@ export const TenderCreate: React.FC = () => {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-8">
         <form onSubmit={handleSubmit} className="space-y-8">
+          {/* Section 0: Official Tender Document Ingestion (PDF / DOCX) */}
+          <ColorBlock
+            variant="white"
+            eyebrow="Digital Document Ingestion"
+            title="Official Tender Document (NIT / RFP PDF)"
+            description="Upload the official tender notice. Our PyMuPDF digital parser extracts technical specifications, eligibility clauses, and criteria for automated AI compliance evaluation."
+          >
+            <div className="space-y-4">
+              {!uploadedDocInfo && !isParsingDoc && (
+                <div
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={handleDropFile}
+                  className="border-2 border-dashed border-slate-300 hover:border-cpcl-navy bg-slate-50/70 hover:bg-slate-50 rounded-2xl p-8 text-center transition-all cursor-pointer group"
+                  onClick={() => document.getElementById('tender-pdf-input')?.click()}
+                >
+                  <input
+                    id="tender-pdf-input"
+                    type="file"
+                    accept=".pdf,.docx,.json"
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
+                  <div className="flex flex-col items-center justify-center gap-3">
+                    <div className="w-14 h-14 rounded-full bg-cpcl-navy/10 flex items-center justify-center text-cpcl-navy group-hover:scale-110 transition-transform">
+                      <UploadCloud className="w-7 h-7" />
+                    </div>
+                    <div>
+                      <p className="text-base font-semibold text-cpcl-navy">
+                        Click to upload or drag & drop Tender Document
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Supported formats: PDF (Recommended, parsed with PyMuPDF), DOCX, JSON • Up to 25 MB
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-cpcl-navy/5 text-cpcl-navy border border-cpcl-navy/20 mt-1">
+                      <Sparkles className="w-3.5 h-3.5 text-cpcl-saffron" />
+                      Auto-extracts criteria, turnover & technical specifications
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {isParsingDoc && (
+                <div className="border border-cpcl-navy/20 bg-cpcl-navy/5 rounded-2xl p-8 text-center animate-pulse">
+                  <div className="flex flex-col items-center justify-center gap-3">
+                    <Loader2 className="w-8 h-8 text-cpcl-navy animate-spin" />
+                    <div>
+                      <p className="text-base font-semibold text-cpcl-navy">
+                        Parsing Tender Document with PyMuPDF...
+                      </p>
+                      <p className="text-xs text-slate-600 mt-1">
+                        Extracting technical clauses, financial criteria, and indexing page chunks
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {parseError && (
+                <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700 flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-semibold">Document Parsing Notice</p>
+                    <p className="text-xs text-red-600 mt-0.5">{parseError}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setParseError(null)}
+                    className="text-xs font-medium underline text-red-600 hover:text-red-800"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+
+              {uploadedDocInfo && (
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+                  <div className="flex items-center justify-between flex-wrap gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                        <FileCheck className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-bold text-slate-800">
+                            {uploadedDocInfo.file_name}
+                          </p>
+                          <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            Parsed ✓
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {(uploadedDocInfo.file_size / (1024 * 1024)).toFixed(2)} MB • {uploadedDocInfo.page_count} Pages • {uploadedDocInfo.character_count.toLocaleString('en-IN')} characters extracted
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowFullTextPreview(!showFullTextPreview)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition-colors shadow-sm"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-cpcl-navy" />
+                        {showFullTextPreview ? 'Hide Text Preview' : 'Preview Extracted Text'}
+                        {showFullTextPreview ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => document.getElementById('tender-pdf-replace-input')?.click()}
+                        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition-colors shadow-sm"
+                      >
+                        <FileUp className="w-3.5 h-3.5 text-cpcl-navy" />
+                        Replace
+                      </button>
+                      <input
+                        id="tender-pdf-replace-input"
+                        type="file"
+                        accept=".pdf,.docx,.json"
+                        className="hidden"
+                        onChange={handleFileChange}
+                      />
+
+                      <button
+                        type="button"
+                        onClick={handleRemoveUploadedDoc}
+                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
+                        title="Remove Document"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Collapsible Text Preview */}
+                  {showFullTextPreview && (
+                    <div className="mt-3 pt-3 border-t border-slate-200">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-mono font-semibold uppercase tracking-wider text-cpcl-navy">
+                          Extracted Tender Specifications & Clauses (PyMuPDF Digital Text)
+                        </span>
+                        <span className="text-[11px] text-slate-500 font-medium">
+                          Ingested directly by LangGraph RequirementUnderstandingAgent
+                        </span>
+                      </div>
+                      <div className="max-h-60 overflow-y-auto p-4 bg-white rounded-xl text-xs font-mono text-slate-700 whitespace-pre-wrap leading-relaxed border border-slate-200 select-text">
+                        {uploadedDocInfo.full_text || 'No text extracted.'}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </ColorBlock>
+
           {/* Section 1: Basic Information */}
           <ColorBlock
             variant="white"
@@ -658,6 +927,17 @@ export const TenderCreate: React.FC = () => {
               </div>
             </div>
           </ColorBlock>
+
+          {/* Submission Error Banner */}
+          {submitError && (
+            <div className="p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3 text-red-800 text-sm shadow-xs">
+              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="font-semibold text-red-900">Publishing Failed</p>
+                <p className="mt-1 text-red-700 leading-relaxed">{submitError}</p>
+              </div>
+            </div>
+          )}
 
           {/* Action Row */}
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4">

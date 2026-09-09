@@ -33,6 +33,11 @@ export interface Tender {
   published_at: string
   location: string
   refinery_unit: string
+  full_text?: string
+  tender_document_url?: string
+  tender_document_name?: string
+  tender_document_size?: number
+  tender_document_pages?: number
 }
 
 export interface BidDocument {

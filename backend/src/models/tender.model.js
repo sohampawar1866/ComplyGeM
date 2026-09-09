@@ -108,6 +108,22 @@ const tenderSchema = new mongoose.Schema(
         full_text: {
             type: String,
         },
+        tender_document_url: {
+            type: String,
+            trim: true,
+        },
+        tender_document_name: {
+            type: String,
+            trim: true,
+        },
+        tender_document_size: {
+            type: Number,
+            default: 0,
+        },
+        tender_document_pages: {
+            type: Number,
+            default: 0,
+        },
         category: {
             type: String,
             trim: true,

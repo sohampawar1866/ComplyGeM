@@ -13,7 +13,12 @@ if (!fs.existsSync(UPLOADS_DIR)) {
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        const subfolder = req.body.bidId ? path.join(UPLOADS_DIR, req.body.bidId) : UPLOADS_DIR;
+        let subfolder = UPLOADS_DIR;
+        if (req.body.bidId) {
+            subfolder = path.join(UPLOADS_DIR, req.body.bidId);
+        } else if (req.baseUrl?.includes("tender") || req.originalUrl?.includes("tender") || req.body.folder === "tenders") {
+            subfolder = path.join(UPLOADS_DIR, "tenders");
+        }
         if (!fs.existsSync(subfolder)) {
             fs.mkdirSync(subfolder, { recursive: true });
         }

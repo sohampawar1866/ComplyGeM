@@ -11,10 +11,15 @@ from datetime import date, datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 import time
 from typing import Any, Dict, List, Optional
+try:
+    import fitz
+except ImportError:
+    fitz = None
 
 # Setup import paths
 AI_DIR = Path(__file__).resolve().parent
@@ -107,6 +112,11 @@ class ProcessBidRequest(BaseModel):
     tender_text: Optional[str] = None
     selected_legal_preset_ids: Optional[List[str]] = None
     mock_mode: Optional[str] = "altered"
+
+
+class TenderParseRequest(BaseModel):
+    file_path: str = Field(..., description="Path to tender document (.pdf, .docx, or .json)")
+
 
 
 # ---------------------------------------------------------------------------
@@ -250,6 +260,134 @@ def extract_ocr(req: OcrExtractRequest):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"OCR extraction failed: {str(e)}",
+        )
+
+
+@app.post("/api/v1/tender/parse")
+def parse_tender_endpoint(req: TenderParseRequest):
+    """Parses tender document (.pdf, .docx, or .json) and extracts full text, page count, and key metadata."""
+    try:
+        t0 = time.time()
+        file_path = req.file_path
+        p = Path(file_path)
+        if not p.is_absolute() or not p.exists():
+            candidates = [
+                PROJECT_ROOT / file_path,
+                PROJECT_ROOT / "backend" / file_path,
+                PROJECT_ROOT / "backend" / "uploads" / file_path,
+                PROJECT_ROOT / "backend" / "uploads" / "tenders" / file_path,
+                OCR_DIR / file_path,
+            ]
+            found = False
+            for c in candidates:
+                if c.exists():
+                    p = c
+                    found = True
+                    break
+            if not found:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Tender file not found: {file_path}",
+                )
+
+        full_text = ""
+        page_count = 1
+        suffix = p.suffix.lower()
+
+        if suffix == ".pdf":
+            if fitz is None:
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail="PyMuPDF (fitz) is not installed in the python environment.",
+                )
+            doc = fitz.open(str(p))
+            page_count = len(doc)
+            pages_text = []
+            for page in doc:
+                pages_text.append(page.get_text())
+            doc.close()
+            full_text = "\n".join(pages_text)
+        elif suffix == ".docx":
+            if ocr_pipeline and hasattr(ocr_pipeline, "parse_docx_text"):
+                full_text = ocr_pipeline.parse_docx_text(str(p))
+            else:
+                full_text = ""
+            page_count = max(1, len(full_text) // 2500)
+        elif suffix == ".json":
+            with open(str(p), "r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+            full_text = data.get("tender_text", "")
+            page_count = 1
+
+        auto_detected = {
+            "tender_number": None,
+            "title": None,
+            "estimated_value": None,
+            "min_turnover": None,
+            "min_make_in_india_pct": None,
+        }
+
+        m_id = re.search(r'(?:Tender\s*(?:ID|Ref|No|Reference|Number)[:\s]*)([A-Z0-9/\-_]+)', full_text, re.IGNORECASE)
+        if m_id:
+            auto_detected["tender_number"] = m_id.group(1).strip()
+        else:
+            m_id2 = re.search(r'(?:CPCL|GEM|TENDER)[/\-_A-Za-z0-9]+', full_text)
+            if m_id2:
+                auto_detected["tender_number"] = m_id2.group(0).strip()
+
+        m_title = re.search(r'(?:Tender\s*Title|Scope\s*of\s*Work|Subject)[:\s]*([^\n\r]+)', full_text, re.IGNORECASE)
+        if m_title:
+            auto_detected["title"] = m_title.group(1).strip()
+
+        m_val = re.search(r'(?:Estimated\s*(?:Tender\s*)?Value|Contract\s*Value)[:\s]*(?:Rs\.?|INR|₹)?\s*([\d,.]+)\s*(Crore|Cr|Lakh|Lac)?', full_text, re.IGNORECASE)
+        if m_val:
+            try:
+                num = float(m_val.group(1).replace(",", ""))
+                unit = (m_val.group(2) or "").lower()
+                if "cr" in unit:
+                    num *= 10000000
+                elif "la" in unit:
+                    num *= 100000
+                auto_detected["estimated_value"] = num
+            except Exception:
+                pass
+
+        m_to = re.search(r'(?:minimum\s*(?:average\s*)?(?:annual\s*)?turnover)[:\s]*(?:of\s*)?(?:Rs\.?|INR|₹)?\s*([\d,.]+)\s*(Crore|Cr|Lakh|Lac)?', full_text, re.IGNORECASE)
+        if m_to:
+            try:
+                num = float(m_to.group(1).replace(",", ""))
+                unit = (m_to.group(2) or "").lower()
+                if "cr" in unit:
+                    num *= 10000000
+                elif "la" in unit:
+                    num *= 100000
+                auto_detected["min_turnover"] = num
+            except Exception:
+                pass
+
+        m_mii = re.search(r'(?:Make\s*in\s*India|Local\s*Content)[^%\n\r]*?(\d{1,3})\s*%', full_text, re.IGNORECASE)
+        if m_mii:
+            try:
+                auto_detected["min_make_in_india_pct"] = int(m_mii.group(1))
+            except Exception:
+                pass
+
+        latency = round(time.time() - t0, 3)
+        return {
+            "status": "success",
+            "latency_seconds": latency,
+            "file_path": str(p),
+            "page_count": page_count,
+            "full_text": full_text.strip(),
+            "character_count": len(full_text.strip()),
+            "auto_detected": auto_detected,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Tender document parsing failed: {str(e)}",
         )
 
 

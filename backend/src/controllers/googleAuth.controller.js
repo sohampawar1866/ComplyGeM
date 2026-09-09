@@ -1,6 +1,7 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/apiError.js";
 import User from "../models/user.model.js";
+import { getCookieOptions } from "./auth.controller.js";
 
 const generateAccessAndRefreshToken = async (userId) => {
     try {
@@ -90,11 +91,7 @@ const googleBidderAuth = asyncHandler(async (req, res) => {
 
     const { accessToken, refreshToken } = await generateAccessAndRefreshToken(user._id);
 
-    const cookieOptions = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    };
+    const cookieOptions = getCookieOptions(req);
 
     const bidderPortalUrl = process.env.BIDDER_PORTAL_URL || "http://localhost:5173";
     const rawState = req.query.state || req.authInfo?.state;

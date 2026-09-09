@@ -15,13 +15,17 @@ import {
   ShieldCheck,
   Eye,
   ArrowRight,
+  Clock,
 } from 'lucide-react'
 
 export const MyBids: React.FC = () => {
   const navigate = useNavigate()
   const [bids, setBids] = useState<Bid[]>([])
+  const [selectedBid, setSelectedBid] = useState<Bid | null>(null)
   const [selectedReport, setSelectedReport] = useState<ComplianceReport | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isLoadingReport, setIsLoadingReport] = useState(false)
+  const [reportError, setReportError] = useState<string | null>(null)
 
   useEffect(() => {
     const loadBids = async () => {
@@ -32,12 +36,25 @@ export const MyBids: React.FC = () => {
   }, [])
 
   const handleOpenReport = async (bid: Bid) => {
+    setSelectedBid(bid)
+    setSelectedReport(null)
+    setReportError(null)
+    setIsModalOpen(true)
+    setIsLoadingReport(true)
+
     try {
-      const report = await apiClient.getComplianceReport(bid.id)
+      // Lookup by bid ID, compliance report ID, or bidder ID
+      const queryId = bid.id || bid.compliance_report_id || bid.bidder_id
+      const report = await apiClient.getComplianceReport(queryId)
       setSelectedReport(report)
-      setIsModalOpen(true)
-    } catch (err) {
-      console.error(err)
+    } catch (err: any) {
+      console.warn('Could not load compliance report:', err)
+      setReportError(
+        err?.response?.data?.message ||
+          'Unable to retrieve compliance scorecard at this time.'
+      )
+    } finally {
+      setIsLoadingReport(false)
     }
   }
 
@@ -290,9 +307,66 @@ export const MyBids: React.FC = () => {
         onClose={() => setIsModalOpen(false)}
         maxWidth="2xl"
         eyebrow="ComplyGeM Bid Verification Report"
-        title="Bidder Compliance Evaluation Scorecard"
+        title={
+          selectedBid?.tender_title
+            ? `Compliance Scorecard - ${selectedBid.tender_title}`
+            : 'Bidder Compliance Evaluation Scorecard'
+        }
       >
-        {selectedReport && (
+        {isLoadingReport && (
+          <div className="py-12 flex flex-col items-center justify-center space-y-3">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cpcl-navy" />
+            <p className="text-xs font-mono text-slate-500 animate-pulse">
+              Loading compliance dossier from verification database...
+            </p>
+          </div>
+        )}
+
+        {reportError && !isLoadingReport && (
+          <div className="space-y-4 py-4">
+            <div className="p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-cpcl-red shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-xs text-cpcl-red">Unable to Load Scorecard</p>
+                <p className="text-xs text-red-700 mt-1">{reportError}</p>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <Button variant="primary" size="sm" onClick={() => setIsModalOpen(false)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {!selectedReport && !isLoadingReport && !reportError && (
+          <div className="py-8 px-4 text-center space-y-4">
+            <div className="flex items-center justify-center w-14 h-14 bg-amber-50 rounded-full mx-auto">
+              <Clock className="w-7 h-7 text-amber-500" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-slate-800">Compliance Evaluation Pending</h3>
+              <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto leading-relaxed">
+                The automated compliance verification engine is currently reviewing the submitted
+                documents and cross-referencing statutory registries for this proposal.
+              </p>
+            </div>
+            {selectedBid && (
+              <div className="bg-slate-50 rounded-2xl p-4 text-left text-xs font-mono text-slate-600 max-w-md mx-auto border border-slate-200 space-y-1">
+                <div><span className="text-slate-400">Tender:</span> {selectedBid.tender_number || selectedBid.tender_id}</div>
+                <div><span className="text-slate-400">Proposal Ref:</span> {selectedBid.id}</div>
+                <div><span className="text-slate-400">Current Status:</span> <strong className="text-cpcl-navy">{selectedBid.status}</strong></div>
+              </div>
+            )}
+            <div className="pt-2 flex justify-end">
+              <Button variant="primary" size="sm" onClick={() => setIsModalOpen(false)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {selectedReport && !isLoadingReport && (
           <div className="space-y-6">
             {/* Top Score summary */}
             <div className="flex items-center justify-between p-5 bg-paper border border-hairline rounded-3xl">
@@ -321,8 +395,20 @@ export const MyBids: React.FC = () => {
               </div>
             </div>
 
+            {/* AI Summary Assessment */}
+            {(selectedReport as any).ai_summary && (
+              <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-2xl text-xs space-y-1">
+                <span className="font-mono uppercase text-blue-700 font-semibold block text-[10px]">
+                  AI Multi-Agent Evaluation Summary
+                </span>
+                <p className="text-blue-900 leading-relaxed">
+                  {(selectedReport as any).ai_summary}
+                </p>
+              </div>
+            )}
+
             {/* Discrepancies if any */}
-            {selectedReport.discrepancies.length > 0 ? (
+            {selectedReport.discrepancies && selectedReport.discrepancies.length > 0 ? (
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider text-risk-high font-bold mb-3 flex items-center gap-1.5">
                   <AlertTriangle className="w-4 h-4 text-risk-high" />
@@ -344,11 +430,11 @@ export const MyBids: React.FC = () => {
                       <div className="grid grid-cols-2 gap-2 bg-white/80 p-3 rounded-xl border border-red-100 font-mono text-[11px]">
                         <div>
                           <span className="text-slate-400 block">Declared in Form:</span>
-                          <span className="font-semibold text-slate-800">{disc.declared}</span>
+                          <span className="font-semibold text-slate-800">{String(disc.declared)}</span>
                         </div>
                         <div>
-                          <span className="text-slate-400 block">Extracted from Document:</span>
-                          <span className="font-semibold text-risk-high">{disc.extracted_ocr}</span>
+                          <span className="text-slate-400 block">Extracted / Requirement:</span>
+                          <span className="font-semibold text-cpcl-red">{String(disc.extracted_ocr)}</span>
                         </div>
                       </div>
                     </div>

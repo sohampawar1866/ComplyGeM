@@ -88,14 +88,15 @@ export const BidReviewWorkbench: React.FC = () => {
   }
 
   const handleConfirmDecision = async () => {
-    if (!report) return
+    const targetReportId = report?.id || bid?.id || bidId
+    if (!targetReportId) return
     setIsSubmittingDecision(true)
     try {
       const officerDisplayName = user?.name
         ? `${user.name} (${user.role === 'officer' ? 'Procurement Officer' : 'Officer'}, CPCL)`
         : 'Shri Rajesh Kumar (DGM - Procurement, CPCL)'
       const updated = await apiClient.submitDecision(
-        report.id,
+        targetReportId,
         decisionType,
         comments,
         officerDisplayName
@@ -114,6 +115,8 @@ export const BidReviewWorkbench: React.FC = () => {
         })
       }
       setIsDecisionModalOpen(false)
+    } catch (err) {
+      console.error('Failed to submit decision:', err)
     } finally {
       setIsSubmittingDecision(false)
     }

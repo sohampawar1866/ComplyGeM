@@ -129,6 +129,14 @@ const complianceReportSchema = new mongoose.Schema(
             enum: FINAL_DECISIONS,
             default: "Pending",
         },
+        officer_decision: {
+            type: mongoose.Schema.Types.Mixed,
+            default: null,
+        },
+        comments: {
+            type: String,
+            default: "",
+        },
         decidedBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",

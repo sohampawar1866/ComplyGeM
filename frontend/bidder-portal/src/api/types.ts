@@ -61,7 +61,7 @@ export interface Bid {
   annual_turnover: number
   make_in_india_pct: number
   land_border_declaration: boolean
-  status: 'SUBMITTED' | 'UNDER_REVIEW' | 'QUALIFIED' | 'DISQUALIFIED'
+  status: 'SUBMITTED' | 'UNDER_REVIEW' | 'QUALIFIED' | 'DISQUALIFIED' | 'SHORTLISTED' | 'REJECTED' | 'VERIFIED' | 'FLAGGED' | 'shortlisted' | 'rejected' | 'verified' | 'flagged'
   submitted_at: string
   documents: BidDocument[]
   compliance_score?: number

@@ -78,6 +78,9 @@ function mapBackendTender(t: any): Tender {
 }
 
 function mapBackendBid(b: any): Bid {
+  const rawStatus = (b.status || 'submitted').toLowerCase()
+  const mappedStatus = rawStatus === 'shortlisted' ? 'QUALIFIED' : (rawStatus === 'rejected' ? 'DISQUALIFIED' : rawStatus.toUpperCase())
+
   return {
     id: String(b._id || b.id || b.bidder_id),
     tender_id: String(b.tender?._id || b.tender || b.tender_id || ''),
@@ -94,7 +97,7 @@ function mapBackendBid(b: any): Bid {
     annual_turnover: b.declared_attributes?.annual_turnover_inr || b.annual_turnover || 0,
     make_in_india_pct: b.declared_attributes?.local_content_percent_claimed || b.make_in_india_pct || 50,
     land_border_declaration: b.declared_attributes?.land_border_declaration !== undefined ? b.declared_attributes.land_border_declaration : true,
-    status: (b.status || 'submitted').toUpperCase() as any,
+    status: mappedStatus as any,
     submitted_at: b.submittedAt || b.createdAt || new Date().toISOString(),
     documents: (b.documents || []).map((d: any) => ({
       doc_type: d.doc_type || 'General Document',
@@ -110,19 +113,29 @@ function mapBackendBid(b: any): Bid {
 }
 
 function mapBackendReport(r: any): ComplianceReport {
+  const normFinalDecision = r.finalDecision || (r.officer_decision?.decision === 'DISQUALIFIED' ? 'Disqualified' : (r.officer_decision?.decision === 'QUALIFIED' ? 'Qualified' : 'Pending'))
+  const rawOfficer = r.officer_decision || {}
+  const hasDecision = (normFinalDecision && normFinalDecision !== 'Pending') || !!rawOfficer.decision
+
   return {
     id: r._id || r.id,
     bid_id: r.bid?._id || r.bid || r.bid_id,
     tender_id: r.tender_id || '',
     overall_score: r.overallScore || r.overall_score || 0,
-    status: (r.riskLevel === 'High' ? 'FLAGGED' : (r.finalDecision === 'Qualified' ? 'COMPLIANT' : 'NON_COMPLIANT')),
+    status: (r.riskLevel === 'High' ? 'FLAGGED' : (normFinalDecision === 'Qualified' ? 'COMPLIANT' : 'NON_COMPLIANT')),
     risk_level: (r.riskLevel || 'LOW').toUpperCase() as any,
     verified_at: r.generatedAt || r.createdAt || new Date().toISOString(),
     ocr_extracted: r.ocr_extracted || r.section_1_legal_requirements || {},
     gov_records: r.verifications || r.gov_records || {},
     discrepancies: r.discrepancies || [],
     ai_recommendation: r.aiRecommendation || 'Qualify',
-    final_decision: r.finalDecision || 'Pending',
+    final_decision: normFinalDecision,
+    officer_decision: hasDecision ? {
+      decision: rawOfficer.decision || (normFinalDecision === 'Disqualified' ? 'DISQUALIFIED' : 'QUALIFIED'),
+      officer_name: rawOfficer.officer_name || rawOfficer.officerName || r.decidedBy?.name || 'Shri Rajesh Kumar (DGM - Procurement, CPCL)',
+      comments: rawOfficer.comments || r.comments || '',
+      decided_at: rawOfficer.decided_at || r.updatedAt || new Date().toISOString(),
+    } : undefined,
   }
 }
 

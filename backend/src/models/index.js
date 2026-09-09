@@ -8,6 +8,10 @@ import ComplianceReport from "./complianceReport.model.js";
 import Notification from "./notification.model.js";
 import AuditLog from "./auditLog.model.js";
 import Organization from "./organization.model.js";
+import VigilanceEscalation from "./vigilanceEscalation.model.js";
+import DebarmentRecord from "./debarmentRecord.model.js";
+import Subscription from "./subscription.model.js";
+import PaymentTransaction from "./paymentTransaction.model.js";
 
 export {
     User,
@@ -21,6 +25,10 @@ export {
     Notification,
     AuditLog,
     Organization,
+    VigilanceEscalation,
+    DebarmentRecord,
+    Subscription,
+    PaymentTransaction,
 };
 
 export default {
@@ -34,4 +42,8 @@ export default {
     Notification,
     AuditLog,
     Organization,
+    VigilanceEscalation,
+    DebarmentRecord,
+    Subscription,
+    PaymentTransaction,
 };

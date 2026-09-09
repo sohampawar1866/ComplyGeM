@@ -4,15 +4,21 @@ import { BrowserRouter } from 'react-router-dom'
 import { App } from './App'
 import { AuthProvider } from './context/AuthContext'
 import { SocketProvider } from './context/SocketContext'
+import { DebarmentProvider } from './context/DebarmentContext'
+import { SubscriptionProvider } from './context/SubscriptionContext'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <SocketProvider>
-          <App />
-        </SocketProvider>
+        <DebarmentProvider>
+          <SubscriptionProvider>
+            <SocketProvider>
+              <App />
+            </SocketProvider>
+          </SubscriptionProvider>
+        </DebarmentProvider>
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>

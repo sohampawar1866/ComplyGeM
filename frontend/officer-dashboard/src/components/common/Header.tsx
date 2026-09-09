@@ -59,107 +59,129 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Tier 2: Main Directorate Identity and Navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between">
-        {/* Brand Logos */}
-        <Link to="/" className="flex items-center gap-3 group focus:outline-none">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/assets/logos/cpcl-logo.png"
-              alt="CPCL Logo"
-              className="h-9 sm:h-11 w-auto object-contain"
-            />
-            <div className="h-6 sm:h-7 w-[1px] bg-slate-300" />
-            <img
-              src="/assets/logos/gem-logo.svg"
-              alt="Government e-Marketplace GeM"
-              className="h-7 sm:h-9 w-auto object-contain"
-            />
-          </div>
-          <div className="flex flex-col ml-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-lg sm:text-2xl font-black tracking-tight text-cpcl-navy-dark leading-none">
+      {/* Tier 2: Main Directorate Identity and 3-Part Navigation */}
+      <div className="w-full px-6 sm:px-12 py-3 flex items-center justify-between gap-4">
+        
+        {/* Part 1 (Far Left): Brand Logos & Title */}
+        <div className="flex items-center justify-start shrink-0">
+          <Link to="/" className="flex items-center gap-3 group focus:outline-none">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/assets/logos/cpcl-logo.png"
+                alt="CPCL Logo"
+                className="h-9 sm:h-10 w-auto object-contain"
+              />
+              <div className="h-6 w-[1px] bg-slate-300" />
+              <img
+                src="/assets/logos/gem-logo.svg"
+                alt="Government e-Marketplace GeM"
+                className="h-7 sm:h-8 w-auto object-contain"
+              />
+            </div>
+            <div className="flex flex-col ml-0.5 min-w-0">
+              <span className="text-lg sm:text-xl font-black tracking-tight text-cpcl-navy-dark leading-none">
                 Comply<span className="text-cpcl-red">GeM</span>
               </span>
-              <Badge variant="flagged" size="sm" className="hidden lg:inline-flex bg-slate-100 text-cpcl-navy border-slate-300">
-                Officer Portal
-              </Badge>
+              <span className="text-[9px] font-mono uppercase tracking-widest text-slate-500 mt-1 truncate">
+                Procurement &amp; Contracts Directorate
+              </span>
             </div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mt-0.5 truncate max-w-[150px] xs:max-w-[220px] sm:max-w-none">
-              Procurement &amp; Contracts Directorate
-            </span>
-          </div>
-        </Link>
+          </Link>
+        </div>
 
-        {/* Desktop Navigation */}
+        {/* Part 2 (Center): Centered Navigation Buttons with Significant Spacing Buffer */}
         {isAuthenticated && (
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
-            <Link
-              to="/"
-              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-                isActive('/')
-                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-              }`}
-            >
-              Cockpit
-            </Link>
-            <Link
-              to="/tenders"
-              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-                isActive('/tenders')
-                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-              }`}
-            >
-              Tenders
-            </Link>
-            <Link
-              to="/logic"
-              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-                isActive('/logic')
-                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-              }`}
-            >
-              Verification Logic
-            </Link>
-            <Link
-              to="/audit"
-              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-                isActive('/audit')
-                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-              }`}
-            >
-              Audit Trail
-            </Link>
-          </nav>
+          <div className="flex-1 hidden md:flex items-center justify-center px-6 lg:px-12">
+            <nav className="flex items-center justify-center gap-2 lg:gap-2.5">
+              <Link
+                to="/"
+                className={`h-9 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                  isActive('/')
+                    ? 'bg-[#001428] text-white shadow-sm ring-1 ring-amber-500/50'
+                    : 'text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 hover:text-cpcl-navy'
+                }`}
+              >
+                Cockpit
+              </Link>
+              <Link
+                to="/tenders"
+                className={`h-9 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                  isActive('/tenders')
+                    ? 'bg-[#001428] text-white shadow-sm ring-1 ring-amber-500/50'
+                    : 'text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 hover:text-cpcl-navy'
+                }`}
+              >
+                Tenders
+              </Link>
+              <Link
+                to="/logic"
+                className={`h-9 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                  isActive('/logic')
+                    ? 'bg-[#001428] text-white shadow-sm ring-1 ring-amber-500/50'
+                    : 'text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 hover:text-cpcl-navy'
+                }`}
+              >
+                Logic
+              </Link>
+              <Link
+                to="/vigilance"
+                className={`h-9 px-3 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all ${
+                  isActive('/vigilance')
+                    ? 'bg-red-900 text-white shadow-sm ring-1 ring-amber-500/50'
+                    : 'text-slate-700 bg-slate-100/80 hover:bg-red-50 hover:text-red-700'
+                }`}
+                title="2 cases awaiting officer review"
+              >
+                <span>Vigilance CVO</span>
+                <span className="inline-flex items-center justify-center bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md h-4">
+                  2
+                </span>
+              </Link>
+              <Link
+                to="/audit"
+                className={`h-9 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                  isActive('/audit')
+                    ? 'bg-[#001428] text-white shadow-sm ring-1 ring-amber-500/50'
+                    : 'text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 hover:text-cpcl-navy'
+                }`}
+              >
+                Audit Trail
+              </Link>
+              <Link
+                to="/officer/revenue"
+                className={`h-9 px-3 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all ${
+                  isActive('/officer/revenue') || isActive('/revenue')
+                    ? 'bg-emerald-900 text-white shadow-sm ring-1 ring-amber-500/50'
+                    : 'text-slate-700 bg-slate-100/80 hover:bg-emerald-50 hover:text-emerald-800'
+                }`}
+              >
+                <span>Revenue</span>
+                <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-200/80 px-1.5 py-0.5 rounded-md h-4 inline-flex items-center">
+                  ₹4.2L
+                </span>
+              </Link>
+              <button
+                onClick={() => navigate('/create-tender')}
+                className="h-9 px-3.5 text-xs font-bold text-white bg-[#001428] hover:bg-slate-800 rounded-xl shadow-sm transition-all whitespace-nowrap inline-flex items-center gap-1.5 border border-amber-500/40"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-amber-400" />
+                <span>New Tender</span>
+              </button>
+            </nav>
+          </div>
         )}
 
-        {/* User / Action Area */}
-        <div className="hidden md:flex items-center gap-3">
-          {isAuthenticated && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="text-xs"
-              onClick={() => navigate('/create-tender')}
-              leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
-            >
-              New Tender
-            </Button>
-          )}
-
+        {/* Part 3 (Far Right): Strict User Profile & Sign Out Button */}
+        <div className="hidden md:flex items-center justify-end shrink-0 gap-2.5">
           {isAuthenticated && user ? (
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
-                <div className="w-6 h-6 rounded-full bg-[#001428] text-white flex items-center justify-center font-bold text-xs">
-                  <ShieldCheck className="w-3.5 h-3.5 text-cpcl-saffron" />
+              <div className="h-9 flex items-center gap-2 bg-slate-100 px-3 rounded-xl border border-slate-200 shadow-sm">
+                <div className="w-6 h-6 rounded-lg bg-[#001428] text-amber-400 flex items-center justify-center font-bold text-[11px]">
+                  RK
                 </div>
-                <div className="text-left text-xs max-w-[170px] truncate">
-                  <p className="font-semibold text-cpcl-navy leading-none truncate">{user.name || user.email || 'Officer'}</p>
-                  <p className="text-[10px] text-slate-500 font-mono mt-0.5 truncate">{user.officer_designation || 'CPCL Officer'}</p>
+                <div className="text-left text-xs whitespace-nowrap">
+                  <p className="font-bold text-cpcl-navy leading-none">{user.name || 'Shri Rajesh Kumar'}</p>
+                  <p className="text-[9px] text-slate-500 font-mono mt-0.5 leading-none">{user.officer_designation || 'DGM (Procurement)'}</p>
                 </div>
               </div>
               <button
@@ -168,9 +190,10 @@ export const Header: React.FC = () => {
                   navigate('/login')
                 }}
                 title="Sign Out"
-                className="p-1.5 text-slate-400 hover:text-[#de2d26] rounded-full hover:bg-red-50 transition-colors"
+                className="h-9 px-3 flex items-center justify-center text-slate-600 hover:text-red-600 rounded-xl hover:bg-red-50 border border-slate-200 transition-colors gap-1.5 text-xs font-semibold"
               >
                 <LogOut className="w-4 h-4" />
+                <span>Sign Out</span>
               </button>
             </div>
           ) : (
@@ -178,6 +201,7 @@ export const Header: React.FC = () => {
               size="sm"
               variant="primary"
               onClick={() => navigate('/login')}
+              className="h-9"
             >
               Officer Sign In
             </Button>

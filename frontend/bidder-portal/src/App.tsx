@@ -11,11 +11,14 @@ import { BidWizard } from './pages/BidWizard'
 import { MyBids } from './pages/MyBids'
 import { BidderDashboard } from './pages/BidderDashboard'
 import { BidStatus } from './pages/BidStatus'
+import { SubscriptionConsole } from './pages/SubscriptionConsole'
+import { DebarmentBanner } from './components/common/DebarmentBanner'
 
 export const App: React.FC = () => {
   return (
     <div className="flex flex-col min-h-screen bg-cpcl-surface">
       <Header />
+      <DebarmentBanner />
       <main className="flex-grow">
         <Routes>
           {/* Public Routes */}
@@ -31,6 +34,7 @@ export const App: React.FC = () => {
           <Route path="/submit-bid/:tenderId" element={<ProtectedRoute><BidWizard /></ProtectedRoute>} />
           <Route path="/my-bids" element={<ProtectedRoute><MyBids /></ProtectedRoute>} />
           <Route path="/bids/:bidId" element={<ProtectedRoute><BidStatus /></ProtectedRoute>} />
+          <Route path="/subscription" element={<ProtectedRoute><SubscriptionConsole /></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

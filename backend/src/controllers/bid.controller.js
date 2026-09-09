@@ -2,13 +2,43 @@ import mongoose from "mongoose"
 import { asyncHandler } from "../utils/asyncHandler.js"
 import { ApiError } from "../utils/apiError.js"
 import { ApiResponse } from "../utils/apiResponse.js"
-import { Bid, Tender, AuditLog, Document } from "../models/index.js"
+import { Bid, Tender, AuditLog, Document, DebarmentRecord, Subscription } from "../models/index.js"
 
 import { addOcrJob } from "../jobs/queues/ocrQueue.js"
 import { emitNewBid } from "../sockets/socket.gateway.js"
 
 const submitBid = asyncHandler(async (req, res) => {
-    const { bidder_id, tender_id, documents, declared_attributes, folderPath, mockMode } = req.body
+    const { bidder_id, tender_id, documents, declared_attributes, folderPath, mockMode, gstin } = req.body
+
+    // Check GFR 151 Debarment status before accepting submission
+    const targetGstin = (gstin || req.user?.gstin || "").trim().toUpperCase()
+    if (targetGstin) {
+        const debarment = await DebarmentRecord.findOne({
+            vendorGstin: targetGstin,
+            status: "ACTIVE",
+            effectiveUntil: { $gt: new Date() },
+        })
+        if (debarment) {
+            throw new ApiError(
+                403,
+                `Proposal Submission Blocked: Vendor (${debarment.vendorName}) is currently debarred under GFR 151 (${debarment.gfrRuleCitation}) until ${new Date(debarment.effectiveUntil).toLocaleDateString()}`
+            )
+        }
+    }
+
+    // Check Subscription Tier Monthly Bid Limit
+    let userSubscription = null;
+    if (req.user?._id) {
+        userSubscription = await Subscription.findOne({ userId: req.user._id });
+        if (userSubscription && userSubscription.status === "ACTIVE") {
+            if (userSubscription.bidsUsedThisMonth >= userSubscription.monthlyBidLimit) {
+                throw new ApiError(
+                    402,
+                    `Monthly Bid Submission Limit Exceeded (${userSubscription.bidsUsedThisMonth}/${userSubscription.monthlyBidLimit} bids used). Please upgrade your subscription plan under /subscription to submit additional proposals.`
+                );
+            }
+        }
+    }
 
     const tenderQuery = mongoose.isValidObjectId(tender_id)
         ? { $or: [{ _id: tender_id }, { tender_id }] }
@@ -47,6 +77,12 @@ const submitBid = asyncHandler(async (req, res) => {
 
     tender.totalBidsReceived += 1
     await tender.save()
+
+    // Increment subscription usage counter
+    if (userSubscription) {
+        userSubscription.bidsUsedThisMonth += 1;
+        await userSubscription.save();
+    }
 
     await AuditLog.create({
         actor: req.user?._id,

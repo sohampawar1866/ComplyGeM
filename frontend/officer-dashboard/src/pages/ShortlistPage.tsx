@@ -13,16 +13,29 @@ export const ShortlistPage: React.FC = () => {
   const [shortlist, setShortlist] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [processingId, setProcessingId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const loadData = async () => {
-    if (!tenderId) return
-    const [t, sl] = await Promise.all([
-      apiClient.getTenderById(tenderId),
-      apiClient.getShortlist(tenderId),
-    ])
-    setTender(t)
-    setShortlist(sl)
-    setIsLoading(false)
+    if (!tenderId) {
+      setIsLoading(false)
+      setError('Invalid or missing tender ID.')
+      return
+    }
+    setIsLoading(true)
+    setError(null)
+    try {
+      const [t, sl] = await Promise.all([
+        apiClient.getTenderById(tenderId),
+        apiClient.getShortlist(tenderId),
+      ])
+      setTender(t)
+      setShortlist(sl || [])
+    } catch (err: any) {
+      console.error('Failed to compute shortlist recommendations:', err)
+      setError(err?.response?.data?.message || 'Unable to load shortlist recommendations. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -44,6 +57,31 @@ export const ShortlistPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-cpcl-surface flex items-center justify-center">
         <p className="text-sm font-mono text-slate-500 animate-pulse">Computing statutory shortlist recommendations...</p>
+      </div>
+    )
+  }
+
+  if (error && !tender) {
+    return (
+      <div className="min-h-screen bg-cpcl-surface flex items-center justify-center p-6">
+        <div className="bg-white rounded-3xl border border-slate-200 p-8 max-w-md w-full text-center shadow-subtle space-y-4">
+          <div className="w-12 h-12 rounded-full bg-red-50 text-cpcl-red mx-auto flex items-center justify-center">
+            <AlertCircle className="w-6 h-6" />
+          </div>
+          <h3 className="text-lg font-bold text-slate-800">Shortlist Unavailable</h3>
+          <p className="text-xs text-slate-500 leading-relaxed">{error}</p>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <Link
+              to="/tenders"
+              className="px-4 py-2 text-xs font-medium rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+            >
+              Back to Tenders
+            </Link>
+            <Button variant="primary" size="sm" onClick={loadData}>
+              Try Again
+            </Button>
+          </div>
+        </div>
       </div>
     )
   }

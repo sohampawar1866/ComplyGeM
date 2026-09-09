@@ -17,7 +17,7 @@ export const DOCUMENT_TYPES = [
     "OTHER",
 ];
 
-export const CRITERIA_OPERATORS = ["gte", "lte", "eq", "gt", "lt", "contains", "in", "ne"];
+export const CRITERIA_OPERATORS = [">=", "<=", "==", "!=", ">", "<", "gte", "lte", "eq", "gt", "lt", "contains", "in", "ne"];
 
 export const BID_STATUSES = [
     "submitted",
@@ -57,7 +57,7 @@ export const DISCREPANCY_TYPES = [
 
 export const DISCREPANCY_SEVERITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL", "NONE"];
 
-export const RISK_LEVELS = ["Low", "Medium", "High"];
+export const RISK_LEVELS = ["Low", "Medium", "High", "LOW", "MEDIUM", "HIGH"];
 
 export const AI_RECOMMENDATIONS = ["Qualify", "Reject", "Manual Review"];
 

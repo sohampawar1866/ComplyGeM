@@ -136,6 +136,36 @@
         "bid_submission_date": null
       },
       "description": "Optional: If bidder is a DPIIT-recognized startup, additional benefits may apply under GeM Startup Runway."
+    },
+    {
+      "requirement_id": "LEG_LAND_BORDER",
+      "name": "GFR Rule 144(xi) Land Border Compliance",
+      "category": "legal",
+      "mandatory": true,
+      "weight": 5,
+      "required_documents": ["land_border_undertaking"],
+      "required_fields": ["land_border_declaration", "beneficial_ownership_cleared"],
+      "conditions": {
+        "rule": "land_border_declaration == true and beneficial_ownership_cleared == true",
+        "verification": "land_border_api",
+        "bid_submission_date": null
+      },
+      "description": "Compliance with Rule 144(xi) of GFR 2017 regarding restrictions on procurement from bidders of countries sharing land borders with India."
+    },
+    {
+      "requirement_id": "MII_LOCAL_CONTENT",
+      "name": "Make in India (MII) Local Content Declaration",
+      "category": "legal",
+      "mandatory": true,
+      "weight": 5,
+      "required_documents": ["mii_declaration"],
+      "required_fields": ["local_content_percentage", "supplier_class"],
+      "conditions": {
+        "rule": "local_content_percentage >= 50 for Class-I or >= 20 for Class-II",
+        "verification": "mii_api",
+        "bid_submission_date": null
+      },
+      "description": "Declaration of local content percentage under Public Procurement (Preference to Make in India) Order 2017."
     }
   ]
 }

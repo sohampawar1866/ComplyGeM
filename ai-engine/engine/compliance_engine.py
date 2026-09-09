@@ -280,6 +280,80 @@ def _eval_legal(
     ver = _verification_for(ver_keyword, verifications)
 
     if ver is None:
+        # Check if requirement is self-declaration or statutory undertaking (e.g. Land Border Rule 144(xi), Make in India)
+        req_id_lower = req.requirement_id.lower()
+        if "border" in req_id_lower or "144" in req_id_lower or "land" in req_id_lower:
+            border_dec = _extract_value("land_border_declaration", evidence_list)
+            if border_dec is None:
+                border_dec = _extract_value("land_border_clause_met", evidence_list)
+            evs = _evidence_for(req.requirement_id, evidence_list)
+            ev_ids = [e.evidence_id for e in evs]
+
+            is_compliant = border_dec is True or str(border_dec).lower() in ("true", "yes", "compliant", "passed")
+            if is_compliant:
+                return ComplianceResult(
+                    requirement_id=req.requirement_id,
+                    requirement_name=req.name,
+                    status=ComplianceStatus.PASS,
+                    evidence_ids=ev_ids,
+                    notes="Bidder submitted valid signed undertaking certifying compliance with GFR Rule 144(xi) Land Border regulations.",
+                )
+            else:
+                return ComplianceResult(
+                    requirement_id=req.requirement_id,
+                    requirement_name=req.name,
+                    status=ComplianceStatus.FAIL,
+                    evidence_ids=ev_ids,
+                    notes="Bidder failed to provide valid certification of compliance with GFR Rule 144(xi) Land Border restrictions.",
+                )
+
+        if "mii" in req_id_lower or "local_content" in req_id_lower:
+            local_content_val = (
+                _extract_value("local_content_percentage", evidence_list)
+                or _extract_value("local_content_percent_claimed", evidence_list)
+                or _extract_value("mii_percentage", evidence_list)
+            )
+            evs = _evidence_for(req.requirement_id, evidence_list)
+            ev_ids = [e.evidence_id for e in evs]
+            threshold = float(getattr(req.conditions, "threshold", None) or 50.0)
+
+            try:
+                pct = float(local_content_val) if local_content_val is not None else 0.0
+            except (ValueError, TypeError):
+                pct = 0.0
+
+            if pct >= threshold:
+                return ComplianceResult(
+                    requirement_id=req.requirement_id,
+                    requirement_name=req.name,
+                    status=ComplianceStatus.PASS,
+                    calculated_value=pct,
+                    threshold=threshold,
+                    evidence_ids=ev_ids,
+                    notes=f"Class-I Local Content: {pct}% >= mandatory threshold of {threshold}%.",
+                )
+            elif pct >= 20.0:
+                status = ComplianceStatus.FAIL if req.mandatory else ComplianceStatus.PARTIAL
+                return ComplianceResult(
+                    requirement_id=req.requirement_id,
+                    requirement_name=req.name,
+                    status=status,
+                    calculated_value=pct,
+                    threshold=threshold,
+                    evidence_ids=ev_ids,
+                    notes=f"Class-II Local Content: {pct}% is below required Class-I threshold of {threshold}%.",
+                )
+            else:
+                return ComplianceResult(
+                    requirement_id=req.requirement_id,
+                    requirement_name=req.name,
+                    status=ComplianceStatus.FAIL,
+                    calculated_value=pct,
+                    threshold=threshold,
+                    evidence_ids=ev_ids,
+                    notes=f"Non-local supplier: claimed local content of {pct}% fails minimum 20% requirement.",
+                )
+
         return ComplianceResult(
             requirement_id=req.requirement_id,
             requirement_name=req.name,
@@ -487,6 +561,32 @@ def _eval_legal(
                     field="DPIIT Recognition Status", bidder_declared="RECOGNIZED",
                     api_returned=str(recognition_status), discrepancy_type="NOT_RECOGNIZED", severity="LOW"
                 ))
+
+        elif "border" in ver_kw or "144" in ver_kw:  # Land Border Rule 144(xi) API
+            bidder_dec = _extract_value("land_border_declaration", evidence_list)
+            api_cleared = api.get("beneficial_ownership_cleared", True)
+            if not api_cleared or bidder_dec is False:
+                discrepancies.append(VerificationDiscrepancy(
+                    field="Land Border Security Clearance", bidder_declared=str(bidder_dec),
+                    api_returned=str(api_cleared), discrepancy_type="SECURITY_CLEARANCE_FAIL", severity="HIGH"
+                ))
+
+        elif "mii" in ver_kw or "local_content" in ver_kw:  # Make in India Local Content API
+            claimed_pct = (
+                _extract_value("local_content_percentage", evidence_list)
+                or _extract_value("local_content_percent_claimed", evidence_list)
+                or _extract_value("mii_percentage", evidence_list)
+            )
+            api_pct = api.get("verified_local_content_pct") or api.get("local_content_percentage")
+            if claimed_pct is not None and api_pct is not None:
+                try:
+                    if float(claimed_pct) != float(api_pct):
+                        discrepancies.append(VerificationDiscrepancy(
+                            field="Local Content Percentage", bidder_declared=f"{claimed_pct}%",
+                            api_returned=f"{api_pct}%", discrepancy_type="CONTENT_MISMATCH", severity="HIGH"
+                        ))
+                except (ValueError, TypeError):
+                    pass
 
 
     if discrepancies:

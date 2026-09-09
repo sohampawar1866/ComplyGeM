@@ -24,23 +24,33 @@ export const ComplianceReportDetail: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'DOCUMENTS' | 'CRITERIA' | 'REGISTRY' | 'CRITIC'>('DOCUMENTS')
   const [isLoading, setIsLoading] = useState(true)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadData = async () => {
+    if (!bidId) {
+      setIsLoading(false)
+      setError('Invalid or missing bid ID.')
+      return
+    }
+    setIsLoading(true)
+    setError(null)
+    try {
+      const [b, r] = await Promise.all([
+        apiClient.getBidById(bidId),
+        apiClient.getComplianceReport(bidId),
+      ])
+      setBid(b)
+      setReport(r || null)
+    } catch (err: any) {
+      console.error('Failed to load compliance report detail:', err)
+      setError(err?.response?.data?.message || 'Unable to load compliance dossier. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   useEffect(() => {
-    if (!bidId) return
-    Promise.all([
-      apiClient.getBidById(bidId),
-      apiClient.getComplianceReport(bidId),
-    ]).then(([b, r]) => {
-      setBid(b)
-      if (r) {
-        setReport(r)
-      } else {
-        // No report yet — AI pipeline hasn't completed for this bid.
-        // Do NOT fabricate fake scores or registry data.
-        setReport(null)
-      }
-      setIsLoading(false)
-    })
+    loadData()
   }, [bidId])
 
   const handleDecision = async (decision: 'Qualified' | 'Disqualified') => {
@@ -61,6 +71,28 @@ export const ComplianceReportDetail: React.FC = () => {
     return (
       <div className="min-h-screen bg-cpcl-surface flex items-center justify-center">
         <p className="text-sm font-mono text-slate-500 animate-pulse">Loading compliance dossier...</p>
+      </div>
+    )
+  }
+
+  if (error && !bid) {
+    return (
+      <div className="min-h-screen bg-cpcl-surface flex items-center justify-center p-6">
+        <div className="bg-white rounded-3xl border border-slate-200 p-8 max-w-md w-full text-center shadow-subtle space-y-4">
+          <div className="w-12 h-12 rounded-full bg-red-50 text-cpcl-red mx-auto flex items-center justify-center">
+            <AlertTriangle className="w-6 h-6" />
+          </div>
+          <h3 className="text-lg font-bold text-slate-800">Compliance Dossier Unavailable</h3>
+          <p className="text-xs text-slate-500 leading-relaxed">{error}</p>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <Button variant="outline" size="sm" onClick={() => navigate(-1)}>
+              Go Back
+            </Button>
+            <Button variant="primary" size="sm" onClick={loadData}>
+              Try Again
+            </Button>
+          </div>
+        </div>
       </div>
     )
   }

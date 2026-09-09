@@ -13,23 +13,61 @@ export const TenderBidList: React.FC = () => {
   const [tender, setTender] = useState<Tender | null>(null)
   const [bids, setBids] = useState<Bid[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadData = async () => {
+    if (!tenderId) {
+      setIsLoading(false)
+      setError('Invalid or missing tender ID.')
+      return
+    }
+    setIsLoading(true)
+    setError(null)
+    try {
+      const [t, b] = await Promise.all([
+        apiClient.getTenderById(tenderId),
+        apiClient.getBidsByTender(tenderId),
+      ])
+      setTender(t)
+      setBids(b || [])
+    } catch (err: any) {
+      console.error('Failed to load tender bids:', err)
+      setError(err?.response?.data?.message || 'Unable to load tender proposals. Please check your connection and try again.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   useEffect(() => {
-    if (!tenderId) return
-    Promise.all([
-      apiClient.getTenderById(tenderId),
-      apiClient.getBidsByTender(tenderId),
-    ]).then(([t, b]) => {
-      setTender(t)
-      setBids(b)
-      setIsLoading(false)
-    })
+    loadData()
   }, [tenderId])
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-cpcl-surface flex items-center justify-center">
         <p className="text-sm font-mono text-slate-500 animate-pulse">Loading tender proposals...</p>
+      </div>
+    )
+  }
+
+  if (error && !tender) {
+    return (
+      <div className="min-h-screen bg-cpcl-surface flex items-center justify-center p-6">
+        <div className="bg-white rounded-3xl border border-slate-200 p-8 max-w-md w-full text-center shadow-subtle space-y-4">
+          <div className="w-12 h-12 rounded-full bg-red-50 text-cpcl-red mx-auto flex items-center justify-center">
+            <AlertTriangle className="w-6 h-6" />
+          </div>
+          <h3 className="text-lg font-bold text-slate-800">Failed to Load Tender</h3>
+          <p className="text-xs text-slate-500 leading-relaxed">{error}</p>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <Button variant="outline" size="sm" onClick={() => navigate('/tenders')}>
+              Back to Tenders
+            </Button>
+            <Button variant="primary" size="sm" onClick={loadData}>
+              Try Again
+            </Button>
+          </div>
+        </div>
       </div>
     )
   }

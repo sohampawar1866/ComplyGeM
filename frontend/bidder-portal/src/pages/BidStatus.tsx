@@ -6,6 +6,7 @@ import { Bid, ComplianceReport } from '../api/types'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import { Modal } from '../components/common/Modal'
+import { useSocket } from '../context/SocketContext'
 
 type BidStatus = 'SUBMITTED' | 'UNDER_REVIEW' | 'QUALIFIED' | 'DISQUALIFIED' | 'SHORTLISTED' | 'REJECTED' | 'VERIFIED' | 'FLAGGED'
 
@@ -50,20 +51,60 @@ const docTypeLabel: Record<string, string> = {
 
 export const BidStatus: React.FC = () => {
   const { bidId } = useParams<{ bidId: string }>()
+  const { socket, isConnected } = useSocket()
   const [bid, setBid] = useState<Bid | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [selectedReport, setSelectedReport] = useState<ComplianceReport | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isLoadingReport, setIsLoadingReport] = useState(false)
   const [reportError, setReportError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!bidId) return
-    apiClient.getBidById(bidId).then(b => {
-      setBid(b)
+  const loadBidData = async () => {
+    if (!bidId) {
       setIsLoading(false)
-    })
+      setError('Invalid or missing application ID.')
+      return
+    }
+    setError(null)
+    try {
+      const b = await apiClient.getBidById(bidId)
+      setBid(b)
+    } catch (err: any) {
+      console.error('Failed to load application status:', err)
+      setError(err?.response?.data?.message || 'Unable to load application status. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    loadBidData()
   }, [bidId])
+
+  // Live WebSocket reactive update
+  useEffect(() => {
+    if (!socket || !bidId) return
+
+    const handleRealtimeUpdate = (data: any) => {
+      const targetId = data?.bidId || data?.bid_id || data?.id
+      if (!targetId || targetId === bidId) {
+        apiClient.getBidById(bidId).then((updated) => {
+          if (updated) setBid(updated)
+        }).catch(() => {})
+      }
+    }
+
+    socket.on('compliance_ready', handleRealtimeUpdate)
+    socket.on('bid_status_changed', handleRealtimeUpdate)
+    socket.on('ocr_progress', handleRealtimeUpdate)
+
+    return () => {
+      socket.off('compliance_ready', handleRealtimeUpdate)
+      socket.off('bid_status_changed', handleRealtimeUpdate)
+      socket.off('ocr_progress', handleRealtimeUpdate)
+    }
+  }, [socket, bidId])
 
   const handleOpenReport = async () => {
     if (!bid) return
@@ -96,6 +137,31 @@ export const BidStatus: React.FC = () => {
   }
 
   if (!bid) {
+    if (error) {
+      return (
+        <div className="min-h-[calc(100vh-140px)] flex items-center justify-center bg-[#f7f9fb] px-4">
+          <div className="bg-white rounded-3xl border border-slate-200 p-8 max-w-md w-full text-center shadow-subtle space-y-4">
+            <div className="w-12 h-12 rounded-full bg-red-50 text-cpcl-red mx-auto flex items-center justify-center">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-800">Application Unavailable</h3>
+            <p className="text-xs text-slate-500 leading-relaxed">{error}</p>
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <Link
+                to="/my-bids"
+                className="px-4 py-2 text-xs font-medium rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+              >
+                Back to My Applications
+              </Link>
+              <Button variant="primary" size="sm" onClick={loadBidData}>
+                Try Again
+              </Button>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
     return (
       <div className="min-h-[calc(100vh-140px)] flex items-center justify-center bg-[#f7f9fb] px-4">
         <div className="text-center">
@@ -140,7 +206,17 @@ export const BidStatus: React.FC = () => {
 
         {/* Timeline */}
         <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
-          <h2 className="text-sm font-bold text-slate-700 mb-6 uppercase tracking-wider font-mono">Application Progress</h2>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wider font-mono">
+              Application Progress
+            </h2>
+            {isConnected && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live Updates Active
+              </span>
+            )}
+          </div>
           <div className="flex items-start gap-0">
             {TIMELINE_STEPS.map((step, idx) => {
               const isDone = idx < stepIndex

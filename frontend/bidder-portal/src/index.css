@@ -7,38 +7,8 @@
     @apply border-hairline;
   }
   
-  html,
-  body {
-    @apply bg-paper text-ink font-sans;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    font-variant-numeric: tabular-nums;
-    overflow-x: clip;
-  }
-
-  /* Custom clean scrollbars */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #F6F4EE;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #E4E0D5;
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #C8850F;
-  }
-}
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@layer base {
-  * {
-    @apply border-hairline;
+  html.home-snap {
+    scroll-snap-type: y mandatory;
   }
   
   html,
@@ -47,6 +17,8 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     font-variant-numeric: tabular-nums;
     overflow-x: clip;
+    /* Smooth scroll for anchor links and rail */
+    scroll-behavior: smooth;
   }
 
   /* Custom clean scrollbars */
@@ -67,32 +39,6 @@
 }
 
 @layer utilities {
-  .snap-container {
-    height: 100vh;
-    overflow-y: scroll;
-    scroll-snap-type: y mandatory;
-    scroll-behavior: smooth;
-  }
-
-  .snap-panel {
-    min-height: 100vh;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .horizontal-snap-row {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 1.25rem;
-  }
-
-  .horizontal-snap-row > * {
-    scroll-snap-align: center;
-    flex: 0 0 auto;
-  }
-
   .pill-button {
     @apply inline-flex items-center justify-center font-medium transition-all duration-200 rounded-full whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-amber-accent/50;
   }
@@ -114,5 +60,43 @@
     background-image: 
       radial-gradient(ellipse at 50% -20%, rgba(200, 133, 15, 0.15), transparent 70%),
       radial-gradient(circle at 100% 100%, rgba(15, 118, 110, 0.15), transparent 50%);
+  }
+
+  /* Custom Animations */
+  @keyframes spin-reverse {
+    from {
+      transform: rotate(360deg);
+    }
+    to {
+      transform: rotate(0deg);
+    }
+  }
+
+  .animate-spin-reverse {
+    animation: spin-reverse linear infinite;
+  }
+
+  @keyframes pulse-dash {
+    to {
+      stroke-dashoffset: -20;
+    }
+  }
+
+  .animate-pulse-dash {
+    animation: pulse-dash 1s linear infinite;
+  }
+
+  @keyframes border-beam {
+    0% {
+      background-position: 0% 50%;
+    }
+    100% {
+      background-position: 100% 50%;
+    }
+  }
+  
+  .animate-border-beam {
+    background-size: 200% auto;
+    animation: border-beam 3s linear infinite;
   }
 }

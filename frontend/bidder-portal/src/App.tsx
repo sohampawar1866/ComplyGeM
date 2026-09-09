@@ -1,5 +1,5 @@
 import React from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Header } from './components/common/Header'
 import { Footer } from './components/common/Footer'
 import { ProtectedRoute } from './components/common/ProtectedRoute'
@@ -14,9 +14,20 @@ import { BidStatus } from './pages/BidStatus'
 import { SubscriptionConsole } from './pages/SubscriptionConsole'
 import { DebarmentBanner } from './components/common/DebarmentBanner'
 
+const ScrollToTop: React.FC = () => {
+  const { pathname } = useLocation()
+
+  React.useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return null
+}
+
 export const App: React.FC = () => {
   return (
     <div className="flex flex-col min-h-screen bg-cpcl-surface">
+      <ScrollToTop />
       <Header />
       <DebarmentBanner />
       <main className="flex-grow">

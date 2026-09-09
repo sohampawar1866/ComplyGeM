@@ -8,6 +8,7 @@ import { Badge } from '../components/common/Badge'
 import { useAuth } from '../context/AuthContext'
 import { Modal } from '../components/common/Modal'
 import { ScrollProgressRail } from '../components/common/ScrollProgressRail'
+import { GenericCarousel } from '../components/common/GenericCarousel'
 import {
   Search,
   Building2,
@@ -93,11 +94,11 @@ export const Tenders: React.FC = () => {
   ]
 
   return (
-    <div className="snap-container min-h-screen bg-paper text-ink relative pb-24">
+    <div className="min-h-screen bg-paper text-ink relative pb-24">
       <ScrollProgressRail panels={railPanels} />
 
       {/* Panel 1: Tender Search & Filters Section */}
-      <section id="panel-tender-hero" className="snap-panel relative flex flex-col justify-center px-4 sm:px-8 py-10 bg-white border-b border-hairline">
+      <section id="panel-tender-hero" className="relative flex flex-col justify-center px-4 sm:px-8 py-10 bg-white border-b border-hairline">
         <div className="max-w-7xl mx-auto w-full">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
             <div>
@@ -199,13 +200,21 @@ export const Tenders: React.FC = () => {
       </section>
 
       {/* Panel 2: Procurement Solicitations Catalog Grid */}
-      <section id="panel-tender-catalog" className="snap-panel relative flex flex-col justify-center px-4 sm:px-8 py-12 max-w-7xl mx-auto w-full">
-        {/* Tenders Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((tender) => (
+      <section id="panel-tender-catalog" className="relative flex flex-col justify-center px-4 sm:px-8 py-12 max-w-7xl mx-auto w-full">
+        {/* Tenders Carousel */}
+        <GenericCarousel
+          items={filtered}
+          getItemKey={(tender) => tender.id}
+          itemCountLabel="Tenders in Deck"
+          emptyMessage={
+            <div className="text-center py-12">
+              <p className="text-base font-semibold text-slate-700">No matching procurement solicitations found</p>
+              <p className="text-xs text-slate-500 mt-1">Try clearing filters or search query.</p>
+            </div>
+          }
+          renderCard={(tender) => (
             <div
-              key={tender.id}
-              className="bg-white rounded-3xl border border-hairline p-6 sm:p-7 shadow-subtle hover:shadow-card hover:border-amber-accent/60 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
+              className="bg-white rounded-3xl border border-hairline p-6 sm:p-7 shadow-subtle hover:shadow-card hover:border-amber-accent/60 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden h-full"
             >
               {/* Subtle top accent line */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-accent/20 via-amber-accent to-amber-accent/20 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -291,15 +300,8 @@ export const Tenders: React.FC = () => {
                 </Button>
               </div>
             </div>
-          ))}
-        </div>
-
-        {filtered.length === 0 && (
-          <div className="text-center py-16 bg-white rounded-3xl border border-hairline">
-            <p className="text-base font-semibold text-slate-700">No matching procurement solicitations found</p>
-            <p className="text-xs text-slate-500 mt-1">Try clearing filters or search query.</p>
-          </div>
-        )}
+          )}
+        />
       </section>
 
       {/* Sign In Required Modal */}

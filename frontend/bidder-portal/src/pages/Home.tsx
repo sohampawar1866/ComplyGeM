@@ -23,6 +23,8 @@ import {
   CheckCircle2,
   FileCheck,
   TrendingUp,
+  Activity,
+  FileSearch,
 } from 'lucide-react';
 
 export const Home: React.FC = () => {
@@ -46,6 +48,13 @@ export const Home: React.FC = () => {
     const targetUrl = `/submit-bid/${selectedTenderForAuth.id}`;
     navigate(`/login?redirect=${encodeURIComponent(targetUrl)}&tenderTitle=${encodeURIComponent(selectedTenderForAuth.title)}`);
   };
+
+  useEffect(() => {
+    document.documentElement.classList.add('home-snap');
+    return () => {
+      document.documentElement.classList.remove('home-snap');
+    };
+  }, []);
 
   useEffect(() => {
     const fetchTenders = async () => {
@@ -82,41 +91,69 @@ export const Home: React.FC = () => {
   ];
 
   return (
-    <div className="snap-container min-h-screen bg-paper text-ink selection:bg-navy selection:text-paper relative">
+    <div className="min-h-screen bg-paper text-ink selection:bg-navy selection:text-paper relative">
       <ScrollProgressRail panels={panels} />
 
       {/* Marquee Ticker Banner at Top */}
       <Marquee items={marqueeNotices} />
 
-      {/* Panel 1: Hero Section */}
-      <section id="panel-hero" className="snap-panel relative bg-navy text-paper flex flex-col justify-center px-4 sm:px-8 py-12 border-b border-amber-accent/20">
-        {/* Ambient Overlay Texture */}
-        <div className="absolute inset-0 bg-[radial-gradient(#C8850F_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
+      {/* Panel 1: Hero Section (Full-Bleed 50/50 Split & Light Theme) */}
+      <section id="panel-hero" className="snap-start min-h-screen relative bg-paper flex flex-col lg:flex-row border-b border-hairline overflow-hidden">
+        {/* Ambient Overlay Texture (Light theme) */}
+        <div className="absolute inset-0 bg-[radial-gradient(#0B1F3A_1px,transparent_1px)] [background-size:24px_24px] opacity-5 pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-amber-accent/30 text-amber-accent text-xs font-mono font-semibold">
+        {/* Mobile: Image stacks on top with fixed height. Desktop: Absolute full-height right half. */}
+        <div className="w-full h-[40vh] lg:h-full lg:w-1/2 lg:absolute lg:top-0 lg:right-0 lg:bottom-0 z-0">
+          <img
+            src="/assets/banners/cpcl-achieving-goals.jpg"
+            alt="CPCL Manali Refinery"
+            className="w-full h-full object-cover"
+          />
+          {/* Subtle gradient scrim at the bottom for caption text */}
+          <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy-deep/20 to-transparent" />
+          
+          {/* Absolute Overlays on the Image */}
+          <div className="absolute top-4 sm:top-6 right-4 sm:right-6 bg-white/95 backdrop-blur-md border border-hairline rounded-full px-3 py-1.5 flex items-center gap-2 shadow-lg text-navy">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="font-mono text-xs font-bold"><NumberTicker value={142} /></span>
+            <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Active</span>
+          </div>
+
+          <div className="absolute bottom-6 sm:bottom-10 left-6 sm:left-10 right-6 sm:right-10 text-white">
+            <span className="bg-amber-accent text-navy font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 inline-block">
+              Class-I Local &ge; 50% MII
+            </span>
+            <h3 className="font-display text-xl sm:text-2xl font-bold text-white shadow-sm">CPCL Manali Refinery Complex</h3>
+          </div>
+        </div>
+
+        {/* Content Half */}
+        <div className="relative z-10 w-full flex-1 flex flex-col justify-center">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-8">
+            <div className="w-full lg:w-1/2 py-16 lg:py-24">
+              <div className="space-y-6 lg:pr-12 max-w-2xl">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/70 backdrop-blur-md border border-amber-accent/40 text-amber-accent text-xs font-mono font-semibold shadow-sm">
               <Building2 className="w-3.5 h-3.5" />
               <span>Sovereign PSU Procurement &bull; CPCL Manali Refinery</span>
             </div>
 
-            <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight text-white leading-tight">
-              Institutional GeM Portal &amp;{' '}
-              <span className="text-amber-accent">AI Compliance Verification.</span>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[4rem] font-bold tracking-tight text-navy leading-[1.1]">
+              Institutional GeM Portal<br />
+              <span className="text-amber-accent">&amp; AI Compliance Verification.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl font-sans">
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-sans max-w-xl">
               Discover active government and PSU procurement solicitations. Submit bid proposals with instant, automated cross-validation of GSTIN, PAN, MSME Udyam, and Rule 144(xi) compliance certificates.
             </p>
 
-            {/* Quick Search Box */}
+            {/* Quick Search Box - Kept Dark for Contrast */}
             <div className="pt-2">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   navigate(searchQuery ? `/tenders?q=${encodeURIComponent(searchQuery)}` : '/tenders');
                 }}
-                className="bg-white/10 backdrop-blur-md border border-white/20 rounded-full p-1.5 shadow-elevated flex items-center gap-2 max-w-xl focus-within:border-amber-accent transition-all"
+                className="bg-navy border border-navy-light rounded-full p-1.5 shadow-elevated flex items-center gap-2 max-w-lg focus-within:ring-2 focus-within:ring-amber-accent/50 transition-all"
               >
                 <div className="pl-3.5 text-amber-accent">
                   <Search className="w-4 h-4" />
@@ -148,99 +185,100 @@ export const Home: React.FC = () => {
                 size="md"
                 variant="outline"
                 onClick={() => navigate('/auth')}
-                className="border-white/30 text-paper hover:bg-white/10"
+                className="border-slate-300 text-navy hover:bg-slate-100 font-semibold"
               >
                 Bidder Sign-In
               </Button>
             </div>
           </div>
-
-          <div className="lg:col-span-5 relative">
-            <div className="rounded-3xl overflow-hidden border border-amber-accent/30 shadow-elevated bg-navy-deep relative group">
-              <img
-                src="/assets/banners/cpcl-achieving-goals.jpg"
-                alt="CPCL Manali Refinery"
-                className="w-full h-80 sm:h-96 object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/40 to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 text-white">
-                <span className="bg-amber-accent text-navy font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 inline-block">
-                  Class-I Local &ge; 50% MII
-                </span>
-                <h3 className="font-display text-lg font-bold text-white">CPCL Manali Refinery Complex</h3>
-                <p className="text-xs text-slate-300 mt-1 line-clamp-2">
-                  Automated compliance verification portal for turnaround, instrumentation, and alloy piping procurement.
-                </p>
-              </div>
-            </div>
+          </div>
           </div>
         </div>
       </section>
 
-      {/* Panel 2: Live Platform Stats (Rich Dark Navy Texture) */}
-      <section id="panel-stats" className="snap-panel relative bg-navy-deep text-paper flex flex-col justify-center px-4 sm:px-8 py-16 border-b border-amber-accent/20">
-        <div className="absolute inset-0 bg-[radial-gradient(#0F766E_1px,transparent_1px)] [background-size:32px_32px] opacity-15 pointer-events-none" />
+      {/* Panel 2: Live Platform Stats */}
+      <section id="panel-stats" className="snap-start min-h-screen relative bg-paper text-ink flex flex-col justify-center items-center px-4 sm:px-8 py-24 border-b border-hairline">
+        <div className="absolute inset-0 bg-[radial-gradient(#0B1F3A_1px,transparent_1px)] [background-size:24px_24px] opacity-5 pointer-events-none" />
 
         <div className="max-w-7xl mx-auto w-full relative z-10 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="font-mono text-xs uppercase tracking-widest text-amber-accent font-semibold px-3.5 py-1 bg-navy/80 rounded-full border border-amber-accent/30">
+            <span className="font-mono text-xs uppercase tracking-widest text-amber-700 font-semibold px-3.5 py-1 bg-amber-50/80 rounded-full border border-amber-200">
               Real-Time Integrity Metrics
             </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight">
+            <h2 className="font-display text-3xl sm:text-5xl font-bold text-navy tracking-tight">
               Institutional Procurement at Scale
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 font-sans">
+            <p className="text-xs sm:text-sm text-slate-600 font-sans">
               Live statistics from the CPCL procurement registry &amp; automated compliance engine
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-navy p-8 rounded-3xl border border-amber-accent/30 shadow-card hover:border-amber-accent hover:scale-[1.02] transition-all text-center group">
-              <span className="text-xs font-mono uppercase text-amber-accent font-semibold block mb-2">Tenders Published</span>
-              <div className="text-4xl sm:text-5xl font-bold text-white font-mono my-2">
+            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-hairline shadow-subtle hover:shadow-elevated hover:-translate-y-1 transition-all text-center group relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-amber-accent" />
+              <div className="mb-4 flex justify-center text-amber-600 opacity-80 group-hover:opacity-100 transition-opacity"><FileSearch className="w-6 h-6" /></div>
+              <span className="text-xs font-mono uppercase text-navy font-semibold block mb-2">Tenders Published</span>
+              <div className="text-4xl sm:text-5xl font-bold text-amber-600 font-mono my-2">
                 <NumberTicker value={142} />
               </div>
-              <p className="text-xs text-slate-400">Active GeM &amp; PSU solicitations</p>
+              <div className="inline-flex items-center gap-1 mt-2 text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                <TrendingUp className="w-3 h-3" /> 12% this month
+              </div>
             </div>
 
-            <div className="bg-navy p-8 rounded-3xl border border-amber-accent/30 shadow-card hover:border-amber-accent hover:scale-[1.02] transition-all text-center group">
-              <span className="text-xs font-mono uppercase text-amber-accent font-semibold block mb-2">Active Bids Processed</span>
-              <div className="text-4xl sm:text-5xl font-bold text-amber-accent font-mono my-2">
+            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-hairline shadow-subtle hover:shadow-elevated hover:-translate-y-1 transition-all text-center group relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-teal-500" />
+              <div className="mb-4 flex justify-center text-teal-600 opacity-80 group-hover:opacity-100 transition-opacity"><FileCheck className="w-6 h-6" /></div>
+              <span className="text-xs font-mono uppercase text-navy font-semibold block mb-2">Active Bids Processed</span>
+              <div className="text-4xl sm:text-5xl font-bold text-amber-600 font-mono my-2">
                 <NumberTicker value={1280} />
               </div>
-              <p className="text-xs text-slate-400">Contractor proposals evaluated</p>
+              <div className="inline-flex items-center gap-1 mt-2 text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                 <TrendingUp className="w-3 h-3" /> 24% this quarter
+              </div>
             </div>
 
-            <div className="bg-navy p-8 rounded-3xl border border-amber-accent/30 shadow-card hover:border-amber-accent hover:scale-[1.02] transition-all text-center group">
-              <span className="text-xs font-mono uppercase text-amber-accent font-semibold block mb-2">Avg. Verification Speed</span>
-              <div className="text-4xl sm:text-5xl font-bold text-verified font-mono my-2">&lt; 45s</div>
-              <p className="text-xs text-slate-400">OCR &amp; AI cross-validation latency</p>
+            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-hairline shadow-subtle hover:shadow-elevated hover:-translate-y-1 transition-all text-center group relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-indigo-400" />
+              <div className="mb-4 flex justify-center text-indigo-600 opacity-80 group-hover:opacity-100 transition-opacity"><Activity className="w-6 h-6" /></div>
+              <span className="text-xs font-mono uppercase text-navy font-semibold block mb-2">Avg. Verification Speed</span>
+              <div className="text-4xl sm:text-5xl font-bold text-teal-600 font-mono my-2">&lt; 45s</div>
+              <p className="text-xs text-slate-500 mt-2">OCR &amp; AI cross-validation latency</p>
             </div>
 
-            <div className="bg-navy p-8 rounded-3xl border border-amber-accent/30 shadow-card hover:border-amber-accent hover:scale-[1.02] transition-all text-center group">
-              <span className="text-xs font-mono uppercase text-amber-accent font-semibold block mb-2">₹ Value Processed</span>
-              <div className="text-4xl sm:text-5xl font-bold text-white font-mono my-2">
+            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-hairline shadow-subtle hover:shadow-elevated hover:-translate-y-1 transition-all text-center group relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-teal-500" />
+              <div className="mb-4 flex justify-center text-teal-600 opacity-80 group-hover:opacity-100 transition-opacity"><Building2 className="w-6 h-6" /></div>
+              <span className="text-xs font-mono uppercase text-navy font-semibold block mb-2">₹ Value Processed</span>
+              <div className="text-4xl sm:text-5xl font-bold text-navy font-mono my-2">
                 ₹<NumberTicker value={850} suffix=" Cr" />
               </div>
-              <p className="text-xs text-slate-400">Procurement value screened</p>
+              <p className="text-xs text-slate-500 mt-2">Procurement value screened</p>
             </div>
+          </div>
+
+          <div className="bg-white border border-hairline rounded-2xl p-4 flex items-center justify-center gap-3 w-full max-w-4xl mx-auto shadow-subtle">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+            <span className="font-mono text-xs sm:text-sm text-slate-600">
+              Verification speed improved <span className="text-emerald-600 font-bold">18%</span> this quarter via updated OCR engine models.
+            </span>
           </div>
         </div>
       </section>
 
       {/* Panel 3: Verification Pipeline */}
-      <section id="panel-pipeline" className="snap-panel relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-16 border-b border-hairline">
+      <section id="panel-pipeline" className="snap-start min-h-screen relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-24 border-b border-hairline">
         <AnimatedBeam />
       </section>
 
       {/* Panel 4: Integrated Government Sources */}
-      <section id="panel-sources" className="snap-panel relative bg-navy flex flex-col justify-center px-4 sm:px-8 py-16">
+      <section id="panel-sources" className="snap-start min-h-screen relative bg-navy flex flex-col justify-center px-4 sm:px-8 py-24">
         <OrbitingCircles />
       </section>
 
       {/* Panel 5: Active Solicitations Carousel */}
-      <section id="panel-tenders" className="snap-panel relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-16 max-w-7xl mx-auto w-full">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
+      <section id="panel-tenders" className="snap-start min-h-screen relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-24 max-w-7xl mx-auto w-full">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 gap-4">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest font-semibold text-amber-accent block mb-1">
               Active Tenders Open for Bidding
@@ -255,12 +293,15 @@ export const Home: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredTenders.slice(0, 4).map((tender) => (
-            <div key={tender.id} className="bg-white rounded-3xl border border-hairline p-6 sm:p-7 shadow-subtle hover:shadow-card hover:border-amber-accent/60 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden">
-              {/* Subtle top accent line */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-accent/20 via-amber-accent to-amber-accent/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+          {filteredTenders.slice(0, 4).map((tender) => {
+             const isChem = tender.category.toLowerCase().includes('chem');
+             const accentColor = isChem ? 'bg-amber-accent' : 'bg-teal-600';
+             return (
+            <div key={tender.id} className="bg-white rounded-3xl border border-hairline p-6 sm:p-7 shadow-subtle hover:shadow-elevated hover:-translate-y-1 transition-all duration-300 flex flex-col group relative overflow-hidden">
+              {/* Dynamic Left Accent Line */}
+              <div className={`absolute top-0 left-0 bottom-0 w-1.5 ${accentColor}`} />
 
-              <div>
+              <div className="flex-grow">
                 <div className="flex items-center justify-between mb-3.5">
                   <span className="font-mono text-xs font-bold text-navy px-3 py-1 bg-paper rounded-full border border-hairline">
                     {tender.tender_number}
@@ -269,7 +310,7 @@ export const Home: React.FC = () => {
                     {tender.status}
                   </Badge>
                 </div>
-                <h3 className="font-display text-lg sm:text-xl font-bold text-ink mb-2 group-hover:text-amber-accent transition-colors leading-snug">
+                <h3 className="font-display text-lg sm:text-xl font-bold text-ink mb-2 group-hover:text-navy-light transition-colors leading-snug">
                   {tender.title}
                 </h3>
                 <p className="text-xs text-slate-600 line-clamp-2 mb-4 leading-relaxed font-sans">
@@ -277,7 +318,7 @@ export const Home: React.FC = () => {
                 </p>
 
                 {/* Statutory Badges Row */}
-                <div className="flex flex-wrap gap-1.5 mb-4">
+                <div className="flex flex-wrap gap-1.5 mb-6">
                   <Badge variant="class_i_mii" size="sm">
                     Class-I Local ({tender.min_make_in_india_pct}% MII)
                   </Badge>
@@ -292,7 +333,8 @@ export const Home: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-hairline flex items-center justify-between">
+              {/* Fixed Bottom Row */}
+              <div className="pt-4 border-t border-hairline flex items-center justify-between mt-auto">
                 <div>
                   <span className="text-[10px] font-mono text-slate-400 block uppercase font-semibold">Estimated Value</span>
                   <span className="font-mono text-base font-bold text-navy">{formatINR(tender.estimated_value)}</span>
@@ -302,7 +344,7 @@ export const Home: React.FC = () => {
                 </Button>
               </div>
             </div>
-          ))}
+          )})}
         </div>
       </section>
 

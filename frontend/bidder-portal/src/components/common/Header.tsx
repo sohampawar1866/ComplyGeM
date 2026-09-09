@@ -60,112 +60,117 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Tier 2: Main CPCL & GeM Identity and Navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between">
-        {/* Brand Logos */}
-        <Link to="/" className="flex items-center gap-3 group focus:outline-none">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/assets/logos/cpcl-logo.png"
-              alt="CPCL Logo"
-              className="h-9 sm:h-11 w-auto object-contain"
-            />
-            <div className="h-6 sm:h-7 w-[1px] bg-slate-300" />
-            <img
-              src="/assets/logos/gem-logo.svg"
-              alt="Government e-Marketplace GeM"
-              className="h-7 sm:h-9 w-auto object-contain"
-            />
-          </div>
-          <div className="flex flex-col ml-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-lg sm:text-2xl font-black tracking-tight text-cpcl-navy-dark leading-none">
-                Comply<span className="text-cpcl-red">GeM</span>
-              </span>
-              <Badge variant="class_i_mii" size="sm" className="hidden lg:inline-flex">
-                CPCL Manali
-              </Badge>
+      {/* Tier 2: Main Identity and 3-Part Navigation */}
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+        
+        {/* Part 1 (Far Left): Brand Logos & Title */}
+        <div className="flex items-center justify-start shrink-0">
+          <Link to="/" className="flex items-center gap-3 group focus:outline-none">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/assets/logos/cpcl-logo.png"
+                alt="CPCL Logo"
+                className="h-9 sm:h-11 w-auto object-contain"
+              />
+              <div className="h-6 sm:h-7 w-[1px] bg-slate-300" />
+              <img
+                src="/assets/logos/gem-logo.svg"
+                alt="Government e-Marketplace GeM"
+                className="h-7 sm:h-9 w-auto object-contain"
+              />
             </div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mt-0.5 truncate max-w-[150px] xs:max-w-[220px] sm:max-w-none">
-              Bidder &amp; Contractor Portal
-            </span>
-          </div>
-        </Link>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1 lg:gap-2">
-          <Link
-            to="/"
-            className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-              isActive('/')
-                ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-            }`}
-          >
-            Overview
-          </Link>
-          {isAuthenticated && (
-            <Link
-              to="/dashboard"
-              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-                isActive('/dashboard')
-                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-              }`}
-            >
-              Dashboard
-            </Link>
-          )}
-          <Link
-            to="/tenders"
-            className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-              isActive('/tenders')
-                ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-            }`}
-          >
-            Active Tenders
-          </Link>
-          {isAuthenticated && (
-            <Link
-              to="/my-bids"
-              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
-                isActive('/my-bids')
-                  ? 'bg-slate-100 text-cpcl-navy font-semibold'
-                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-              }`}
-            >
-              My Submissions
-            </Link>
-          )}
-          {isAuthenticated && (
-            <Link
-              to="/subscription"
-              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors flex items-center gap-1.5 ${
-                isActive('/subscription')
-                  ? 'bg-cpcl-navy text-white font-semibold shadow-sm'
-                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
-              }`}
-            >
-              <span>Subscription</span>
-              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded bg-emerald-500 text-slate-950 uppercase">
-                PRO
+            <div className="flex flex-col ml-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-lg sm:text-2xl font-black tracking-tight text-cpcl-navy-dark leading-none">
+                  Comply<span className="text-cpcl-red">GeM</span>
+                </span>
+                <Badge variant="class_i_mii" size="sm" className="hidden lg:inline-flex">
+                  CPCL Manali
+                </Badge>
+              </div>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mt-0.5 truncate max-w-[150px] xs:max-w-[220px] sm:max-w-none">
+                Bidder &amp; Contractor Portal
               </span>
-            </Link>
-          )}
-        </nav>
+            </div>
+          </Link>
+        </div>
 
-        {/* User / Action Area */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* Part 2 (Center): Centered Navigation Buttons with Significant Spacing Buffer */}
+        <div className="flex-1 hidden lg:flex items-center justify-center px-4 xl:px-12">
+          <nav className="flex items-center justify-center gap-1.5 xl:gap-2.5">
+            <Link
+              to="/"
+              className={`h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                isActive('/')
+                  ? 'bg-slate-100 text-cpcl-navy shadow-sm border border-slate-200'
+                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50 border border-transparent'
+              }`}
+            >
+              Overview
+            </Link>
+            {isAuthenticated && (
+              <Link
+                to="/dashboard"
+                className={`h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                  isActive('/dashboard')
+                    ? 'bg-slate-100 text-cpcl-navy shadow-sm border border-slate-200'
+                    : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50 border border-transparent'
+                }`}
+              >
+                Dashboard
+              </Link>
+            )}
+            <Link
+              to="/tenders"
+              className={`h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                isActive('/tenders')
+                  ? 'bg-slate-100 text-cpcl-navy shadow-sm border border-slate-200'
+                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50 border border-transparent'
+              }`}
+            >
+              Active Tenders
+            </Link>
+            {isAuthenticated && (
+              <Link
+                to="/my-bids"
+                className={`h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                  isActive('/my-bids')
+                    ? 'bg-slate-100 text-cpcl-navy shadow-sm border border-slate-200'
+                    : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50 border border-transparent'
+                }`}
+              >
+                My Submissions
+              </Link>
+            )}
+            {isAuthenticated && (
+              <Link
+                to="/subscription"
+                className={`h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all ${
+                  isActive('/subscription')
+                    ? 'bg-cpcl-navy text-white shadow-sm ring-1 ring-amber-500/50'
+                    : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50 border border-transparent'
+                }`}
+              >
+                <span>Subscription</span>
+                <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-500 text-slate-950 uppercase leading-none">
+                  PRO
+                </span>
+              </Link>
+            )}
+          </nav>
+        </div>
+
+        {/* Part 3 (Far Right): Strict User Profile & Sign Out Button */}
+        <div className="hidden md:flex items-center justify-end shrink-0 gap-2.5">
           {isAuthenticated && user ? (
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
-                <div className="w-6 h-6 rounded-full bg-cpcl-navy text-white flex items-center justify-center font-bold text-xs">
+              <div className="h-9 flex items-center gap-2 bg-slate-100 px-3 rounded-full border border-slate-200 shadow-sm">
+                <div className="w-6 h-6 rounded-full bg-cpcl-navy text-white flex items-center justify-center font-bold text-[11px]">
                   {displayInitial}
                 </div>
-                <div className="text-left text-xs max-w-[160px] truncate">
-                  <p className="font-semibold text-cpcl-navy leading-none truncate">{displayName}</p>
-                  <p className="text-[10px] text-slate-500 font-mono mt-0.5 truncate">{user.email || 'Authenticated'}</p>
+                <div className="text-left text-xs whitespace-nowrap">
+                  <p className="font-bold text-cpcl-navy leading-none truncate max-w-[120px]">{displayName}</p>
+                  <p className="text-[9px] text-slate-500 font-mono mt-0.5 leading-none">Authenticated</p>
                 </div>
               </div>
               <button
@@ -174,7 +179,7 @@ export const Header: React.FC = () => {
                   navigate('/')
                 }}
                 title="Sign Out"
-                className="p-1.5 text-slate-400 hover:text-[#de2d26] rounded-full hover:bg-red-50 transition-colors"
+                className="p-2 text-slate-400 hover:text-red-600 rounded-full hover:bg-red-50 transition-colors"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -184,6 +189,7 @@ export const Header: React.FC = () => {
               size="sm"
               variant="primary"
               onClick={() => navigate('/auth')}
+              className="h-9"
             >
               Bidder Sign In
             </Button>
@@ -191,7 +197,7 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Mobile Hamburger Toggle */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 text-slate-700 rounded-full hover:bg-slate-100 focus:outline-none"
@@ -203,7 +209,7 @@ export const Header: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg absolute w-full">
           <div className="flex flex-col space-y-1">
             <Link
               to="/"

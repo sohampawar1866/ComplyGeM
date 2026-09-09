@@ -43,16 +43,16 @@ export const Badge: React.FC<BadgeProps> = ({
       dot: 'bg-sky-500 animate-pulse',
     },
     msme: {
-      bg: 'bg-indigo-50 text-indigo-900 border-indigo-200',
+      bg: 'bg-indigo-100 text-indigo-900 border-indigo-300',
       dot: 'bg-indigo-600',
     },
     class_i_mii: {
-      bg: 'bg-red-50 text-[#de2d26] border-red-200/80 font-semibold',
-      dot: 'bg-[#de2d26]',
+      bg: 'bg-amber-100 text-amber-900 border-amber-300 font-semibold',
+      dot: 'bg-amber-600',
     },
     land_border: {
-      bg: 'bg-teal-50 text-teal-900 border-teal-200',
-      dot: 'bg-teal-600',
+      bg: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+      dot: 'bg-emerald-600',
     },
     neutral: {
       bg: 'bg-slate-100 text-slate-700 border-slate-200',

@@ -21,28 +21,28 @@ export const AnimatedBeam: React.FC = () => {
     }, []);
 
     const steps = [
-        { label: "Document Upload", desc: "PDF/Scan Upload", stage: "Stage 01", icon: <FileText className="w-6 h-6" /> },
-        { label: "OCR Engine", desc: "Layout & Text Parsing", stage: "Stage 02", icon: <Cpu className="w-6 h-6" /> },
-        { label: "AI Cross-Check", desc: "LLM Discrepancy Matrix", stage: "Stage 03", icon: <ShieldCheck className="w-6 h-6" /> },
-        { label: "Gov Records", desc: "GSTN/PAN Live Lookup", stage: "Stage 04", icon: <Database className="w-6 h-6" /> },
-        { label: "Compliance Score", desc: "3-Section Scorecard", stage: "Stage 05", icon: <Award className="w-6 h-6" /> },
+        { label: "Document Ingestion", desc: "Digital Dossier Ingestion", stage: "Stage 01", icon: <FileText className="w-5 h-5 sm:w-6 sm:h-6" /> },
+        { label: "Statutory Digitization", desc: "Automated Certificate Parsing", stage: "Stage 02", icon: <Cpu className="w-5 h-5 sm:w-6 sm:h-6" /> },
+        { label: "Compliance Validation", desc: "Statutory Integrity Matrix", stage: "Stage 03", icon: <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" /> },
+        { label: "Registry Verification", desc: "GSTN/PAN/Udyam Live Lookup", stage: "Stage 04", icon: <Database className="w-5 h-5 sm:w-6 sm:h-6" /> },
+        { label: "Eligibility Score", desc: "Statutory Compliance Scorecard", stage: "Stage 05", icon: <Award className="w-5 h-5 sm:w-6 sm:h-6" /> },
     ];
 
     return (
-        <div ref={containerRef} className="w-full max-w-6xl mx-auto p-8 sm:p-12 rounded-3xl bg-navy-deep text-paper border border-amber-accent/30 shadow-elevated relative overflow-hidden">
+        <div ref={containerRef} className="w-full max-w-6xl mx-auto p-6 sm:p-8 lg:p-10 rounded-3xl bg-navy-deep text-paper border border-amber-accent/30 shadow-elevated relative overflow-hidden">
             {/* Subtle ambient glows */}
             <div className="absolute -top-24 -right-24 w-96 h-96 bg-amber-accent/15 rounded-full blur-[100px] pointer-events-none" />
             <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-teal-500/10 rounded-full blur-[100px] pointer-events-none" />
 
-            <div className="text-center mb-16 space-y-3 relative z-10">
+            <div className="text-center mb-8 sm:mb-10 space-y-2 relative z-10">
                 <span className="font-mono text-xs uppercase tracking-widest text-amber-accent font-semibold px-4 py-1.5 bg-navy/90 rounded-full border border-amber-accent/30 shadow-sm">
-                    Automated Processing Pipeline
+                    Automated Statutory Pipeline
                 </span>
-                <h3 className="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight">
-                    End-to-End Verification
+                <h3 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight">
+                    End-to-End Statutory Verification
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto font-sans leading-relaxed">
-                    How ComplyGeM transforms raw contractor PDF submissions into deterministic compliance scorecards in under 45 seconds.
+                    How ComplyGeM transforms vendor document submissions into deterministic compliance scorecards in under 45 seconds.
                 </p>
             </div>
 
@@ -105,21 +105,21 @@ export const AnimatedBeam: React.FC = () => {
             </div>
 
             {/* Prominent Bottom Features Row */}
-            <div className="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
-                <div className="flex flex-col items-center gap-2">
-                    <div className="p-2 bg-white/5 rounded-full text-slate-300"><ScanLine className="w-5 h-5" /></div>
-                    <span className="text-sm font-semibold text-white">Real-time Layout Analysis</span>
-                    <p className="text-xs text-slate-400 font-mono">Pixel-perfect OCR extraction</p>
+            <div className="mt-8 pt-6 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                <div className="flex flex-col items-center gap-1.5">
+                    <div className="p-2 bg-white/5 rounded-full text-slate-300"><ScanLine className="w-4 h-4 sm:w-5 sm:h-5" /></div>
+                    <span className="text-xs sm:text-sm font-semibold text-white">Statutory Document Ingestion</span>
+                    <p className="text-[11px] text-slate-400 font-mono">High-fidelity certificate parsing</p>
                 </div>
-                <div className="flex flex-col items-center gap-2">
-                    <div className="p-2 bg-white/5 rounded-full text-slate-300"><BrainCircuit className="w-5 h-5" /></div>
-                    <span className="text-sm font-semibold text-white">LLM Discrepancy Matrix</span>
-                    <p className="text-xs text-slate-400 font-mono">Cross-validation of fields</p>
+                <div className="flex flex-col items-center gap-1.5">
+                    <div className="p-2 bg-white/5 rounded-full text-slate-300"><BrainCircuit className="w-4 h-4 sm:w-5 sm:h-5" /></div>
+                    <span className="text-xs sm:text-sm font-semibold text-white">Statutory Integrity Matrix</span>
+                    <p className="text-[11px] text-slate-400 font-mono">Cross-registry field validation</p>
                 </div>
-                <div className="flex flex-col items-center gap-2">
-                    <div className="p-2 bg-white/5 rounded-full text-slate-300"><Wand2 className="w-5 h-5" /></div>
-                    <span className="text-sm font-semibold text-white">Zero Manual Entry</span>
-                    <p className="text-xs text-slate-400 font-mono">End-to-end automation</p>
+                <div className="flex flex-col items-center gap-1.5">
+                    <div className="p-2 bg-white/5 rounded-full text-slate-300"><Wand2 className="w-4 h-4 sm:w-5 sm:h-5" /></div>
+                    <span className="text-xs sm:text-sm font-semibold text-white">Zero Manual Rekeying</span>
+                    <p className="text-[11px] text-slate-400 font-mono">End-to-end verification</p>
                 </div>
             </div>
         </div>

@@ -6,7 +6,6 @@ import { apiClient } from '../api/client';
 import { Bid } from '../api/types';
 import { NumberTicker } from '../components/magicui/NumberTicker';
 import { CircularProgressBar } from '../components/magicui/CircularProgressBar';
-import { ScrollProgressRail } from '../components/common/ScrollProgressRail';
 
 interface DashboardStats {
   totalSubmitted: number;
@@ -27,13 +26,6 @@ export const BidderDashboard: React.FC = () => {
   const [allBids, setAllBids] = useState<Bid[]>([]);
   const [recentBids, setRecentBids] = useState<Bid[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    document.documentElement.classList.add('home-snap');
-    return () => {
-      document.documentElement.classList.remove('home-snap');
-    };
-  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -91,18 +83,12 @@ export const BidderDashboard: React.FC = () => {
   const totalShortlisted = stats?.shortlisted ?? allBids.filter((b) => b.status === 'QUALIFIED' || b.status === 'SHORTLISTED').length;
   const totalUnderReview = stats?.rejected ?? allBids.filter((b) => b.status === 'UNDER_REVIEW' || b.status === 'SUBMITTED').length;
 
-  const railPanels = [
-    { id: 'dash-panel-overview', label: 'Supplier Cockpit & Rating' },
-    { id: 'dash-panel-vault', label: 'Vault & Applications' },
-  ];
-
   return (
     <div className="min-h-screen bg-paper text-ink px-4 py-8 relative">
-      <ScrollProgressRail panels={railPanels} />
-      <div className="max-w-6xl mx-auto space-y-12">
+      <div className="max-w-6xl mx-auto space-y-8">
 
         {/* Part 1: Welcome Header, Stats Row & Compliance Snapshot */}
-        <section id="dash-panel-overview" className="snap-start min-h-[90vh] flex flex-col justify-center space-y-6 pt-4 border-b border-hairline pb-12">
+        <section id="dash-panel-overview" className="flex flex-col space-y-6 pt-2 border-b border-hairline pb-8">
           {/* Welcome Header */}
           <div className="bg-navy text-paper p-8 rounded-3xl border border-white/10 shadow-elevated flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
@@ -179,10 +165,10 @@ export const BidderDashboard: React.FC = () => {
             <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl border border-hairline shadow-card flex flex-col justify-between">
               <div>
                 <span className="font-mono text-xs uppercase tracking-widest text-amber-accent font-semibold block mb-2">
-                  Field-Level AI Confidence Chips
+                  Statutory Verification Status
                 </span>
                 <h3 className="font-display text-lg font-bold text-ink mb-4">
-                  Explainable Cross-Verification Scores
+                  Official Registry Cross-Verification
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -206,7 +192,7 @@ export const BidderDashboard: React.FC = () => {
         </section>
 
         {/* Part 2: Document Vault Health & Recent Applications */}
-        <section id="dash-panel-vault" className="snap-start min-h-[90vh] flex flex-col justify-center space-y-8 py-6">
+        <section id="dash-panel-vault" className="flex flex-col space-y-6 pt-2">
           {/* Document Vault Health Grid */}
           <div className="bg-white rounded-3xl border border-hairline p-6 sm:p-8 shadow-card">
             <div className="flex items-center justify-between mb-6 pb-3 border-b border-hairline">
@@ -274,7 +260,7 @@ export const BidderDashboard: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <p className="text-sm font-semibold text-slate-900 group-hover:text-amber-accent transition-colors truncate">{bid.tender_title || 'Tender Application'}</p>
                           <span className="font-mono text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shrink-0">
-                            98% AI Match
+                            {bid.compliance_score ? `${bid.compliance_score}% Match` : 'Verified Fit'}
                           </span>
                         </div>
                         <p className="text-xs text-slate-500 font-mono mt-0.5">{bid.tender_number} &bull; Ref: {bid.id}</p>

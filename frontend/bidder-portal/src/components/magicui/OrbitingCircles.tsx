@@ -15,22 +15,22 @@ export const OrbitingCircles: React.FC = () => {
     ];
 
     return (
-        <div className="relative flex h-[600px] w-full max-w-5xl mx-auto flex-col items-center justify-between overflow-hidden rounded-3xl bg-navy-deep p-8 shadow-elevated border border-amber-accent/30 text-paper">
+        <div className="relative flex min-h-[480px] max-h-[560px] h-auto lg:h-[520px] w-full max-w-5xl mx-auto flex-col items-center justify-between overflow-hidden rounded-3xl bg-navy-deep p-4 sm:p-8 shadow-elevated border border-amber-accent/30 text-paper">
             {/* Header Content */}
-            <div className="relative z-20 text-center space-y-3 pointer-events-none mb-6 mt-4">
+            <div className="relative z-20 text-center space-y-2 pointer-events-none mb-2 mt-2">
                 <span className="font-mono text-xs uppercase tracking-widest text-amber-accent font-semibold px-4 py-1.5 bg-navy/90 rounded-full border border-amber-accent/40 shadow-sm">
                     Sovereign Registry Integrations
                 </span>
-                <h3 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight pt-2">
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight pt-1">
                     Integrated Government Data Sources
                 </h3>
-                <p className="text-sm text-slate-300 max-w-lg mx-auto font-sans leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto font-sans leading-relaxed">
                     Automated API cross-validation against official national registries for GSTN, PAN, MSME Udyam, EPFO, ESIC, and DigiLocker.
                 </p>
             </div>
 
             {/* Orbiting Ring Stage */}
-            <div className="relative flex-1 w-full flex items-center justify-center min-h-[350px]">
+            <div className="relative flex-1 w-full flex items-center justify-center min-h-[300px] sm:min-h-[340px] scale-[0.75] xs:scale-[0.85] sm:scale-100 origin-center">
                 {/* Background Dash Pulses (Inward data flow representation) */}
                 <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-40">
                     <defs>

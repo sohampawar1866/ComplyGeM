@@ -20,6 +20,8 @@ import { EscalateModal } from '../components/vigilance/EscalateModal'
 import { ShowCauseNoticeModal } from '../components/vigilance/ShowCauseNoticeModal'
 import { FinalDecreeModal } from '../components/vigilance/FinalDecreeModal'
 
+import { apiClient } from '../api/client'
+
 export const VigilanceConsole: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'ESCALATIONS' | 'SHOW_CAUSE' | 'DEBARMENTS' | 'AUDIT'>('ESCALATIONS')
   const [escalations, setEscalations] = useState<any[]>([])
@@ -35,16 +37,12 @@ export const VigilanceConsole: React.FC = () => {
   const fetchData = async () => {
     setLoading(true)
     try {
-      const [escRes, debRes] = await Promise.all([
-        fetch('http://localhost:8000/api/v1/vigilance/escalations', { credentials: 'include' }),
-        fetch('http://localhost:8000/api/v1/vigilance/debarments', { credentials: 'include' }),
+      const [escData, debData] = await Promise.all([
+        apiClient.getEscalations(),
+        apiClient.getDebarments(),
       ])
-
-      const escData = await escRes.json()
-      const debData = await debRes.json()
-
-      if (escData.success) setEscalations(escData.data || [])
-      if (debData.success) setDebarments(debData.data || [])
+      setEscalations(escData || [])
+      setDebarments(debData || [])
     } catch (err) {
       console.error('Failed to fetch vigilance data:', err)
     } finally {

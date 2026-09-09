@@ -71,7 +71,7 @@ export const SubscriptionConsole: React.FC = () => {
                 tier,
                 billingCycle
               })
-              showToast(`🎉 Congratulations! Upgraded to ${tier} Tier successfully!`)
+              showToast(`Upgraded to ${tier} Tier successfully.`)
             } catch (err: any) {
               showToast(`Payment verification failed: ${err.message}`)
             }
@@ -82,17 +82,17 @@ export const SubscriptionConsole: React.FC = () => {
             contact: user?.phone || ''
           },
           theme: {
-            color: '#1b365d'
+            color: '#001428' // CPCL Navy
           }
         }
-        const rzp = new window.Razorpay(options)
-        rzp.open()
+        const razorpayInstance = new window.Razorpay(options)
+        razorpayInstance.open()
       } else {
-        // Fallback: Open Demo Simulator Modal
+        // Fallback: Open demo confirmation modal
         setDemoModalTier(tier)
       }
     } catch (err: any) {
-      console.warn('Backend order error or test mode, opening demo checkout simulator:', err)
+      console.warn('Subscription upgrade flow falling back to demo modal:', err)
       setDemoModalTier(tier)
     } finally {
       setIsProcessing(false)
@@ -105,7 +105,7 @@ export const SubscriptionConsole: React.FC = () => {
     try {
       const success = await mockUpgradePlan(demoModalTier, billingCycle)
       if (success) {
-        showToast(`🎉 Demo Payment Success! Tier upgraded to ${demoModalTier}`)
+        showToast(`Demo payment confirmed. Tier upgraded to ${demoModalTier}.`)
         setDemoModalTier(null)
       } else {
         showToast('Payment simulator failed.')
@@ -245,7 +245,7 @@ export const SubscriptionConsole: React.FC = () => {
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <h2 className="text-2xl font-black text-cpcl-navy">Flexible Plans for Every Contractor</h2>
             <p className="text-sm text-slate-500">
-              Scale your bidding velocity, gain full AI OCR document extraction, and accelerate tender evaluations.
+              Scale your bidding velocity, gain full statutory document digitization, and accelerate tender evaluations.
             </p>
 
             {/* Monthly vs Annual Billing Toggle */}
@@ -374,7 +374,7 @@ export const SubscriptionConsole: React.FC = () => {
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span><strong>Full AI OCR</strong> Document Extraction</span>
+                    <span><strong>Statutory Document Digitization</strong> &amp; Parsing</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-emerald-600 shrink-0" />

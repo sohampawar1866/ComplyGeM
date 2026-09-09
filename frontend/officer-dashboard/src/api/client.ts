@@ -454,4 +454,13 @@ export const apiClient = {
     const res = await api.get(`/gov/${type}/${identifier}`)
     return res.data?.data || null
   },
+
+  async setOfficerPassword(data: { password: string; confirmPassword: string; token?: string }): Promise<{ success: boolean; message: string }> {
+    try {
+      const res = await api.post('/auth/officer/set-password', data)
+      return { success: true, message: res.data?.message || 'Password set successfully.' }
+    } catch (err: any) {
+      return { success: false, message: err?.response?.data?.message || 'Failed to set password.' }
+    }
+  },
 }

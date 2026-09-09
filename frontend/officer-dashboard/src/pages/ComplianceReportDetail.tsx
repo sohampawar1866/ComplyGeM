@@ -494,7 +494,7 @@ export const ComplianceReportDetail: React.FC = () => {
                         </Badge>
                       </div>
                       <p className="font-bold text-sm text-slate-800 font-mono truncate">{reg.identifier}</p>
-                      <p className="text-xs text-slate-500 font-mono truncate" dangerouslySetInnerHTML={{ __html: reg.details }} />
+                      <p className="text-xs text-slate-500 font-mono truncate">{reg.details.replace(/&bull;/g, ' • ')}</p>
                     </div>
                   ))}
                 </div>

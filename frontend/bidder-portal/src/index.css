@@ -7,8 +7,10 @@
     @apply border-hairline;
   }
   
-  html.home-snap {
-    scroll-snap-type: y mandatory;
+  @media (min-width: 1024px) {
+    html.home-snap {
+      scroll-snap-type: y mandatory;
+    }
   }
   
   html,

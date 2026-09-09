@@ -21,17 +21,17 @@ export const ColorBlock: React.FC<ColorBlockProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    white: 'bg-white border border-slate-200/90 shadow-subtle',
+    white: 'bg-white border border-slate-200 shadow-subtle',
     slate: 'bg-slate-50/80 border border-slate-200 shadow-subtle',
-    'navy-tint': 'bg-[#f0f5fa] border border-blue-100 shadow-subtle',
-    bordered: 'bg-transparent border-2 border-slate-200',
+    'navy-tint': 'bg-slate-50 border border-slate-200 shadow-subtle',
+    bordered: 'bg-transparent border border-slate-300',
   }
 
   const accentBars = {
     none: '',
-    navy: 'border-l-4 border-l-cpcl-navy',
-    red: 'border-l-4 border-l-cpcl-red',
-    saffron: 'border-l-4 border-l-cpcl-saffron',
+    navy: 'border-slate-300',
+    red: 'border-rose-200 bg-rose-50/20',
+    saffron: 'border-amber-200 bg-amber-50/20',
   }
 
   return (

@@ -364,11 +364,11 @@ export const BidStatus: React.FC = () => {
               </div>
             </div>
 
-            {/* AI Summary Assessment */}
+            {/* Statutory Summary Assessment */}
             {(selectedReport as any).ai_summary && (
               <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-2xl text-xs space-y-1">
                 <span className="font-mono uppercase text-blue-700 font-semibold block text-[10px]">
-                  AI Multi-Agent Evaluation Summary
+                  Statutory Eligibility Assessment Summary
                 </span>
                 <p className="text-blue-900 leading-relaxed">
                   {(selectedReport as any).ai_summary}
@@ -402,8 +402,8 @@ export const BidStatus: React.FC = () => {
                           <span className="font-semibold text-slate-800">{String(disc.declared)}</span>
                         </div>
                         <div>
-                          <span className="text-slate-400 block">Extracted / Requirement:</span>
-                          <span className="font-semibold text-cpcl-red">{String(disc.extracted_ocr)}</span>
+                          <span className="text-slate-400 block">Extracted Statutory Value:</span>
+                          <span className="font-semibold text-cpcl-red">{String(disc.extracted_ocr || (disc as any).extracted_value || (disc as any).extracted || '')}</span>
                         </div>
                       </div>
                     </div>

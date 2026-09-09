@@ -5,7 +5,6 @@ import { Bid, Tender, AuditLog } from '../api/types';
 import { formatINR } from '../lib/utils';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
-import { ScrollProgressRail } from '../components/common/ScrollProgressRail';
 import { NumberTicker } from '../components/magicui/NumberTicker';
 import { CircularProgressBar } from '../components/magicui/CircularProgressBar';
 import { ScoreHistogramChart } from '../components/charts/ScoreHistogramChart';
@@ -148,13 +147,10 @@ export const OfficerDashboard: React.FC = () => {
   ];
 
   return (
-    <div className="snap-container min-h-screen bg-paper text-ink selection:bg-navy selection:text-paper relative">
-      <ScrollProgressRail panels={panels} />
-
+    <div className="min-h-screen bg-cpcl-surface text-ink selection:bg-cpcl-navy selection:text-white relative pb-16">
       {/* Panel 1: Header & KPI Overview */}
-      <section id="panel-kpi" className="snap-panel min-h-screen flex flex-col justify-start px-4 sm:px-8 pt-20 pb-12 max-w-7xl mx-auto w-full space-y-8">
+      <section id="panel-kpi" className="px-4 sm:px-8 pt-8 max-w-7xl mx-auto w-full space-y-8">
         <div className="bg-[#001428] text-paper rounded-3xl p-8 sm:p-10 shadow-elevated border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10">
             <span className="font-mono text-xs uppercase tracking-widest text-amber-accent font-semibold block mb-2">
               Procurement &amp; Contracts Directorate &bull; Official Cockpit
@@ -230,9 +226,9 @@ export const OfficerDashboard: React.FC = () => {
       </section>
 
       {/* Panel 2: Priority Bid Inspection Queue */}
-      <section id="panel-queue" className="snap-panel min-h-screen flex flex-col justify-start px-4 sm:px-8 pt-20 pb-12 max-w-7xl mx-auto w-full space-y-6">
+      <section id="panel-queue" className="px-4 sm:px-8 pt-8 max-w-7xl mx-auto w-full space-y-6">
         {/* Panel Header + Thin KPI Strip */}
-        <div className="bg-white rounded-3xl border border-hairline p-6 sm:p-8 shadow-card border-t-4 border-t-navy">
+        <div className="bg-white rounded-3xl border border-hairline p-6 sm:p-8 shadow-card">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-hairline">
             <div>
               <span className="font-mono text-xs uppercase tracking-widest text-amber-accent font-semibold block mb-1">
@@ -320,7 +316,7 @@ export const OfficerDashboard: React.FC = () => {
       </section>
 
       {/* Panel 3: AI Risk Insights & Statistical Views (Horizontal Snap Gallery) */}
-      <section id="panel-insights" className="snap-panel min-h-screen flex flex-col justify-start px-4 sm:px-8 pt-20 pb-12 max-w-7xl mx-auto w-full space-y-6">
+      <section id="panel-insights" className="px-4 sm:px-8 pt-8 max-w-7xl mx-auto w-full space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -381,8 +377,8 @@ export const OfficerDashboard: React.FC = () => {
       </section>
 
       {/* Panel 4: Supervisory Audit Trail & Activity Overview */}
-      <section id="panel-audit" className="snap-panel min-h-screen flex flex-col justify-start px-4 sm:px-8 pt-20 pb-12 max-w-7xl mx-auto w-full">
-        <div className="bg-white rounded-3xl border border-hairline p-6 sm:p-8 shadow-card border-t-4 border-t-amber-500">
+      <section id="panel-audit" className="px-4 sm:px-8 pt-8 max-w-7xl mx-auto w-full">
+        <div className="bg-white rounded-3xl border border-hairline p-6 sm:p-8 shadow-card">
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-hairline">
             <div className="flex items-center gap-2">
               <Activity className="w-5 h-5 text-navy" />

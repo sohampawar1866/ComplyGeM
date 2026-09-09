@@ -17,6 +17,9 @@ export const Header: React.FC = () => {
   const { user, isAuthenticated, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  const displayName = user?.name || user?.email?.split('@')[0] || 'Procurement Officer'
+  const displayInitial = (displayName.charAt(0) || 'O').toUpperCase()
+
   const isActive = (path: string) => {
     if (path === '/' && location.pathname === '/') return true
     if (path !== '/' && location.pathname.startsWith(path)) return true
@@ -91,13 +94,13 @@ export const Header: React.FC = () => {
 
         {/* Part 2 (Center): Centered Navigation Buttons with Significant Spacing Buffer */}
         {isAuthenticated && (
-          <div className="flex-1 hidden md:flex items-center justify-center px-6 lg:px-12">
-            <nav className="flex items-center justify-center gap-2 lg:gap-2.5">
+          <div className="flex-1 hidden lg:flex items-center justify-center px-4 xl:px-8">
+            <nav className="flex items-center justify-center gap-1.5 xl:gap-2">
               <Link
                 to="/"
-                className={`h-9 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                className={`h-9 px-3 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
                   isActive('/')
-                    ? 'bg-[#001428] text-white shadow-sm ring-1 ring-amber-500/50'
+                    ? 'bg-cpcl-navy text-white shadow-sm ring-1 ring-amber-500/50'
                     : 'text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 hover:text-cpcl-navy'
                 }`}
               >
@@ -105,9 +108,9 @@ export const Header: React.FC = () => {
               </Link>
               <Link
                 to="/tenders"
-                className={`h-9 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                className={`h-9 px-3 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
                   isActive('/tenders')
-                    ? 'bg-[#001428] text-white shadow-sm ring-1 ring-amber-500/50'
+                    ? 'bg-cpcl-navy text-white shadow-sm ring-1 ring-amber-500/50'
                     : 'text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 hover:text-cpcl-navy'
                 }`}
               >
@@ -115,9 +118,9 @@ export const Header: React.FC = () => {
               </Link>
               <Link
                 to="/logic"
-                className={`h-9 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                className={`h-9 px-3 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
                   isActive('/logic')
-                    ? 'bg-[#001428] text-white shadow-sm ring-1 ring-amber-500/50'
+                    ? 'bg-cpcl-navy text-white shadow-sm ring-1 ring-amber-500/50'
                     : 'text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 hover:text-cpcl-navy'
                 }`}
               >
@@ -125,7 +128,7 @@ export const Header: React.FC = () => {
               </Link>
               <Link
                 to="/vigilance"
-                className={`h-9 px-3 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all ${
+                className={`h-9 px-3 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all ${
                   isActive('/vigilance')
                     ? 'bg-red-900 text-white shadow-sm ring-1 ring-amber-500/50'
                     : 'text-slate-700 bg-slate-100/80 hover:bg-red-50 hover:text-red-700'
@@ -135,56 +138,58 @@ export const Header: React.FC = () => {
                 <span>Vigilance CVO</span>
               </Link>
               <Link
-                to="/audit"
-                className={`h-9 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
-                  isActive('/audit')
-                    ? 'bg-[#001428] text-white shadow-sm ring-1 ring-amber-500/50'
-                    : 'text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 hover:text-cpcl-navy'
+                to="/revenue"
+                className={`h-9 px-3 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all ${
+                  isActive('/revenue')
+                    ? 'bg-emerald-900 text-white shadow-sm ring-1 ring-emerald-500/50'
+                    : 'text-slate-700 bg-slate-100/80 hover:bg-emerald-50 hover:text-emerald-700'
                 }`}
-              >
-                Audit Trail
-              </Link>
-              <Link
-                to="/officer/revenue"
-                className={`h-9 px-3 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all ${
-                  isActive('/officer/revenue') || isActive('/revenue')
-                    ? 'bg-emerald-900 text-white shadow-sm ring-1 ring-amber-500/50'
-                    : 'text-slate-700 bg-slate-100/80 hover:bg-emerald-50 hover:text-emerald-800'
-                }`}
+                title="Revenue Analytics"
               >
                 <span>Revenue</span>
               </Link>
-              <button
-                onClick={() => navigate('/create-tender')}
-                className="h-9 px-3.5 text-xs font-bold text-white bg-[#001428] hover:bg-slate-800 rounded-xl shadow-sm transition-all whitespace-nowrap inline-flex items-center gap-1.5 border border-amber-500/40"
+              <Link
+                to="/audit"
+                className={`h-9 px-3 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
+                  isActive('/audit')
+                    ? 'bg-cpcl-navy text-white shadow-sm ring-1 ring-amber-500/50'
+                    : 'text-slate-700 bg-slate-100/80 hover:bg-slate-200/80 hover:text-cpcl-navy'
+                }`}
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-amber-400" />
-                <span>New Tender</span>
-              </button>
+                Audit
+              </Link>
+              <Link
+                to="/create-tender"
+                className="h-9 px-3 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center bg-cpcl-navy hover:bg-cpcl-navy-light text-white shadow-sm"
+              >
+                + Tender
+              </Link>
             </nav>
           </div>
         )}
 
-        {/* Part 3 (Far Right): Strict User Profile & Sign Out Button */}
-        <div className="hidden md:flex items-center justify-end shrink-0 gap-2.5">
-          {isAuthenticated && user ? (
-            <div className="flex items-center gap-2">
-              <div className="h-9 flex items-center gap-2 bg-slate-100 px-3 rounded-xl border border-slate-200 shadow-sm">
-                <div className="w-6 h-6 rounded-lg bg-[#001428] text-amber-400 flex items-center justify-center font-bold text-[11px]">
-                  {user.name ? user.name.split(' ').map((n: string) => n[0]).filter(Boolean).join('').slice(0, 2).toUpperCase() : 'OF'}
+        {/* Part 3 (Right): User Profile & Officer Identity */}
+        <div className="hidden lg:flex items-center gap-3">
+          {isAuthenticated ? (
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2 pl-3 border-l border-slate-200">
+                <div className="w-8 h-8 rounded-full bg-cpcl-navy text-amber-accent font-bold text-xs flex items-center justify-center shadow-subtle border border-amber-accent/30">
+                  {displayInitial}
                 </div>
-                <div className="text-left text-xs whitespace-nowrap">
-                  <p className="font-bold text-cpcl-navy leading-none">{user.name || 'Procurement Officer'}</p>
-                  <p className="text-[9px] text-slate-500 font-mono mt-0.5 leading-none">{user.officer_designation || 'CPCL Directorate'}</p>
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-slate-800 leading-tight truncate max-w-[130px]">
+                    {displayName}
+                  </span>
+                  <span className="text-[10px] text-slate-500 font-mono">
+                    Procurement Officer
+                  </span>
                 </div>
               </div>
+
               <button
-                onClick={() => {
-                  logout()
-                  navigate('/login')
-                }}
+                onClick={logout}
+                className="p-1.5 text-slate-400 hover:text-cpcl-red hover:bg-red-50 rounded-full transition-colors flex items-center gap-1 text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-cpcl-navy"
                 title="Sign Out"
-                className="h-9 px-3 flex items-center justify-center text-slate-600 hover:text-red-600 rounded-xl hover:bg-red-50 border border-slate-200 transition-colors gap-1.5 text-xs font-semibold"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Sign Out</span>
@@ -203,10 +208,11 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Mobile Hamburger Toggle */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-slate-700 rounded-full hover:bg-slate-100 focus:outline-none"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-700 rounded-full hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cpcl-navy"
+            aria-label="Toggle Navigation Menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -215,41 +221,55 @@ export const Header: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
           {isAuthenticated && (
             <div className="flex flex-col space-y-1">
               <Link
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+                className="px-4 py-2.5 text-sm font-medium rounded-xl hover:bg-slate-50"
               >
                 Officer Cockpit
               </Link>
               <Link
                 to="/tenders"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+                className="px-4 py-2.5 text-sm font-medium rounded-xl hover:bg-slate-50"
               >
                 Tender Management
               </Link>
               <Link
                 to="/logic"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+                className="px-4 py-2.5 text-sm font-medium rounded-xl hover:bg-slate-50"
               >
                 Verification Logic &amp; Simulator
               </Link>
               <Link
+                to="/vigilance"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2.5 text-sm font-medium rounded-xl hover:bg-red-50 text-red-700 font-semibold"
+              >
+                Vigilance CVO Console
+              </Link>
+              <Link
+                to="/revenue"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2.5 text-sm font-medium rounded-xl hover:bg-emerald-50 text-emerald-700 font-semibold"
+              >
+                Commercial Revenue Analytics
+              </Link>
+              <Link
                 to="/create-tender"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+                className="px-4 py-2.5 text-sm font-medium rounded-xl hover:bg-slate-50"
               >
                 Create New Tender
               </Link>
               <Link
                 to="/audit"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
+                className="px-4 py-2.5 text-sm font-medium rounded-xl hover:bg-slate-50"
               >
                 Audit Trail
               </Link>
@@ -261,7 +281,7 @@ export const Header: React.FC = () => {
               <Button
                 size="sm"
                 variant="outline"
-                className="w-full text-xs justify-center text-[#de2d26]"
+                className="w-full text-xs justify-center text-cpcl-red border-red-200 hover:bg-red-50"
                 onClick={() => {
                   logout()
                   setMobileMenuOpen(false)

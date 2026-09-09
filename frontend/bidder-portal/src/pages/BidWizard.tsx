@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   X,
   Lock,
+  AlertCircle,
 } from 'lucide-react'
 
 export const BidWizard: React.FC = () => {
@@ -26,6 +27,8 @@ export const BidWizard: React.FC = () => {
   const [submissionSuccess, setSubmissionSuccess] = useState(false)
   const [createdBidId, setCreatedBidId] = useState<string>('')
   const [uploadingDocType, setUploadingDocType] = useState<string | null>(null)
+  const [dragOverDocType, setDragOverDocType] = useState<string | null>(null)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   // Form States - dynamically initialized from logged-in user profile
   const [companyName, setCompanyName] = useState(user?.company_name || '')
@@ -69,6 +72,7 @@ export const BidWizard: React.FC = () => {
   const verifyGstnLive = async () => {
     if (!gstin.trim()) return
     setGstStatus('VERIFYING')
+    setErrorMessage(null)
     try {
       const res = await apiClient.verifyGstn(gstin.trim())
       if (res && res.valid !== false && (res.status === 'Active' || res.status === 'ACTIVE' || res.legal_name)) {
@@ -87,15 +91,22 @@ export const BidWizard: React.FC = () => {
     }
   }
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, docType: string) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+  const processFile = async (file: File, docType: string) => {
+    setErrorMessage(null)
+    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+      setErrorMessage('Statutory requirement: only PDF documents (.pdf) are permitted for submission.')
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setErrorMessage('File size exceeds the 10 MB statutory limit per document.')
+      return
+    }
     setUploadingDocType(docType)
     try {
       const uploadedDocs = await apiClient.uploadFiles([file], { tenderId: tender?.id })
       const uploaded = uploadedDocs?.[0]
       const newDoc: BidDocument = {
-        document_id: uploaded?._id || uploaded?.id || uploaded?.document_id,
+        document_id: uploaded?._id || uploaded?.id || uploaded?.document_id || `doc_${Date.now()}`,
         doc_type: docType,
         file_name: file.name,
         file_url: uploaded?.fileUrl || uploaded?.url,
@@ -105,9 +116,38 @@ export const BidWizard: React.FC = () => {
       setDocuments((prev) => [...prev.filter((d) => d.doc_type !== docType), newDoc])
     } catch (err: any) {
       console.error('File upload failed:', err)
-      alert(err?.response?.data?.message || err?.message || 'File upload failed. Please ensure the backend service is running and try again.')
+      setErrorMessage(err?.response?.data?.message || err?.message || 'File upload failed. Please ensure the backend service is running and try again.')
     } finally {
       setUploadingDocType(null)
+    }
+  }
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, docType: string) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      processFile(file, docType)
+    }
+  }
+
+  const handleDragOver = (e: React.DragEvent, docType: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragOverDocType(docType)
+  }
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragOverDocType(null)
+  }
+
+  const handleDrop = (e: React.DragEvent, docType: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragOverDocType(null)
+    const file = e.dataTransfer.files?.[0]
+    if (file) {
+      processFile(file, docType)
     }
   }
 
@@ -117,10 +157,11 @@ export const BidWizard: React.FC = () => {
 
   const handleFinalSubmit = async () => {
     if (!tender) {
-      alert('Tender information could not be loaded. Please return to the tenders list.')
+      setErrorMessage('Tender information could not be loaded. Please return to the tenders list.')
       return
     }
     setIsSubmitting(true)
+    setErrorMessage(null)
     try {
       const bid = await apiClient.submitBid({
         tender_id: tender.id,
@@ -146,6 +187,8 @@ export const BidWizard: React.FC = () => {
       })
       setCreatedBidId(bid.id)
       setSubmissionSuccess(true)
+    } catch (err: any) {
+      setErrorMessage(err?.response?.data?.message || 'Submission failed. Please verify your entries.')
     } finally {
       setIsSubmitting(false)
     }
@@ -241,8 +284,22 @@ export const BidWizard: React.FC = () => {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-8">
-        {/* Stepper Progress Bar */}
-        <div className="mb-10">
+        {/* Mobile Stepper: < 640px */}
+        <div className="sm:hidden mb-6 bg-white p-4 rounded-2xl border border-slate-200 shadow-subtle space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-mono text-slate-500 font-semibold uppercase">Step {currentStep} of {steps.length}</span>
+            <span className="font-bold text-cpcl-navy">{steps[currentStep - 1]?.label}</span>
+          </div>
+          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-cpcl-navy transition-all duration-300"
+              style={{ width: `${(currentStep / steps.length) * 100}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Desktop Stepper: >= 640px */}
+        <div className="hidden sm:block mb-8">
           <div className="grid grid-cols-4 gap-2 sm:gap-4">
             {steps.map((step) => {
               const isPassed = currentStep > step.number
@@ -286,6 +343,22 @@ export const BidWizard: React.FC = () => {
             })}
           </div>
         </div>
+
+        {/* Global Error Banner */}
+        {errorMessage && (
+          <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between shadow-subtle animate-in fade-in duration-200">
+            <div className="flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+            <button
+              onClick={() => setErrorMessage(null)}
+              className="p-1 text-rose-500 hover:text-rose-800 rounded-lg hover:bg-rose-100"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {/* ------------------------------------------------------------- */}
         {/* STEP 1: Identification & Statutory Registry */}
@@ -580,13 +653,19 @@ export const BidWizard: React.FC = () => {
                   },
                 ].map((slot) => {
                   const uploaded = documents.find((d) => d.doc_type === slot.type)
+                  const isDraggingOver = dragOverDocType === slot.type
                   return (
                     <div
                       key={slot.type}
+                      onDragOver={(e) => handleDragOver(e, slot.type)}
+                      onDragLeave={handleDragLeave}
+                      onDrop={(e) => handleDrop(e, slot.type)}
                       className={`p-4 rounded-2xl border transition-all ${
-                        uploaded
+                        isDraggingOver
+                          ? 'border-2 border-dashed border-amber-accent bg-amber-50/80 shadow-md scale-[1.01]'
+                          : uploaded
                           ? 'bg-emerald-50/40 border-emerald-200'
-                          : 'bg-slate-50 border-slate-200'
+                          : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -602,6 +681,11 @@ export const BidWizard: React.FC = () => {
                             )}
                           </div>
                           <p className="text-xs text-slate-500">{slot.desc}</p>
+                          {!uploaded && (
+                            <p className="text-[10px] font-mono text-slate-400 mt-0.5">
+                              Drag &amp; drop .PDF file here (up to 10 MB) or browse
+                            </p>
+                          )}
                         </div>
 
                         <div>
@@ -623,10 +707,10 @@ export const BidWizard: React.FC = () => {
                               uploadingDocType === slot.type ? 'opacity-60 pointer-events-none' : ''
                             }`}>
                               <UploadCloud className="w-3.5 h-3.5" />
-                              <span>{uploadingDocType === slot.type ? 'Uploading...' : 'Select PDF'}</span>
+                              <span>{uploadingDocType === slot.type ? 'Uploading...' : 'Browse PDF'}</span>
                               <input
                                 type="file"
-                                accept=".pdf"
+                                accept=".pdf,application/pdf"
                                 className="hidden"
                                 disabled={uploadingDocType === slot.type}
                                 onChange={(e) => handleFileUpload(e, slot.type)}
@@ -776,6 +860,48 @@ export const BidWizard: React.FC = () => {
             </div>
           </ColorBlock>
         )}
+      </div>
+
+      {/* Sticky Bottom Action Bar */}
+      <div className="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3.5 px-4 sm:px-8 shadow-elevated mt-8">
+        <div className="max-w-5xl mx-auto flex items-center justify-between">
+          <div className="text-xs text-slate-500 font-mono hidden sm:block">
+            Step {currentStep} of {steps.length}: <span className="font-semibold text-cpcl-navy">{steps[currentStep - 1]?.label}</span>
+          </div>
+          <div className="flex items-center gap-3 ml-auto w-full sm:w-auto justify-end">
+            {currentStep > 1 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentStep((prev) => Math.max(1, prev - 1))}
+                leftIcon={<ArrowLeft className="w-4 h-4" />}
+              >
+                Previous
+              </Button>
+            )}
+            {currentStep < 4 ? (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setCurrentStep((prev) => Math.min(4, prev + 1))}
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+              >
+                {currentStep === 1 ? 'Continue to Declarations' : currentStep === 2 ? 'Continue to Documents' : 'Review & Final Submit'}
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={!acceptTerms || documents.length === 0}
+                isLoading={isSubmitting}
+                onClick={handleFinalSubmit}
+                rightIcon={<CheckCircle2 className="w-4 h-4" />}
+              >
+                Sign & Submit Bid Proposal
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   )

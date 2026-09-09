@@ -118,7 +118,7 @@ export const Register: React.FC = () => {
                 required
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="e.g. Acme Engineering Works Pvt. Ltd."
+                placeholder="e.g. Larsen Industrial Controls Pvt. Ltd."
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cpcl-navy bg-white"
               />
             </div>

@@ -295,14 +295,14 @@ export const BidReviewWorkbench: React.FC = () => {
       {/* ------------------------------------------------------------- */}
       <div className="max-w-[1700px] mx-auto px-4 sm:px-6 pt-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* ============================================================= */}
-        {/* PANE 1 (LEFT - 25%): Dossier & Document Hierarchy */}
+        {/* PANE 1 (LEFT - 25%): Dossier & Document Hierarchy (STICKY) */}
         {/* ============================================================= */}
-        <div className="lg:col-span-3 space-y-4">
+        <div className="lg:col-span-3 space-y-4 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto pr-1">
           <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-subtle">
             <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-2">
-              Pane 1 - Dossier Hierarchy
+              Statutory Submissions
             </span>
-            <h2 className="text-sm font-bold text-cpcl-navy-dark mb-4">Submitted Dossier Files</h2>
+            <h2 className="text-sm font-bold text-cpcl-navy-dark mb-4">Dossier Documents</h2>
 
             <div className="space-y-2">
               {((bid.documents && bid.documents.length > 0)
@@ -402,7 +402,7 @@ export const BidReviewWorkbench: React.FC = () => {
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
               <div>
                 <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-0.5">
-                  Pane 2 - Core Inspector
+                  Verification &amp; Comparison Matrix
                 </span>
                 <h2 className="text-lg font-bold text-cpcl-navy-dark">
                   Extracted Document vs Official Registry Comparison
@@ -413,13 +413,13 @@ export const BidReviewWorkbench: React.FC = () => {
               </Badge>
             </div>
 
-            {/* Discrepancies Alerts if any */}
+            {/* Discrepancies Alerts if any - Clean Hairline Card (NO side stripe) */}
             {report.discrepancies.length > 0 && (
               <div className="mb-6 space-y-3">
                 {report.discrepancies.map((disc, idx) => (
                   <div
                     key={idx}
-                    className="p-4 bg-red-50/80 border-l-4 border-l-cpcl-red border-red-200 rounded-2xl text-xs space-y-2"
+                    className="p-4 bg-rose-50/80 border border-rose-200 rounded-2xl text-xs space-y-2 shadow-subtle"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-cpcl-red flex items-center gap-1.5">
@@ -635,13 +635,13 @@ export const BidReviewWorkbench: React.FC = () => {
         </div>
 
         {/* ============================================================= */}
-        {/* PANE 3 (RIGHT - 30%): Evaluation Scorecard & Decision Cockpit */}
+        {/* PANE 3 (RIGHT - 30%): Evaluation Scorecard & Decision Cockpit (STICKY) */}
         {/* ============================================================= */}
-        <div className="lg:col-span-3 space-y-5">
+        <div className="lg:col-span-3 space-y-5 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto pl-1">
           {/* Compliance Scorecard Card */}
           <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-subtle text-center">
             <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-2">
-              Pane 3 - Evaluation Summary
+              Statutory Determination
             </span>
             <h2 className="text-sm font-bold text-cpcl-navy-dark mb-4">Compliance Scorecard</h2>
 
@@ -652,8 +652,8 @@ export const BidReviewWorkbench: React.FC = () => {
                   report.overall_score >= 80
                     ? 'border-emerald-500 bg-emerald-50/40'
                     : report.overall_score >= 60
-                    ? 'border-[#de2d26] bg-red-50/40'
-                    : 'border-cpcl-red bg-red-50/40'
+                    ? 'border-amber-500 bg-amber-50/40'
+                    : 'border-cpcl-red bg-rose-50/40'
                 }`}
               >
                 <span className="text-3xl font-black font-mono text-cpcl-navy">

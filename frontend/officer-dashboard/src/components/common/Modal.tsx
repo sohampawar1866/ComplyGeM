@@ -59,6 +59,9 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal Dialog Body */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? 'modal-title' : undefined}
         className={cn(
           'relative w-full bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-5 sm:p-8 z-10 my-auto max-h-[92vh] overflow-y-auto transition-all transform scale-100',
           maxWidthClasses[maxWidth]
@@ -66,8 +69,8 @@ export const Modal: React.FC<ModalProps> = ({
       >
         <button
           onClick={onClose}
-          className="absolute top-6 right-6 text-slate-400 hover:text-slate-700 p-2 rounded-full hover:bg-slate-100 transition-colors focus:outline-none"
-          aria-label="Close modal"
+          className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full hover:bg-slate-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cpcl-navy focus-visible:ring-offset-2"
+          aria-label="Close dialog"
         >
           <X className="w-5 h-5" />
         </button>

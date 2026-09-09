@@ -29,9 +29,11 @@ import {
     AuditLog,
 } from "../models/index.js";
 
-export async function seedDatabase() {
-    console.log("[Seed] Connecting to MongoDB...");
-    await connectDB();
+export async function seedDatabase({ skipConnect = false } = {}) {
+    if (!skipConnect) {
+        console.log("[Seed] Connecting to MongoDB...");
+        await connectDB();
+    }
 
     console.log("[Seed] Cleaning existing collections...");
     try {

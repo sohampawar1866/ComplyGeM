@@ -2,8 +2,9 @@ import mongoose from "mongoose";
 
 const connectDB = async () => {
     try {
-        const uri = process.env.MONGODB_URI 
-            || process.env.MONGODB_LOCAL_URI 
+        const uri = process.env.NODE_ENV === "production"
+            ? (process.env.MONGODB_URI || process.env.MONGODB_LOCAL_URI)
+            : (process.env.MONGODB_LOCAL_URI || process.env.MONGODB_URI)
             || "mongodb://127.0.0.1:27017/complygem";
 
         console.log(`[DB] Attempting MongoDB connection...`);
@@ -29,7 +30,7 @@ const connectDB = async () => {
                 // Auto-seed in-memory database with default CPCL officers and tenders
                 console.log("[DB] Seeding in-memory database with CPCL officers & tenders...");
                 const { seedDatabase } = await import("./seedDatabase.js");
-                await seedDatabase();
+                await seedDatabase({ skipConnect: true });
                 console.log("[DB] In-memory database successfully seeded!");
             } catch (fallbackErr) {
                 console.error("[DB] MongoMemoryServer fallback failed:", fallbackErr.message);

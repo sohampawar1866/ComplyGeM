@@ -357,6 +357,8 @@ def node_critic(state: AgentState) -> Dict[str, Any]:
     retry_label = f" (retry {retries_so_far})"
     print(f"\n== Critic{retry_label if retries_so_far > 0 else ''} ==")
     recommendation = _load_recommendation(state)
+    compliance_results = _load_compliance(state)
+    score = _load_score(state)
     try:
         agent = CriticAgent()
         decision = agent.validate(recommendation, compliance_results, score)

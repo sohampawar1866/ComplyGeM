@@ -12,8 +12,10 @@ LLM role: identify which text passage answers a requirement + extract value.
 from __future__ import annotations
 
 import json
+import re
 import os
 import uuid
+from datetime import date
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List, Optional, Union
 

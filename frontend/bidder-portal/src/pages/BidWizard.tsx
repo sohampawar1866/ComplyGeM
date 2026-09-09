@@ -35,10 +35,6 @@ export const BidWizard: React.FC = () => {
   const [contactPerson, setContactPerson] = useState(user?.name || '')
   const [email, setEmail] = useState(user?.email || '')
   const [phone, setPhone] = useState(user?.phone || '')
-  const [gstin, setGstin] = useState(user?.gstin || '')
-  const [pan, setPan] = useState(user?.pan_number || '')
-  const [udyam, setUdyam] = useState('')
-  const [gstStatus, setGstStatus] = useState<'IDLE' | 'VERIFYING' | 'VERIFIED' | 'FAILED'>('IDLE')
 
   // Step 2: Financial & Statutory Declarations
   const [declaredTurnover, setDeclaredTurnover] = useState<number>(0)
@@ -55,8 +51,6 @@ export const BidWizard: React.FC = () => {
       if (!contactPerson && user.name) setContactPerson(user.name)
       if (!email && user.email) setEmail(user.email)
       if (!phone && user.phone) setPhone(user.phone)
-      if (!gstin && user.gstin) setGstin(user.gstin)
-      if (!pan && user.pan_number) setPan(user.pan_number)
     }
   }, [user])
 
@@ -68,31 +62,6 @@ export const BidWizard: React.FC = () => {
     }
     fetchTender()
   }, [tenderId])
-
-  const verifyGstnLive = async () => {
-    if (!gstin.trim()) return
-    setGstStatus('VERIFYING')
-    setErrorMessage(null)
-    try {
-      const res = await apiClient.verifyGstn(gstin.trim())
-      const gstData = (res && res.data) ? res.data : res
-      const isSuccess = res && res.status !== 'not_found' && (res.status === 'success' || res.status === 'Active' || gstData?.gstin_status === 'Active' || gstData?.legal_name)
-      if (isSuccess && gstData) {
-        setGstStatus('VERIFIED')
-        if (gstData.legal_name && !companyName) {
-          setCompanyName(gstData.legal_name)
-        }
-        const extractedPan = gstData.pan || (gstin.trim().length >= 12 ? gstin.trim().substring(2, 12) : null)
-        if (extractedPan && !pan) {
-          setPan(extractedPan)
-        }
-      } else {
-        setGstStatus('FAILED')
-      }
-    } catch {
-      setGstStatus('FAILED')
-    }
-  }
 
   const processFile = async (file: File, docType: string) => {
     setErrorMessage(null)
@@ -174,9 +143,6 @@ export const BidWizard: React.FC = () => {
         contact_person: contactPerson,
         email: email,
         phone: phone,
-        gstin: gstin,
-        pan: pan,
-        udyam_registration: udyam,
         annual_turnover: declaredTurnover,
         make_in_india_pct: miiPct,
         land_border_declaration: landBorderDeclaration,
@@ -371,7 +337,7 @@ export const BidWizard: React.FC = () => {
             variant="white"
             eyebrow="Step 1 of 4 - Identification"
             title="Entity Identification & Statutory Registry"
-            description="Verify your organization's legal identity against Government records (GSTN, Udyam, Income Tax)."
+            description="Provide contact details, then upload statutory certificates. GSTIN, PAN and MSME/Udyam identifiers are extracted from those documents and verified automatically."
           >
             <div className="space-y-6 max-w-2xl">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -424,73 +390,9 @@ export const BidWizard: React.FC = () => {
                 </div>
               </div>
 
-              {/* GSTIN with live API handshake trigger */}
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-xs font-mono uppercase font-semibold text-slate-700">
-                        Goods & Services Tax (GSTIN)
-                      </label>
-                      {gstStatus === 'VERIFIED' && (
-                        <Badge variant="compliant" size="sm">
-                          GSTN Verified: Active
-                        </Badge>
-                      )}
-                      {gstStatus === 'FAILED' && (
-                        <Badge variant="discrepancy" size="sm">
-                          Record Not Found
-                        </Badge>
-                      )}
-                    </div>
-                    <input
-                      type="text"
-                      value={gstin}
-                      onChange={(e) => {
-                        setGstin(e.target.value)
-                        setGstStatus('IDLE')
-                      }}
-                      placeholder="e.g. 33AABCA9876Q1Z2"
-                      className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
-                    />
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={verifyGstnLive}
-                    isLoading={gstStatus === 'VERIFYING'}
-                  >
-                    Check GSTN Record
-                  </Button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
-                    Permanent Account Number (PAN)
-                  </label>
-                  <input
-                    type="text"
-                    value={pan}
-                    onChange={(e) => setPan(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
-                    MSME Udyam Number (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={udyam}
-                    onChange={(e) => setUdyam(e.target.value)}
-                    placeholder="UDYAM-TN-XX-XXXXXXX"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
-                  />
-                </div>
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-600">
+                <strong className="block text-cpcl-navy mb-1">Statutory identifiers are document-derived</strong>
+                Upload the GST certificate, PAN card and Udyam/MSME certificate in the dossier step. The existing OCR and AI verification pipeline will extract their identifiers and cross-check them against the relevant registries.
               </div>
 
               <div className="pt-6 border-t border-slate-100 flex justify-end">
@@ -779,25 +681,11 @@ export const BidWizard: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-4 pb-4 border-b border-slate-200">
-                  <div>
-                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
-                      GSTIN
-                    </span>
-                    <span className="font-mono font-semibold text-cpcl-navy">{gstin}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
-                      PAN
-                    </span>
-                    <span className="font-mono font-semibold text-cpcl-navy">{pan}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
-                      Udyam MSE
-                    </span>
-                    <span className="font-mono font-semibold text-cpcl-navy">{udyam}</span>
-                  </div>
+                <div className="pb-4 border-b border-slate-200">
+                  <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                    Statutory identifiers
+                  </span>
+                  <span className="font-semibold text-cpcl-navy">Extracted from uploaded documents and verified by OCR/AI</span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4">

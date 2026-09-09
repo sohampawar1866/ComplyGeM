@@ -28,6 +28,7 @@ export interface Tender {
   mse_preference: boolean
   land_border_compliance: boolean
   required_documents: string[]
+  selected_legal_preset_ids?: string[]
   published_at: string
   location: string
   refinery_unit: string
@@ -80,6 +81,44 @@ export interface Discrepancy {
   description: string
 }
 
+export interface CriticCheckItem {
+  check: string
+  result: 'PASS' | 'FAIL'
+  detail: string
+}
+
+export interface CriticReport {
+  decision?: 'VALID' | 'REGENERATE' | 'FLAG_FOR_HUMAN_REVIEW' | string
+  critic_consensus?: boolean
+  confidence_score?: number
+  assessment?: string
+  notes?: string
+  checks_performed?: CriticCheckItem[]
+}
+
+export interface ErrorAndFlagCounters {
+  contradictions?: number
+  missing_documents?: number
+  unverified?: number
+  critical_failures?: number
+}
+
+export interface HighPriorityFlag {
+  flag: string
+  requirement_id?: string
+  detail?: string
+  severity?: 'CRITICAL' | 'HIGH' | 'MEDIUM'
+}
+
+export interface CaUdinVerification {
+  udin: string
+  membership_no?: string
+  ca_name?: string
+  status: 'VERIFIED' | 'NOT_FOUND' | 'INVALID'
+  certificate_date?: string
+  firm_name?: string
+}
+
 export interface ComplianceReport {
   id: string
   bid_id: string
@@ -130,6 +169,10 @@ export interface ComplianceReport {
   full_report?: Record<string, any>
   metadata?: Record<string, any>
   ai_summary?: string
+  critic_report?: CriticReport
+  high_priority_flags?: Array<string | HighPriorityFlag>
+  error_and_flag_counters?: ErrorAndFlagCounters
+  ca_udin?: CaUdinVerification
   verifications?: any[]
   documentChecks?: any[]
   criteriaEvaluations?: any[]

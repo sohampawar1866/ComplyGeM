@@ -148,10 +148,38 @@ export const TenderCreate: React.FC = () => {
     setRequiredDocs(requiredDocs.filter((_, i) => i !== index))
   }
 
+  // Map selected statutory checklist documents to LangGraph Multi-Agent Preset IDs
+  const mapDocsToPresetIds = (docs: string[], landBorder: boolean, mse: boolean): string[] => {
+    const presets = new Set<string>()
+    for (const doc of docs) {
+      const d = doc.toLowerCase()
+      if (d.includes('gst')) presets.add('LEG_GST')
+      if (d.includes('pan')) presets.add('LEG_PAN')
+      if (d.includes('udyam') || d.includes('msme')) presets.add('LEG_UDYAM')
+      if (d.includes('balance') || d.includes('turnover') || d.includes('financial') || d.includes('udin') || d.includes('itr')) {
+        presets.add('LEG_ITR')
+        presets.add('FIN_TURNOVER')
+      }
+      if (d.includes('india') || d.includes('mii') || d.includes('local content')) presets.add('MII_LOCAL_CONTENT')
+      if (d.includes('epfo') || d.includes('provident')) presets.add('LEG_EPFO')
+      if (d.includes('esic') || d.includes('insurance')) presets.add('LEG_ESIC')
+      if (d.includes('incorporation') || d.includes('mca') || d.includes('roc') || d.includes('cin')) presets.add('LEG_MCA21')
+      if (d.includes('border') || d.includes('144(xi)')) presets.add('LEG_LAND_BORDER')
+      if (d.includes('solvency') || d.includes('bank')) presets.add('FIN_SOLVENCY')
+      if (d.includes('iso 9001') || d.includes('iso 14001')) presets.add('TECH_ISO')
+      if (d.includes('oem')) presets.add('TECH_OEM')
+    }
+    if (landBorder) presets.add('LEG_LAND_BORDER')
+    if (mse) presets.add('LEG_UDYAM')
+    presets.add('LEG_BLACKLIST')
+    return Array.from(presets)
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     try {
+      const selectedPresets = mapDocsToPresetIds(requiredDocs, landBorderCompliance, msePreference)
       const created = await apiClient.createTender({
         tender_number: tenderNumber,
         title,
@@ -164,6 +192,7 @@ export const TenderCreate: React.FC = () => {
         mse_preference: msePreference,
         land_border_compliance: landBorderCompliance,
         required_documents: requiredDocs,
+        selected_legal_preset_ids: selectedPresets,
         closing_date: new Date(closingDate).toISOString(),
       })
       navigate(`/tenders/${created.id}/bids`)
@@ -599,6 +628,33 @@ export const TenderCreate: React.FC = () => {
                     </div>
                   )
                 })}
+              </div>
+
+              {/* Dynamic AI Multi-Agent Presets Preview (Phase 2) */}
+              <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-2xl space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 font-mono text-xs uppercase font-bold text-cpcl-navy">
+                    <Sparkles className="w-3.5 h-3.5 text-cpcl-saffron" />
+                    <span>Active AI Statutory Rules Enforced for this Tender</span>
+                  </div>
+                  <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white text-cpcl-navy font-bold border border-blue-200">
+                    {mapDocsToPresetIds(requiredDocs, landBorderCompliance, msePreference).length} Presets Linked
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  The LangGraph multi-agent pipeline will automatically verify these statutory presets against sovereign APIs (GSTN, CBDT PAN, MSME Udyam, EPFO, ESIC, ICAI) during proposal submission.
+                </p>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {mapDocsToPresetIds(requiredDocs, landBorderCompliance, msePreference).map((preset) => (
+                    <span
+                      key={preset}
+                      className="font-mono text-[10px] px-2.5 py-1 rounded-lg bg-white text-cpcl-navy border border-blue-200 shadow-2xs font-semibold flex items-center gap-1"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      {preset}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </ColorBlock>

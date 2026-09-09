@@ -7,7 +7,8 @@ export interface GenericCarouselProps<T> {
   getItemKey: (item: T, index: number) => string;
   emptyMessage?: React.ReactNode;
   itemCountLabel?: string;
-  layoutMode?: 'grid-2x2' | 'row';
+  layoutMode?: 'grid' | 'grid-2x2' | 'grid-3x2' | 'row';
+  cardsPerPage?: number;
 }
 
 export function GenericCarousel<T>({
@@ -17,34 +18,36 @@ export function GenericCarousel<T>({
   emptyMessage = 'No items found matching the selected filter.',
   itemCountLabel = 'Items in Deck',
   layoutMode = 'row',
+  cardsPerPage = 6,
 }: GenericCarouselProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activePageIndex, setActivePageIndex] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
-  const [currentCardsPerPage, setCurrentCardsPerPage] = useState<number>(2);
+  const [currentCardsPerPage, setCurrentCardsPerPage] = useState<number>(cardsPerPage);
 
   useEffect(() => {
     const updatePages = () => {
       if (!containerRef.current) return;
       const width = window.innerWidth;
 
+      let perPage = cardsPerPage;
       if (layoutMode === 'grid-2x2') {
-        const perPage = width >= 1024 ? 4 : 1;
-        setCurrentCardsPerPage(perPage);
-        const pages = Math.ceil(items.length / perPage);
-        setTotalPages(pages || 1);
+        perPage = width >= 1024 ? 4 : 1;
+      } else if (layoutMode === 'row') {
+        perPage = width >= 1280 ? Math.min(cardsPerPage, 3) : width >= 768 ? 2 : 1;
       } else {
-        const perPage = width >= 640 ? 2 : 1;
-        setCurrentCardsPerPage(perPage);
-        const pages = Math.ceil(items.length / perPage);
-        setTotalPages(pages || 1);
+        perPage = width >= 1024 ? cardsPerPage : width >= 640 ? Math.min(cardsPerPage, 4) : 1;
       }
+
+      setCurrentCardsPerPage(perPage);
+      const pages = Math.ceil(items.length / perPage);
+      setTotalPages(pages || 1);
     };
 
     updatePages();
     window.addEventListener('resize', updatePages);
     return () => window.removeEventListener('resize', updatePages);
-  }, [items, layoutMode]);
+  }, [items, layoutMode, cardsPerPage]);
 
   const handleScroll = () => {
     if (!containerRef.current) return;
@@ -72,13 +75,11 @@ export function GenericCarousel<T>({
     );
   }
 
-  // Group items into page chunks if in grid-2x2 mode
+  // Group items into page chunks
   const pageChunks: T[][] = [];
-  if (layoutMode === 'grid-2x2') {
-    const perPage = currentCardsPerPage;
-    for (let i = 0; i < items.length; i += perPage) {
-      pageChunks.push(items.slice(i, i + perPage));
-    }
+  const perPage = currentCardsPerPage;
+  for (let i = 0; i < items.length; i += perPage) {
+    pageChunks.push(items.slice(i, i + perPage));
   }
 
   return (
@@ -118,28 +119,7 @@ export function GenericCarousel<T>({
       </div>
 
       {/* Swipeable Snap Container */}
-      {layoutMode === 'grid-2x2' ? (
-        <div
-          ref={containerRef}
-          onScroll={handleScroll}
-          className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none scroll-smooth rounded-2xl"
-          style={{ scrollSnapType: 'x mandatory' }}
-        >
-          {pageChunks.map((chunk, pageIdx) => (
-            <div
-              key={pageIdx}
-              className="snap-start shrink-0 w-full min-w-full grid grid-cols-1 lg:grid-cols-2 gap-6 py-1 px-0.5 items-start"
-              style={{ scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
-            >
-              {chunk.map((item, itemIdx) => (
-                <div key={getItemKey(item, pageIdx * currentCardsPerPage + itemIdx)} className="h-auto">
-                  {renderCard(item, pageIdx * currentCardsPerPage + itemIdx)}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      ) : (
+      {layoutMode === 'row' ? (
         <div
           ref={containerRef}
           onScroll={handleScroll}
@@ -149,10 +129,35 @@ export function GenericCarousel<T>({
           {items.map((item, index) => (
             <div
               key={getItemKey(item, index)}
-              className="snap-start shrink-0 w-full sm:w-[calc(48%-6px)] md:w-[calc(48%-8px)] lg:w-[calc(48%-10px)]"
+              className="snap-start shrink-0 w-full sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]"
               style={{ scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
             >
               {renderCard(item, index)}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div
+          ref={containerRef}
+          onScroll={handleScroll}
+          className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none scroll-smooth rounded-2xl"
+          style={{ scrollSnapType: 'x mandatory' }}
+        >
+          {pageChunks.map((chunk, pageIdx) => (
+            <div
+              key={pageIdx}
+              className={`snap-start shrink-0 w-full min-w-full grid gap-6 py-1 px-0.5 items-start ${
+                layoutMode === 'grid-2x2'
+                  ? 'grid-cols-1 lg:grid-cols-2'
+                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+              }`}
+              style={{ scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
+            >
+              {chunk.map((item, itemIdx) => (
+                <div key={getItemKey(item, pageIdx * currentCardsPerPage + itemIdx)} className="h-auto">
+                  {renderCard(item, pageIdx * currentCardsPerPage + itemIdx)}
+                </div>
+              ))}
             </div>
           ))}
         </div>

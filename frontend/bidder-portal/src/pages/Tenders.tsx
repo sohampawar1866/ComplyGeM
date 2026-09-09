@@ -203,6 +203,7 @@ export const Tenders: React.FC = () => {
           items={filtered}
           getItemKey={(tender) => tender.id}
           itemCountLabel="Tenders in Deck"
+          cardsPerPage={6}
           emptyMessage={
             <div className="text-center py-12">
               <p className="text-base font-semibold text-slate-700">No matching procurement solicitations found</p>

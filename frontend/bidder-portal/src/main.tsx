@@ -5,6 +5,7 @@ import { App } from './App'
 import { AuthProvider } from './context/AuthContext'
 import { SocketProvider } from './context/SocketContext'
 import { DebarmentProvider } from './context/DebarmentContext'
+import { SubscriptionProvider } from './context/SubscriptionContext'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
@@ -12,9 +13,11 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <BrowserRouter>
       <AuthProvider>
         <DebarmentProvider>
-          <SocketProvider>
-            <App />
-          </SocketProvider>
+          <SubscriptionProvider>
+            <SocketProvider>
+              <App />
+            </SocketProvider>
+          </SubscriptionProvider>
         </DebarmentProvider>
       </AuthProvider>
     </BrowserRouter>

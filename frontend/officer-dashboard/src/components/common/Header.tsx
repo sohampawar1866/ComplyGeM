@@ -145,6 +145,17 @@ export const Header: React.FC = () => {
             >
               Audit Trail
             </Link>
+            <Link
+              to="/officer/revenue"
+              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors flex items-center gap-1.5 ${
+                isActive('/officer/revenue') || isActive('/revenue')
+                  ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200'
+                  : 'text-slate-600 hover:text-emerald-800 hover:bg-emerald-50/50'
+              }`}
+            >
+              <span>Revenue MRR</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            </Link>
           </nav>
         )}
 

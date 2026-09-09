@@ -138,6 +138,21 @@ export const Header: React.FC = () => {
               My Submissions
             </Link>
           )}
+          {isAuthenticated && (
+            <Link
+              to="/subscription"
+              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors flex items-center gap-1.5 ${
+                isActive('/subscription')
+                  ? 'bg-cpcl-navy text-white font-semibold shadow-sm'
+                  : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50'
+              }`}
+            >
+              <span>Subscription</span>
+              <span className="px-1.5 py-0.2 text-[10px] font-bold rounded bg-emerald-500 text-slate-950 uppercase">
+                PRO
+              </span>
+            </Link>
+          )}
         </nav>
 
         {/* User / Action Area */}
@@ -220,6 +235,16 @@ export const Header: React.FC = () => {
                 className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
               >
                 My Submissions
+              </Link>
+            )}
+            {isAuthenticated && (
+              <Link
+                to="/subscription"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50 text-cpcl-navy font-bold flex items-center justify-between"
+              >
+                <span>Subscription Plan</span>
+                <span className="px-2 py-0.5 text-[10px] bg-emerald-500 text-slate-950 font-bold rounded uppercase">PRO</span>
               </Link>
             )}
           </div>

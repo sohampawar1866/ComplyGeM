@@ -14,6 +14,7 @@ import { TenderBidList } from './pages/TenderBidList'
 import { ShortlistPage } from './pages/ShortlistPage'
 import { ComplianceReportDetail } from './pages/ComplianceReportDetail'
 import { VigilanceConsole } from './pages/VigilanceConsole'
+import { RevenueAnalytics } from './pages/RevenueAnalytics'
 
 export const App: React.FC = () => {
   return (
@@ -43,6 +44,8 @@ export const App: React.FC = () => {
           <Route path="/officer/audit" element={<ProtectedRoute><AuditLogs /></ProtectedRoute>} />
           <Route path="/vigilance" element={<ProtectedRoute><VigilanceConsole /></ProtectedRoute>} />
           <Route path="/officer/vigilance" element={<ProtectedRoute><VigilanceConsole /></ProtectedRoute>} />
+          <Route path="/revenue" element={<ProtectedRoute><RevenueAnalytics /></ProtectedRoute>} />
+          <Route path="/officer/revenue" element={<ProtectedRoute><RevenueAnalytics /></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

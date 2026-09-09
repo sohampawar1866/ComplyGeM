@@ -11,6 +11,7 @@ import { CircularProgressBar } from '../components/magicui/CircularProgressBar';
 import { ScoreHistogramChart } from '../components/charts/ScoreHistogramChart';
 import { RiskBreakdownDonut } from '../components/charts/RiskBreakdownDonut';
 import { FlaggedDocBarChart } from '../components/charts/FlaggedDocBarChart';
+import { RevenueAnalyticsWidget } from '../components/revenue/RevenueAnalyticsWidget';
 import {
   AlertTriangle,
   FileSpreadsheet,
@@ -163,6 +164,9 @@ export const OfficerDashboard: React.FC = () => {
             <p className="text-xs text-slate-500 mt-2">OCR &amp; AI verification latency</p>
           </div>
         </div>
+
+        {/* Commercial Revenue & Subscription Cockpit Summary Widget */}
+        <RevenueAnalyticsWidget />
       </section>
 
       {/* Panel 2: Priority Bid Inspection Queue */}

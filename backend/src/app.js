@@ -13,6 +13,7 @@ import dashboardRouter from "./routes/dashboard.routes.js";
 import govMockRouter from "./routes/govMock.routes.js";
 import analyticsRouter from "./routes/analytics.routes.js";
 import vigilanceRouter from "./routes/vigilance.routes.js";
+import paymentRouter from "./routes/payment.routes.js";
 
 import { errorHandler } from "./middlewares/error.middleware.js";
 
@@ -57,6 +58,7 @@ app.use("/api/v1/dashboard", dashboardRouter);
 app.use("/api/v1/gov", govMockRouter);
 app.use("/api/v1/analytics", analyticsRouter);
 app.use("/api/v1/vigilance", vigilanceRouter);
+app.use("/api/v1/payments", paymentRouter);
 
 app.get("/api/v1/health", (req, res) => {
     res.status(200).json({

@@ -71,11 +71,11 @@ export const MyBids: React.FC = () => {
   ]
 
   return (
-    <div className="snap-container min-h-screen bg-paper text-ink relative pb-24">
+    <div className="min-h-screen bg-paper text-ink relative pb-24">
       <ScrollProgressRail panels={railPanels} />
 
       {/* Panel 1: Overview & Metrics */}
-      <section id="panel-mybids-metrics" className="snap-panel relative flex flex-col justify-center px-4 sm:px-8 py-10 bg-white border-b border-hairline">
+      <section id="panel-mybids-metrics" className="relative flex flex-col justify-center px-4 sm:px-8 py-10 bg-white border-b border-hairline">
         <div className="max-w-7xl mx-auto w-full">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
             <div>
@@ -139,7 +139,7 @@ export const MyBids: React.FC = () => {
       </section>
 
       {/* Panel 2: Submitted Dossiers List */}
-      <section id="panel-mybids-list" className="snap-panel relative flex flex-col justify-center px-4 sm:px-8 py-12 max-w-7xl mx-auto w-full">
+      <section id="panel-mybids-list" className="relative flex flex-col justify-center px-4 sm:px-8 py-12 max-w-7xl mx-auto w-full">
         <div className="space-y-6">
           {bids.map((bid) => (
             <div

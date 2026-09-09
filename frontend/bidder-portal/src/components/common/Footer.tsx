@@ -4,7 +4,7 @@ import { ShieldCheck, ExternalLink, MapPin, Phone, Mail, FileCheck, Lock } from 
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="w-full bg-[#001428] text-slate-300 pt-16 pb-12 border-t border-slate-800">
+    <footer className="w-full bg-[#001428] text-slate-300 pt-16 pb-12 border-t border-slate-800 snap-start">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         {/* Tier 1: Partner Portals & Government Ecosystem */}
         <div className="border-b border-slate-800/80 pb-10 mb-12">

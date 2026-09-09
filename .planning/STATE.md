@@ -2,8 +2,8 @@
 
 ## Current Status
 - **Milestone**: Milestone 2 (Vigilance Escalation & Revenue Model)
-- **Active Phase**: Phase 2 (Vigilance Escalation & Debarment Registry)
-- **Phase Status**: Phase Context Gathered (`.planning/phases/02-vigilance-escalation-debarment-registry/02-CONTEXT.md` locked)
+- **Active Phase**: Phase 3 (Revenue & Subscription Engine)
+- **Phase Status**: Phase Context Gathered (`.planning/phases/03-revenue-subscription-engine/03-CONTEXT.md` locked)
 
 ## Phase Roadmap Tracking
 - [x] Phase 1: UI Redesign & Data Visualization
@@ -17,6 +17,8 @@
 - [x] Phase 2: Vigilance Escalation & Debarment Registry
   - Context: Locked (`.planning/phases/02-vigilance-escalation-debarment-registry/02-CONTEXT.md`)
   - Plans: Executed & Verified (`02-01-PLAN.md`, `02-02-PLAN.md`, `02-03-PLAN.md`)
+- [ ] Phase 3: Revenue & Subscription Engine
+  - Context: Locked (`.planning/phases/03-revenue-subscription-engine/03-CONTEXT.md`)
 
 ## Key Technical Decisions
 - **Vigilance Escalation**: Dual-trigger system (Officer manual escalation + auto-flagging on score < 50 / Rule 144(xi) land border failure).

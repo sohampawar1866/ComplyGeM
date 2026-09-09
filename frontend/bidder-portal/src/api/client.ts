@@ -416,9 +416,6 @@ export const apiClient = {
     contact_person?: string
     email?: string
     phone?: string
-    gstin?: string
-    pan?: string
-    udyam_registration?: string
     annual_turnover?: number
     make_in_india_pct?: number
     land_border_declaration?: boolean
@@ -427,9 +424,6 @@ export const apiClient = {
       annual_turnover_inr?: number
       local_content_percent_claimed?: number
       is_msme?: boolean
-      gstin?: string
-      pan?: string
-      udyam_registration?: string
       [key: string]: any
     }
     bidder_id?: string
@@ -442,10 +436,7 @@ export const apiClient = {
       declared_attributes: data.declared_attributes || {
         annual_turnover_inr: data.annual_turnover || 0,
         local_content_percent_claimed: data.make_in_india_pct || 0,
-        is_msme: !!data.udyam_registration,
-        gstin: data.gstin || '',
-        pan: data.pan || '',
-        udyam_registration: data.udyam_registration || '',
+        is_msme: false,
         land_border_declaration: data.land_border_declaration ?? true,
       },
     }

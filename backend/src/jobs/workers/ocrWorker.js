@@ -93,6 +93,21 @@ export async function initOcrWorker() {
                     const docId = docObj._id || docObj;
                     const doc = await Document.findById(docId);
                     if (doc) {
+                        const filename = String(doc.filename || "").toLowerCase();
+                        const docType = String(doc.doc_type || "").toLowerCase();
+                        const extracted = extractedDocs.find((candidate) => {
+                            const candidateFilename = String(candidate.filename || "").toLowerCase();
+                            const candidateType = String(candidate.document_type || candidate.doc_type || "").toLowerCase();
+                            return (candidateFilename && candidateFilename === filename)
+                                || (candidateType && (candidateType === docType || candidateType.includes(docType) || docType.includes(candidateType)));
+                        });
+
+                        if (extracted) {
+                            doc.pages = extracted.pages || doc.pages;
+                            doc.ocr_confidence = extracted.confidence || doc.ocr_confidence || 0.95;
+                            doc.extracted_fields = extracted.fields || extracted.extracted_fields || doc.extracted_fields || {};
+                            doc.ocrText = extracted.ocr_text || doc.ocrText;
+                        }
                         doc.verificationStatus = "verified";
                         if (!doc.ocr_confidence) doc.ocr_confidence = 0.98;
                         await doc.save();

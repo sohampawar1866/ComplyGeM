@@ -1,5 +1,5 @@
 import { Router } from "express";
-import passport from "../config/passport.js";
+import passport, { isGoogleOAuthConfigured } from "../config/passport.js";
 
 import {
     registerOfficer,
@@ -29,7 +29,7 @@ const router = Router();
 router.get(
     ["/google", "/officer/google"],
     (req, res, next) => {
-        if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+        if (!isGoogleOAuthConfigured()) {
             return res.redirect("http://localhost:5173/auth?error=google_not_configured");
         }
         const state = req.query.redirect ? String(req.query.redirect) : "";

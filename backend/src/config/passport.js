@@ -1,8 +1,22 @@
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
+const isPlaceholder = (value) => {
+    const normalized = String(value || "").trim().toLowerCase();
+    return !normalized
+        || normalized.startsWith("your_")
+        || normalized.includes("your_google")
+        || normalized.includes("<client")
+        || normalized.includes("<secret")
+        || normalized.includes("<project");
+};
+
+const isGoogleOAuthConfigured = () =>
+    !isPlaceholder(process.env.GOOGLE_CLIENT_ID)
+    && !isPlaceholder(process.env.GOOGLE_CLIENT_SECRET);
+
 const configurePassport = () => {
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    if (!isGoogleOAuthConfigured()) {
         console.warn("[WARN] Google OAuth credentials not found. Google sign-in strategy disabled (email/password auth active).");
         return;
     }
@@ -26,5 +40,5 @@ const configurePassport = () => {
     );
 };
 
-export { configurePassport };
+export { configurePassport, isGoogleOAuthConfigured };
 export default passport;

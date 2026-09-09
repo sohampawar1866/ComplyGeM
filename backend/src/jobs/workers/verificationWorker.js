@@ -46,20 +46,8 @@ export async function initVerificationWorker() {
                 const docType = (d.doc_type || d.document_type || "unknown").toLowerCase();
                 const fields = { ...(d.extracted_fields || d.fields || {}) };
 
-                // Enrich with declared attributes
-                if (docType.includes("gst") && bid.declared_attributes?.gstin) {
-                    fields.gstin = fields.gstin || bid.declared_attributes.gstin;
-                    fields.legal_name = fields.legal_name || bidderName;
-                    fields.status = fields.status || "ACTIVE";
-                }
-                if (docType.includes("pan") && bid.declared_attributes?.pan) {
-                    fields.pan_number = fields.pan_number || bid.declared_attributes.pan;
-                    fields.entity_name = fields.entity_name || bidderName;
-                }
-                if (docType.includes("udyam") && bid.declared_attributes?.udyam_registration) {
-                    fields.udyam_number = fields.udyam_number || bid.declared_attributes.udyam_registration;
-                    fields.enterprise_name = fields.enterprise_name || bidderName;
-                }
+                // GSTIN, PAN and Udyam identifiers must come from OCR-extracted fields.
+                // Bidder declarations are intentionally not used as a verification source.
                 if (docType.includes("balance") || docType.includes("financial") || docType.includes("turnover")) {
                     if (bid.declared_attributes?.annual_turnover) {
                         fields.annual_turnover = fields.annual_turnover || Number(bid.declared_attributes.annual_turnover);
@@ -82,30 +70,11 @@ export async function initVerificationWorker() {
             bidderDocuments = ocrResults.bidder_documents;
         }
 
-        // Build verification payloads with actual bidder attributes
-        const gstinToVerify = bid?.declared_attributes?.gstin || bid?.gstin || (bid?.bidder?.gstin) || "33AAACA1234F1Z5";
-        const panToVerify = bid?.declared_attributes?.pan || bid?.pan || (bid?.bidder?.pan_number) || "AAACA1234F";
-
-        const rawApiResponses = ocrResults?.verification?.verifications || [
-            {
-                api: "GSTN_GOV_API",
-                identifier: gstinToVerify,
-                status: "SUCCESS",
-                data: { legal_name: bidderName, gstin: gstinToVerify, status: "Active" },
-            },
-            {
-                api: "PAN_NSDL_API",
-                identifier: panToVerify,
-                status: "SUCCESS",
-                data: { entity_name: bidderName, pan_number: panToVerify, status: "Valid" },
-            },
-            {
-                api: "GEM_BLACKLIST_API",
-                identifier: panToVerify,
-                status: "SUCCESS",
-                data: { is_blacklisted: false, is_debarred: false },
-            },
-        ];
+        // Registry responses are supplied by the OCR/document verification pipeline.
+        // Do not fabricate identifiers or government responses when extraction fails.
+        const rawApiResponses = Array.isArray(ocrResults?.verification?.verifications)
+            ? ocrResults.verification.verifications
+            : [];
 
         // Build legal presets
         const selectedLegalPresetIds = ocrResults?.selected_presets || [

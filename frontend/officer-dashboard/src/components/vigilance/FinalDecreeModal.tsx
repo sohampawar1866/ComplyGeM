@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { X, Gavel, ShieldX, CheckCircle2, AlertOctagon, CheckSquare } from 'lucide-react'
 import { Button } from '../common/Button'
+import { apiClient } from '../../api/client'
 
 interface FinalDecreeModalProps {
   isOpen: boolean
@@ -46,7 +47,7 @@ export const FinalDecreeModal: React.FC<FinalDecreeModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!decreeNotes.trim()) {
-      setError('Please provide decree rationale notes.')
+      setError('Please provide administrative decree remarks.')
       return
     }
     if (!digitalSealChecked) {
@@ -58,31 +59,16 @@ export const FinalDecreeModal: React.FC<FinalDecreeModalProps> = ({
     setError(null)
 
     try {
-      const response = await fetch(
-        `http://localhost:8000/api/v1/vigilance/escalations/${escalationId}/decree`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify({
-            decreeType,
-            severityCode: decreeType === 'DEBARRED' ? severityCode : undefined,
-            decreeNotes,
-          }),
-        }
-      )
+      await apiClient.issueFinalDecree(escalationId, {
+        decreeType,
+        severityCode: decreeType === 'DEBARRED' ? severityCode : undefined,
+        decreeNotes,
+      })
 
-      const data = await response.json()
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to issue final decree')
-      }
-
-      if (onSuccess) onSuccess()
+      onSuccess?.()
       onClose()
     } catch (err: any) {
-      setError(err.message || 'An error occurred while issuing decree')
+      setError(err?.response?.data?.message || err?.message || 'Failed to issue final decree.')
     } finally {
       setLoading(false)
     }

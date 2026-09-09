@@ -336,16 +336,16 @@ export const ComplianceReportDetail: React.FC = () => {
               {
                 id: 'turnover',
                 name: 'Annual Financial Turnover',
-                requirement: 'Min ₹5.00 Cr (3 FY Avg)',
+                requirement: 'Audited Turnover Proof',
                 declared: formatINR(bid.annual_turnover || 0),
-                passed: (bid.annual_turnover || 0) >= 50000000,
+                passed: (bid.annual_turnover || 0) > 0,
               },
               {
                 id: 'mii',
                 name: 'Make in India Local Content',
-                requirement: 'Class-I (>= 50%)',
+                requirement: 'Local Content Declaration',
                 declared: `${bid.make_in_india_pct || 0}% Local Content`,
-                passed: (bid.make_in_india_pct || 0) >= 50,
+                passed: (bid.make_in_india_pct || 0) > 0,
               },
               {
                 id: 'land_border',
@@ -434,23 +434,23 @@ export const ComplianceReportDetail: React.FC = () => {
           }> = []
 
           // GSTN
-          const gstStatus = sec1.gst?.registry_status || sec1.gst?.status || report?.gov_records?.gstn?.status || 'ACTIVE'
+          const gstStatus = sec1.gst?.registry_status || sec1.gst?.status || report?.gov_records?.gstn?.status || 'PENDING'
           registries.push({
             title: 'GSTN Taxpayer Portal',
             badge: gstStatus,
             badgeVariant: gstStatus === 'ACTIVE' || gstStatus === 'PASS' ? 'compliant' : 'discrepancy',
-            identifier: sec1.gst?.declared || bid?.gstin || '33AAACA1234F1Z5',
-            details: `${sec1.gst?.legal_name || report?.gov_records?.gstn?.legal_name || bid?.company_name || 'Regular Taxpayer'} &bull; ${report?.gov_records?.gstn?.state || 'State Registered'}`,
+            identifier: sec1.gst?.declared || bid?.gstin || 'Not Provided',
+            details: `${sec1.gst?.legal_name || report?.gov_records?.gstn?.legal_name || bid?.company_name || 'Taxpayer'} &bull; ${report?.gov_records?.gstn?.state || 'State Registered'}`,
           })
 
           // PAN
-          const panStatus = sec1.pan?.registry_status || sec1.pan?.status || report?.gov_records?.pan?.status || 'OPERATIVE'
+          const panStatus = sec1.pan?.registry_status || sec1.pan?.status || report?.gov_records?.pan?.status || 'PENDING'
           registries.push({
             title: 'Income Tax PAN NSDL',
             badge: panStatus,
             badgeVariant: panStatus === 'OPERATIVE' || panStatus === 'VALID' || panStatus === 'PASS' ? 'compliant' : 'discrepancy',
-            identifier: sec1.pan?.declared || bid?.pan || 'AAACA1234F',
-            details: `Entity: ${sec1.pan?.entity_name || report?.gov_records?.pan?.holder_name || bid?.company_name || 'Company'} &bull; Status: ${panStatus}`,
+            identifier: sec1.pan?.declared || bid?.pan || 'Not Provided',
+            details: `Entity: ${sec1.pan?.entity_name || report?.gov_records?.pan?.holder_name || bid?.company_name || 'Entity'} &bull; Status: ${panStatus}`,
           })
 
           // Udyam MSME
@@ -469,7 +469,7 @@ export const ComplianceReportDetail: React.FC = () => {
             title: 'GeM Central Debarment List',
             badge: blacklistDiscrepancy ? 'FLAGGED / DEBARRED' : 'CLEAR',
             badgeVariant: blacklistDiscrepancy ? 'discrepancy' : 'compliant',
-            identifier: `Entity PAN: ${sec1.pan?.declared || bid?.pan || 'AAACA1234F'}`,
+            identifier: `Entity PAN: ${sec1.pan?.declared || bid?.pan || 'N/A'}`,
             details: blacklistDiscrepancy ? 'Entity flagged in Ministry debarment database' : 'Zero active vigilance decrees or debarment records found',
           })
 

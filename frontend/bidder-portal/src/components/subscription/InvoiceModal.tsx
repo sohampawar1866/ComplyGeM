@@ -1,6 +1,7 @@
 import React from 'react'
 import { X, Printer, Download, CheckCircle2, ShieldCheck, Building2 } from 'lucide-react'
 import { Invoice } from '../../context/SubscriptionContext'
+import { useAuth } from '../../context/AuthContext'
 
 interface InvoiceModalProps {
   invoice: Invoice | null
@@ -8,6 +9,7 @@ interface InvoiceModalProps {
 }
 
 export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, onClose }) => {
+  const { user } = useAuth()
   if (!invoice) return null
 
   const handlePrint = () => {
@@ -73,9 +75,9 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, onClose }) 
                 <Building2 className="w-3.5 h-3.5 text-cpcl-navy" />
                 Billed To Subscriber
               </div>
-              <p className="text-sm font-bold text-slate-900">Registered GeM Bidder</p>
+              <p className="text-sm font-bold text-slate-900">{user?.company_name || user?.name || 'Registered GeM Bidder'}</p>
               <p className="text-xs text-slate-600 mt-0.5">Government e-Marketplace Verified Contractor</p>
-              <p className="text-xs font-mono text-slate-500 mt-1">GSTIN: {invoice.gstin || '33AAACC1234F1Z9'}</p>
+              <p className="text-xs font-mono text-slate-500 mt-1">GSTIN: {invoice.gstin || user?.gstin || 'Not Provided'}</p>
             </div>
             <div>
               <div className="flex items-center gap-1.5 text-xs font-bold text-cpcl-navy uppercase tracking-wider mb-2">

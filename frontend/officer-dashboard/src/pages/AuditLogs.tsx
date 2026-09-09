@@ -12,84 +12,6 @@ import {
   Activity,
 } from 'lucide-react'
 
-const DEFAULT_AUDIT_LOGS: AuditLog[] = [
-  {
-    id: 'log-001',
-    action: 'COMPLIANCE_EVALUATED',
-    actor: 'LangGraph Multi-Agent Engine',
-    actor_id: 'SYSTEM',
-    actor_name: 'AI Agent',
-    actor_role: 'officer',
-    entity_type: 'ComplianceReport',
-    entity_id: 'rep-001',
-    target_entity: 'ComplianceReport',
-    target_id: 'rep-001',
-    ip_address: '10.24.18.92',
-    timestamp: new Date('2026-09-08T10:15:00Z').toISOString(),
-    details: 'Evaluated compliance: Score 88/100 (Qualify) - Apex Valves & Automation Ltd.',
-  },
-  {
-    id: 'log-002',
-    action: 'BID_SUBMITTED',
-    actor: 'Anand Sundaram (Apex Valves)',
-    actor_id: 'bidder-1',
-    actor_name: 'Apex Valves',
-    actor_role: 'bidder',
-    entity_type: 'Bid',
-    entity_id: 'bid-001',
-    target_entity: 'Bid',
-    target_id: 'bid-001',
-    ip_address: '10.24.18.92',
-    timestamp: new Date('2026-09-07T14:30:00Z').toISOString(),
-    details: 'Submitted bid dossier for Tender CPCL/MR/2026/MECH/8842',
-  },
-  {
-    id: 'log-003',
-    action: 'TENDER_CREATED',
-    actor: 'Shri R. Venkatraman',
-    actor_id: 'off-001',
-    actor_name: 'Shri R. Venkatraman',
-    actor_role: 'officer',
-    entity_type: 'Tender',
-    entity_id: 'tnd-001',
-    target_entity: 'Tender',
-    target_id: 'tnd-001',
-    ip_address: '10.24.18.92',
-    timestamp: new Date('2026-09-06T11:00:00Z').toISOString(),
-    details: 'Created tender CPCL/MR/2026/MECH/8842 — Annual Turnaround & Hydrocracker Maintenance',
-  },
-  {
-    id: 'log-004',
-    action: 'GOV_REGISTRY_VERIFIED',
-    actor: 'Automated GovMock Worker',
-    actor_id: 'SYSTEM',
-    actor_name: 'System Worker',
-    actor_role: 'system',
-    entity_type: 'GovRecord',
-    entity_id: '33AAACA1234F1Z5',
-    target_entity: 'GovRecord',
-    target_id: '33AAACA1234F1Z5',
-    ip_address: '10.24.18.92',
-    timestamp: new Date('2026-09-05T09:20:00Z').toISOString(),
-    details: 'Verified GSTIN 33AAACA1234F1Z5 status: Active (Apex Valves & Automation Ltd.)',
-  },
-  {
-    id: 'log-005',
-    action: 'QUALIFICATION_ORDER_RENDERED',
-    actor: 'Shri Rajesh Kumar',
-    actor_id: 'off-002',
-    actor_name: 'Shri Rajesh Kumar',
-    actor_role: 'officer',
-    entity_type: 'ComplianceReport',
-    entity_id: 'rep-002',
-    target_entity: 'ComplianceReport',
-    target_id: 'rep-002',
-    ip_address: '10.24.18.92',
-    timestamp: new Date('2026-09-04T16:45:00Z').toISOString(),
-    details: 'Marked bid as Qualified — Tender CPCL/MR/2026/ELEC/6421',
-  },
-]
-
 export const AuditLogs: React.FC = () => {
   const navigate = useNavigate()
   const [logs, setLogs] = useState<AuditLog[]>([])
@@ -100,13 +22,9 @@ export const AuditLogs: React.FC = () => {
     const fetchLogs = async () => {
       try {
         const data = await apiClient.getAuditLogs()
-        if (data && data.length > 0) {
-          setLogs(data)
-        } else {
-          setLogs(DEFAULT_AUDIT_LOGS)
-        }
+        setLogs(data || [])
       } catch {
-        setLogs(DEFAULT_AUDIT_LOGS)
+        setLogs([])
       }
     }
     fetchLogs()

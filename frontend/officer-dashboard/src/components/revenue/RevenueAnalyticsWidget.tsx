@@ -1,27 +1,29 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { DollarSign, TrendingUp, Users, ArrowUpRight, ShieldCheck } from 'lucide-react'
+import { DollarSign, TrendingUp, ArrowUpRight } from 'lucide-react'
+import { apiClient } from '../../api/client'
 
 export const RevenueAnalyticsWidget: React.FC = () => {
-  const [mrr, setMrr] = useState<number>(44991)
-  const [subscribers, setSubscribers] = useState<number>(12)
+  const [mrr, setMrr] = useState<number>(0)
+  const [subscribers, setSubscribers] = useState<number>(0)
+  const [distribution, setDistribution] = useState<{ business: number; enterprise: number }>({ business: 0, enterprise: 0 })
 
   useEffect(() => {
     const fetchWidgetData = async () => {
       try {
-        const token = localStorage.getItem('cpcl_officer_token') || localStorage.getItem('cpcl_token')
-        const res = await fetch('/api/v1/payments/admin/revenue-stats', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        })
-        if (res.ok) {
-          const json = await res.json()
-          if (json.data?.stats) {
-            setMrr(json.data.stats.mrr)
-            setSubscribers(json.data.stats.activeSubscribers)
+        const data = await apiClient.getRevenueStats()
+        if (data) {
+          setMrr(data.mrr || 0)
+          setSubscribers(data.totalSubscribers || 0)
+          if (data.distribution) {
+            setDistribution({
+              business: data.distribution.business || 0,
+              enterprise: data.distribution.enterprise || 0,
+            })
           }
         }
       } catch (err) {
-        console.warn('Widget revenue stats fallback:', err)
+        console.warn('Widget revenue stats fetch error:', err)
       }
     }
     fetchWidgetData()
@@ -55,7 +57,7 @@ export const RevenueAnalyticsWidget: React.FC = () => {
             ₹{mrr.toLocaleString('en-IN')}
           </p>
           <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-0.5">
-            <TrendingUp className="w-3 h-3" /> +18.4%
+            <TrendingUp className="w-3 h-3" /> Live Recurring
           </span>
         </div>
 
@@ -65,7 +67,7 @@ export const RevenueAnalyticsWidget: React.FC = () => {
             {subscribers} Vendors
           </p>
           <span className="text-[10px] text-slate-500 font-medium">
-            7 Business &bull; 2 Enterprise
+            {distribution.business} Business &bull; {distribution.enterprise} Enterprise
           </span>
         </div>
       </div>

@@ -71,14 +71,16 @@ export const RiskBreakdownDonut: React.FC<RiskBreakdownDonutProps> = ({ data }) 
 
                 {/* Central Count Label Overlay */}
                 <div className="absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
-                    <span className="text-2xl font-black font-mono text-slate-900 block leading-none">{totalValue}%</span>
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold mt-1 block">58 Total</span>
+                    <span className="text-2xl font-black font-mono text-slate-900 block leading-none">
+                        {data.reduce((acc, c) => acc + (c.value || 0), 0)}
+                    </span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold mt-1 block">Total Submissions</span>
                 </div>
             </div>
 
             <div className="mt-2 pt-3 border-t border-hairline bg-slate-50 px-4 py-3 rounded-2xl flex items-center justify-between text-xs text-slate-600">
                 <span className="font-medium">
-                    <strong className="text-teal-700 font-bold">Low Risk Dominance:</strong> 65% of submitted dossiers are fully compliant with statutory GSTN &amp; Udyam registers.
+                    <strong className="text-teal-700 font-bold">Risk Assessment:</strong> {data.length > 0 ? `${Math.round(((data.find(d => d.name.toLowerCase().includes('low'))?.value || 0) / (data.reduce((acc, c) => acc + (c.value || 0), 0) || 1)) * 100)}% of submissions classified as low risk.` : 'No risk data recorded.'}
                 </span>
                 <span className="font-mono text-[11px] text-slate-400">Section 1 Auto-Pass</span>
             </div>

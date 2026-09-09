@@ -212,15 +212,28 @@ export const MyBids: React.FC = () => {
               {/* Confidence Indicator Strip */}
               <div className="pt-4 pb-2 flex flex-wrap items-center gap-3">
                 <span className="text-[10px] font-mono text-slate-400 uppercase font-semibold">Statutory Verification:</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-verified" /> GSTIN Verified (98%)
-                </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-verified" /> PAN Live (95%)
-                </span>
+                {bid.gstin ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-verified" /> GSTIN: {bid.gstin}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-600 bg-slate-50 px-2.5 py-0.5 rounded-full border border-slate-200">
+                    GSTIN: Not Stated
+                  </span>
+                )}
+                {bid.pan ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-verified" /> PAN: {bid.pan}
+                  </span>
+                ) : null}
                 <span className="inline-flex items-center gap-1 text-[11px] font-mono text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600" /> Rule 144(xi) Passed
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600" /> Rule 144(xi) Declared
                 </span>
+                {typeof bid.compliance_score === 'number' && bid.compliance_score > 0 ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    Score: {bid.compliance_score}/100
+                  </span>
+                ) : null}
               </div>
 
               {/* Evaluation Lifecycle Progress Bar */}
@@ -237,11 +250,21 @@ export const MyBids: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-2xl flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-verified shrink-0" />
+                  <div className={`p-3.5 rounded-2xl flex items-center gap-2.5 border ${
+                    bid.status !== 'SUBMITTED'
+                      ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+                      : 'bg-amber-50/70 border-amber-200 text-amber-900'
+                  }`}>
+                    {bid.status !== 'SUBMITTED' ? (
+                      <CheckCircle2 className="w-4 h-4 text-verified shrink-0" />
+                    ) : (
+                      <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+                    )}
                     <div>
-                      <span className="font-semibold text-emerald-900 block">Document Verification</span>
-                      <span className="text-[10px] text-emerald-700 font-mono">Dossier Verified</span>
+                      <span className="font-semibold block">Document Verification</span>
+                      <span className="text-[10px] font-mono">
+                        {bid.status !== 'SUBMITTED' ? 'Dossier Verified' : 'In Verification'}
+                      </span>
                     </div>
                   </div>
 

@@ -31,6 +31,7 @@ export const Home: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const [tenders, setTenders] = useState<Tender[]>([]);
+  const [platformStats, setPlatformStats] = useState<{ totalTenders: number; activeBids: number; avgSpeed: string; totalValueCr: number } | null>(null);
   const [activeTab, setActiveTab] = useState<'all' | 'mechanical' | 'chemical'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTenderForAuth, setSelectedTenderForAuth] = useState<Tender | null>(null);
@@ -57,15 +58,26 @@ export const Home: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const fetchTenders = async () => {
+    const fetchData = async () => {
       try {
-        const data = await apiClient.getTenders();
+        const [data, stats] = await Promise.all([
+          apiClient.getTenders(),
+          apiClient.getPlatformStats(),
+        ]);
         setTenders(data);
+        if (stats) {
+          setPlatformStats({
+            totalTenders: stats.tendersPublished || data.length,
+            activeBids: stats.activeBids || 0,
+            avgSpeed: stats.avgSpeedSeconds ? `< ${stats.avgSpeedSeconds}s` : '< 45s',
+            totalValueCr: Math.round((stats.totalValueInr || 0) / 10000000),
+          });
+        }
       } catch (err) {
-        console.warn('Could not fetch tenders:', err);
+        console.warn('Could not fetch home data:', err);
       }
     };
-    fetchTenders();
+    fetchData();
   }, []);
 
   const filteredTenders = tenders.filter((t) => {
@@ -75,12 +87,17 @@ export const Home: React.FC = () => {
     return true;
   });
 
-  const marqueeNotices = [
-    "Tender #CPCL-2026-8842: Hydrocracker Unit Turnaround Open for Bidding",
-    "Automated GFR Rule 144(xi) Land-Border Sharing Verification Active",
-    "MSME Sambandh Preference Enabled for Class-I Local Suppliers (≥ 50% MII)",
-    "Real-Time API Integration with GSTN, Income Tax & MSME Udyam Registries",
-  ];
+  const totalValueCr = platformStats?.totalValueCr ?? Math.round(tenders.reduce((sum, t) => sum + (t.estimated_value || 0), 0) / 10000000);
+  const tendersCount = platformStats?.totalTenders ?? tenders.length;
+  const bidsCount = platformStats?.activeBids ?? 0;
+
+  const marqueeNotices = tenders.length > 0
+    ? tenders.slice(0, 4).map(t => `Tender #${t.tender_number}: ${t.title} - Est. ${formatINR(t.estimated_value)}`)
+    : [
+        "Automated GFR Rule 144(xi) Land-Border Sharing Verification Active",
+        "MSME Sambandh Preference Enabled for Class-I Local Suppliers (≥ 50% MII)",
+        "Real-Time API Integration with GSTN, Income Tax & MSME Udyam Registries",
+      ];
 
   const panels = [
     { id: 'panel-hero', label: 'Hero Overview' },
@@ -115,7 +132,7 @@ export const Home: React.FC = () => {
           {/* Absolute Overlays on the Image */}
           <div className="absolute top-4 sm:top-6 right-4 sm:right-6 bg-white/95 backdrop-blur-md border border-hairline rounded-full px-3 py-1.5 flex items-center gap-2 shadow-lg text-navy">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-mono text-xs font-bold"><NumberTicker value={142} /></span>
+            <span className="font-mono text-xs font-bold"><NumberTicker value={tendersCount} /></span>
             <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Active</span>
           </div>
 
@@ -219,10 +236,10 @@ export const Home: React.FC = () => {
               <div className="mb-4 flex justify-center text-amber-600 opacity-80 group-hover:opacity-100 transition-opacity"><FileSearch className="w-6 h-6" /></div>
               <span className="text-xs font-mono uppercase text-navy font-semibold block mb-2">Tenders Published</span>
               <div className="text-4xl sm:text-5xl font-bold text-amber-600 font-mono my-2">
-                <NumberTicker value={142} />
+                <NumberTicker value={tendersCount} />
               </div>
               <div className="inline-flex items-center gap-1 mt-2 text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                <TrendingUp className="w-3 h-3" /> 12% this month
+                <TrendingUp className="w-3 h-3" /> Active in database
               </div>
             </div>
 
@@ -231,10 +248,10 @@ export const Home: React.FC = () => {
               <div className="mb-4 flex justify-center text-teal-600 opacity-80 group-hover:opacity-100 transition-opacity"><FileCheck className="w-6 h-6" /></div>
               <span className="text-xs font-mono uppercase text-navy font-semibold block mb-2">Active Bids Processed</span>
               <div className="text-4xl sm:text-5xl font-bold text-amber-600 font-mono my-2">
-                <NumberTicker value={1280} />
+                <NumberTicker value={bidsCount} />
               </div>
               <div className="inline-flex items-center gap-1 mt-2 text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                 <TrendingUp className="w-3 h-3" /> 24% this quarter
+                 <TrendingUp className="w-3 h-3" /> Real-time submissions
               </div>
             </div>
 
@@ -242,7 +259,7 @@ export const Home: React.FC = () => {
               <div className="absolute top-0 left-0 w-full h-1 bg-indigo-400" />
               <div className="mb-4 flex justify-center text-indigo-600 opacity-80 group-hover:opacity-100 transition-opacity"><Activity className="w-6 h-6" /></div>
               <span className="text-xs font-mono uppercase text-navy font-semibold block mb-2">Avg. Verification Speed</span>
-              <div className="text-4xl sm:text-5xl font-bold text-teal-600 font-mono my-2">&lt; 45s</div>
+              <div className="text-4xl sm:text-5xl font-bold text-teal-600 font-mono my-2">{platformStats?.avgSpeed || '< 45s'}</div>
               <p className="text-xs text-slate-500 mt-2">OCR &amp; AI cross-validation latency</p>
             </div>
 
@@ -251,7 +268,7 @@ export const Home: React.FC = () => {
               <div className="mb-4 flex justify-center text-teal-600 opacity-80 group-hover:opacity-100 transition-opacity"><Building2 className="w-6 h-6" /></div>
               <span className="text-xs font-mono uppercase text-navy font-semibold block mb-2">₹ Value Processed</span>
               <div className="text-4xl sm:text-5xl font-bold text-navy font-mono my-2">
-                ₹<NumberTicker value={850} suffix=" Cr" />
+                ₹<NumberTicker value={totalValueCr} suffix=" Cr" />
               </div>
               <p className="text-xs text-slate-500 mt-2">Procurement value screened</p>
             </div>
@@ -260,7 +277,7 @@ export const Home: React.FC = () => {
           <div className="bg-white border border-hairline rounded-2xl p-4 flex items-center justify-center gap-3 w-full max-w-4xl mx-auto shadow-subtle">
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
             <span className="font-mono text-xs sm:text-sm text-slate-600">
-              Verification speed improved <span className="text-emerald-600 font-bold">18%</span> this quarter via updated OCR engine models.
+              Live automated cross-validation across GSTN, Income Tax, and MSME Udyam registries.
             </span>
           </div>
         </div>

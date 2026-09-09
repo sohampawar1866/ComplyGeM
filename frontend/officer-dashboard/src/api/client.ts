@@ -10,7 +10,7 @@ import {
 
 // Setup live Axios client targeting ComplyGeM Backend API
 export const api = axios.create({
-  baseURL: 'http://localhost:8000/api/v1',
+  baseURL: (import.meta as any).env?.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
   withCredentials: true,
   timeout: 15000,
 })
@@ -51,29 +51,22 @@ api.interceptors.response.use((response) => {
 
 function mapBackendTender(t: any): Tender {
   return {
-    id: String(t._id || t.id || t.tender_id),
-    tender_number: t.tender_number || t.tender_id || `CPCL/TND/${t._id?.substring(0, 6)}`,
-    title: t.title || 'CPCL Procurement Package',
+    id: String(t._id || t.id || t.tender_id || ''),
+    tender_number: t.tender_number || t.tender_id || '',
+    title: t.title || 'Untitled Tender',
     description: t.description || t.full_text || '',
-    category: t.category || 'Mechanical & Refinery Equipment',
-    estimated_value: t.estimated_value || t.estimated_value_inr || t.emdAmount || 15000000,
-    closing_date: t.bidEndDate || t.closing_date || new Date(Date.now() + 14 * 86400000).toISOString(),
+    category: t.category || 'General Procurement',
+    estimated_value: t.estimated_value ?? t.estimated_value_inr ?? t.emdAmount ?? 0,
+    closing_date: t.bidEndDate || t.closing_date || '',
     status: (t.status === 'published' || t.status === 'OPEN') ? 'OPEN' : (t.status === 'closed' ? 'CLOSED' : 'OPEN'),
-    min_turnover: t.min_turnover || 20000000,
-    min_make_in_india_pct: t.min_make_in_india_pct || 50,
-    mse_preference: t.mse_preference !== undefined ? t.mse_preference : true,
-    land_border_compliance: t.land_border_compliance !== undefined ? t.land_border_compliance : true,
-    required_documents: t.required_documents || [
-      'GST Registration Certificate (Active State GSTN)',
-      'Permanent Account Number (PAN) Card',
-      'Udyam Registration Certificate (if MSE)',
-      'Audited Financial Statements (Last 3 FY with UDIN)',
-      'Make in India Local Content Declaration (Class-I / II)',
-      'Rule 144(xi) Land Border Sharing Compliance Undertaking',
-    ],
+    min_turnover: t.min_turnover ?? 0,
+    min_make_in_india_pct: t.min_make_in_india_pct ?? 0,
+    mse_preference: t.mse_preference !== undefined ? t.mse_preference : false,
+    land_border_compliance: t.land_border_compliance !== undefined ? t.land_border_compliance : false,
+    required_documents: Array.isArray(t.required_documents) ? t.required_documents : [],
     published_at: t.bidStartDate || t.published_at || t.createdAt || new Date().toISOString(),
-    location: t.location || t.organization || 'CPCL Manali Refinery, Chennai',
-    refinery_unit: t.refinery_unit || t.department || 'Refinery Complex',
+    location: t.location || t.organization || '',
+    refinery_unit: t.refinery_unit || t.department || '',
     total_bids: t.totalBidsReceived ?? t.total_bids ?? 0,
   }
 }
@@ -83,21 +76,21 @@ function mapBackendBid(b: any): Bid {
   const mappedStatus = rawStatus === 'shortlisted' ? 'QUALIFIED' : (rawStatus === 'rejected' ? 'DISQUALIFIED' : rawStatus.toUpperCase())
 
   return {
-    id: String(b._id || b.id || b.bidder_id),
+    id: String(b._id || b.id || b.bidder_id || ''),
     tender_id: String(b.tender?._id || b.tender || b.tender_id || ''),
-    tender_title: b.tender?.title || b.tender_title || 'CPCL Refinery Procurement',
+    tender_title: b.tender?.title || b.tender_title || '',
     tender_number: b.tender?.tender_number || b.tender?.tender_id || b.tender_number || '',
-    bidder_id: b.bidder_id || b.bidder?.company_name || 'BIDDER-001',
-    company_name: b.bidder?.company_name || b.company_name || 'Apex Valves & Automation Ltd.',
-    contact_person: b.bidder?.name || b.contact_person || 'Authorized Signatory',
+    bidder_id: b.bidder_id || b.bidder?._id || b.bidder?.company_name || 'BIDDER',
+    company_name: b.bidder?.company_name || b.company_name || b.bidder?.name || 'Contractor',
+    contact_person: b.bidder?.name || b.contact_person || '',
     email: b.bidder?.email || b.email || '',
     phone: b.bidder?.phone || b.phone || '',
     gstin: b.declared_attributes?.gstin || b.gstin || '',
     pan: b.declared_attributes?.pan || b.pan || '',
     udyam_registration: b.declared_attributes?.udyam_registration || b.udyam_registration || '',
     annual_turnover: b.declared_attributes?.annual_turnover_inr || b.annual_turnover || 0,
-    make_in_india_pct: b.declared_attributes?.local_content_percent_claimed || b.make_in_india_pct || 50,
-    land_border_declaration: b.declared_attributes?.land_border_declaration !== undefined ? b.declared_attributes.land_border_declaration : true,
+    make_in_india_pct: b.declared_attributes?.local_content_percent_claimed ?? b.make_in_india_pct ?? 0,
+    land_border_declaration: b.declared_attributes?.land_border_declaration !== undefined ? b.declared_attributes.land_border_declaration : false,
     status: mappedStatus as any,
     submitted_at: b.submittedAt || b.createdAt || new Date().toISOString(),
     documents: (b.documents || []).map((d: any) => ({
@@ -171,22 +164,22 @@ function mapBackendReport(r: any): ComplianceReport {
   const govRecords = {
     ...(r.gov_records || {}),
     gstn: {
-      legal_name: sec1.gst?.legal_name || r.gov_records?.gstn?.legal_name || 'Registered Taxpayer',
-      status: sec1.gst?.registry_status || sec1.gst?.status || r.gov_records?.gstn?.status || 'ACTIVE',
-      taxpayer_type: r.gov_records?.gstn?.taxpayer_type || 'Regular',
-      registration_date: r.gov_records?.gstn?.registration_date || '2017-07-01',
-      state: r.gov_records?.gstn?.state || 'Tamil Nadu (33)',
+      legal_name: sec1.gst?.legal_name || r.gov_records?.gstn?.legal_name || '',
+      status: sec1.gst?.registry_status || sec1.gst?.status || r.gov_records?.gstn?.status || 'PENDING',
+      taxpayer_type: r.gov_records?.gstn?.taxpayer_type || '',
+      registration_date: r.gov_records?.gstn?.registration_date || '',
+      state: r.gov_records?.gstn?.state || '',
     },
     pan: {
-      holder_name: sec1.pan?.entity_name || r.gov_records?.pan?.holder_name || 'Entity',
-      status: sec1.pan?.registry_status || sec1.pan?.status || r.gov_records?.pan?.status || 'OPERATIVE',
-      pan_type: r.gov_records?.pan?.pan_type || 'Company',
+      holder_name: sec1.pan?.entity_name || r.gov_records?.pan?.holder_name || '',
+      status: sec1.pan?.registry_status || sec1.pan?.status || r.gov_records?.pan?.status || 'PENDING',
+      pan_type: r.gov_records?.pan?.pan_type || '',
     },
     udyam: {
-      enterprise_name: sec1.udyam?.enterprise_name || r.gov_records?.udyam?.enterprise_name || 'Enterprise',
-      category: sec1.udyam?.enterprise_type || r.gov_records?.udyam?.category || 'MSME',
-      major_activity: r.gov_records?.udyam?.major_activity || 'Manufacturing / Services',
-      valid: sec1.udyam ? sec1.udyam.status === 'PASS' : true,
+      enterprise_name: sec1.udyam?.enterprise_name || r.gov_records?.udyam?.enterprise_name || '',
+      category: sec1.udyam?.enterprise_type || r.gov_records?.udyam?.category || '',
+      major_activity: r.gov_records?.udyam?.major_activity || '',
+      valid: sec1.udyam ? sec1.udyam.status === 'PASS' : false,
     },
   }
 
@@ -214,7 +207,7 @@ function mapBackendReport(r: any): ComplianceReport {
     final_decision: normFinalDecision,
     officer_decision: hasDecision ? {
       decision: rawOfficer.decision || (normFinalDecision === 'Disqualified' ? 'DISQUALIFIED' : 'QUALIFIED'),
-      officer_name: rawOfficer.officer_name || rawOfficer.officerName || r.decidedBy?.name || 'Shri Rajesh Kumar (DGM - Procurement, CPCL)',
+      officer_name: rawOfficer.officer_name || rawOfficer.officerName || r.decidedBy?.name || 'Authorized Procurement Officer',
       comments: rawOfficer.comments || r.comments || '',
       decided_at: rawOfficer.decided_at || r.updatedAt || new Date().toISOString(),
     } : undefined,
@@ -222,7 +215,7 @@ function mapBackendReport(r: any): ComplianceReport {
 }
 
 function mapBackendAuditLog(l: any): AuditLog {
-  const actorName = l.actor?.name || l.actor?.email || 'Authorized Procurement Officer'
+  const actorName = l.actor?.name || l.actor?.email || 'System'
   const entityType = l.targetType || l.entity_type || 'System'
   const entityId = l.targetId?.toString() || l.entity_id || ''
   return {
@@ -236,7 +229,7 @@ function mapBackendAuditLog(l: any): AuditLog {
     entity_id: entityId,
     target_entity: entityType,
     target_id: entityId,
-    ip_address: l.ip_address || l.ipAddress || '10.24.18.92',
+    ip_address: l.ip_address || l.ipAddress || 'Internal Network',
     timestamp: l.createdAt || l.timestamp || new Date().toISOString(),
     details: l.details ? JSON.stringify(l.details) : (l.metadata ? JSON.stringify(l.metadata) : ''),
   }
@@ -260,14 +253,12 @@ export const apiClient = {
       email: u.email,
       name: u.name,
       role: 'officer',
-      officer_department: u.officer_department || 'Materials & Contracts Directorate',
-      officer_designation: u.officer_designation || 'Chief Manager (Procurement)',
+      officer_department: u.officer_department || '',
+      officer_designation: u.officer_designation || '',
       is_verified: u.isEmailVerified,
     }
     return { user, message: res.data?.message || 'Authentication successful' }
   },
-
-
 
   async getCurrentUser(): Promise<User | null> {
     try {
@@ -279,8 +270,8 @@ export const apiClient = {
         email: u.email,
         name: u.name,
         role: 'officer',
-        officer_department: u.officer_department || 'Materials & Contracts',
-        officer_designation: u.officer_designation || 'Procurement Officer',
+        officer_department: u.officer_department || '',
+        officer_designation: u.officer_designation || '',
         is_verified: u.isEmailVerified,
       }
     } catch {
@@ -399,6 +390,58 @@ export const apiClient = {
   async getAdminDashboardStats(): Promise<{ totalTenders: number; activeTenders: number; totalBids: number; highRiskBids: number }> {
     const res = await api.get('/dashboard/admin')
     return res.data?.data || { totalTenders: 0, activeTenders: 0, totalBids: 0, highRiskBids: 0 }
+  },
+
+  async getAdminKpis(): Promise<any> {
+    const res = await api.get('/analytics/admin/kpis')
+    return res.data?.data || {}
+  },
+
+  async getHistogram(): Promise<{ band: string; count: number }[]> {
+    const res = await api.get('/analytics/admin/histogram')
+    return res.data?.data || []
+  },
+
+  async getRiskBreakdown(): Promise<{ name: string; value: number; color: string }[]> {
+    const res = await api.get('/analytics/admin/risk-breakdown')
+    return res.data?.data || []
+  },
+
+  async getFlaggedDocs(): Promise<{ docType: string; count: number }[]> {
+    const res = await api.get('/analytics/admin/flagged-docs')
+    return res.data?.data || []
+  },
+
+  async getRevenueStats(): Promise<any> {
+    const res = await api.get('/payments/admin/revenue-stats')
+    return res.data?.data || null
+  },
+
+  // Vigilance
+  async getEscalations(status?: string): Promise<any[]> {
+    const url = status ? `/vigilance/escalations?status=${status}` : '/vigilance/escalations'
+    const res = await api.get(url)
+    return res.data?.data || []
+  },
+
+  async getDebarments(): Promise<any[]> {
+    const res = await api.get('/vigilance/debarments')
+    return res.data?.data || []
+  },
+
+  async escalateCase(data: any): Promise<any> {
+    const res = await api.post('/vigilance/escalate', data)
+    return res.data?.data
+  },
+
+  async issueShowCauseNotice(escalationId: string, data: any): Promise<any> {
+    const res = await api.post(`/vigilance/escalations/${escalationId}/show-cause`, data)
+    return res.data?.data
+  },
+
+  async issueFinalDecree(escalationId: string, data: any): Promise<any> {
+    const res = await api.post(`/vigilance/escalations/${escalationId}/decree`, data)
+    return res.data?.data
   },
 
   async getAuditLogs(): Promise<AuditLog[]> {

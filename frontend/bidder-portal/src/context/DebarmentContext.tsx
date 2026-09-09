@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { useAuth } from './AuthContext'
+import { api } from '../api/client'
 
 interface DebarmentRecordType {
   _id: string
@@ -51,15 +52,18 @@ export const DebarmentProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [loading, setLoading] = useState<boolean>(false)
 
   const checkStatus = async (gstin?: string) => {
-    const targetGstin = gstin || user?.gstin || '27AABCU9603R1ZM' // Fallback to demo debarred GSTIN for testing if needed
-    if (!targetGstin) return
+    const targetGstin = gstin || user?.gstin
+    if (!targetGstin) {
+      setIsDebarred(false)
+      setDebarmentRecord(null)
+      setShowCauseNotices([])
+      return
+    }
 
     setLoading(true)
     try {
-      const response = await fetch(
-        `http://localhost:8000/api/v1/vigilance/debarment-status/${targetGstin}`
-      )
-      const data = await response.json()
+      const response = await api.get(`/vigilance/debarment-status/${targetGstin}`)
+      const data = response.data
       if (data.success && data.data) {
         setIsDebarred(!!data.data.isDebarred)
         setDebarmentRecord(data.data.debarmentRecord || null)
@@ -81,24 +85,13 @@ export const DebarmentProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }
 
   const submitShowCauseResponse = async (id: string, responseText: string, evidenceDocs?: string[]) => {
-    const response = await fetch(
-      `http://localhost:8000/api/v1/vigilance/escalations/${id}/respond-show-cause`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          responseText,
-          evidenceDocs: evidenceDocs || [],
-        }),
-      }
-    )
+    const response = await api.post(`/vigilance/escalations/${id}/respond-show-cause`, {
+      responseText,
+      evidenceDocs: evidenceDocs || [],
+    })
 
-    const data = await response.json()
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to submit Show Cause response')
+    if (!response.data?.success) {
+      throw new Error(response.data?.message || 'Failed to submit Show Cause response')
     }
 
     await checkStatus()

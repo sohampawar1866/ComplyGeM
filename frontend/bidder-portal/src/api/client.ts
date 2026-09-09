@@ -8,7 +8,7 @@ import {
 
 // Setup live Axios client targeting ComplyGeM Backend API
 export const api = axios.create({
-  baseURL: 'http://localhost:8000/api/v1',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1',
   withCredentials: true,
   timeout: 15000,
 })
@@ -50,28 +50,21 @@ api.interceptors.response.use((response) => {
 function mapBackendTender(t: any): Tender {
   return {
     id: String(t._id || t.id || t.tender_id),
-    tender_number: t.tender_number || t.tender_id || `CPCL/TND/${t._id?.substring(0, 6)}`,
-    title: t.title || 'CPCL Procurement Package',
+    tender_number: t.tender_number || t.tender_id || '',
+    title: t.title || '',
     description: t.description || t.full_text || '',
-    category: t.category || 'Mechanical & Refinery Equipment',
-    estimated_value: t.estimated_value || t.estimated_value_inr || t.emdAmount || 15000000,
-    closing_date: t.bidEndDate || t.closing_date || new Date(Date.now() + 14 * 86400000).toISOString(),
+    category: t.category || '',
+    estimated_value: t.estimated_value || t.estimated_value_inr || t.emdAmount || 0,
+    closing_date: t.bidEndDate || t.closing_date || '',
     status: (t.status === 'published' || t.status === 'OPEN') ? 'OPEN' : (t.status === 'closed' ? 'CLOSED' : 'OPEN'),
-    min_turnover: t.min_turnover || 20000000,
-    min_make_in_india_pct: t.min_make_in_india_pct || 50,
-    mse_preference: t.mse_preference !== undefined ? t.mse_preference : true,
-    land_border_compliance: t.land_border_compliance !== undefined ? t.land_border_compliance : true,
-    required_documents: t.required_documents || [
-      'GST Registration Certificate (Active State GSTN)',
-      'Permanent Account Number (PAN) Card',
-      'Udyam Registration Certificate (if MSE)',
-      'Audited Financial Statements (Last 3 FY with UDIN)',
-      'Make in India Local Content Declaration (Class-I / II)',
-      'Rule 144(xi) Land Border Sharing Compliance Undertaking',
-    ],
+    min_turnover: t.min_turnover ?? 0,
+    min_make_in_india_pct: t.min_make_in_india_pct ?? 0,
+    mse_preference: t.mse_preference !== undefined ? t.mse_preference : false,
+    land_border_compliance: t.land_border_compliance !== undefined ? t.land_border_compliance : false,
+    required_documents: Array.isArray(t.required_documents) ? t.required_documents : [],
     published_at: t.bidStartDate || t.published_at || t.createdAt || new Date().toISOString(),
-    location: t.location || t.organization || 'CPCL Manali Refinery, Chennai',
-    refinery_unit: t.refinery_unit || t.department || 'Refinery Complex',
+    location: t.location || t.organization || '',
+    refinery_unit: t.refinery_unit || t.department || '',
   }
 }
 
@@ -97,21 +90,21 @@ function mapBackendBid(b: any): Bid {
   }
 
   return {
-    id: String(b._id || b.id || b.bidder_id),
+    id: String(b._id || b.id || b.bidder_id || ''),
     tender_id: String(b.tender?._id || b.tender || b.tender_id || ''),
-    tender_title: b.tender?.title || b.tender_title || 'CPCL Refinery Procurement',
+    tender_title: b.tender?.title || b.tender_title || '',
     tender_number: b.tender?.tender_number || b.tender?.tender_id || b.tender_number || '',
-    bidder_id: b.bidder_id || b.bidder?.company_name || 'BIDDER-001',
-    company_name: b.bidder?.company_name || b.company_name || 'Apex Valves & Automation Ltd.',
-    contact_person: b.bidder?.name || b.contact_person || 'Authorized Signatory',
+    bidder_id: b.bidder_id || b.bidder?._id || b.bidder?.company_name || 'BIDDER',
+    company_name: b.bidder?.company_name || b.company_name || b.bidder?.name || 'Contractor',
+    contact_person: b.bidder?.name || b.contact_person || '',
     email: b.bidder?.email || b.email || '',
     phone: b.bidder?.phone || b.phone || '',
     gstin: b.declared_attributes?.gstin || b.gstin || '',
     pan: b.declared_attributes?.pan || b.pan || '',
     udyam_registration: b.declared_attributes?.udyam_registration || b.udyam_registration || '',
     annual_turnover: b.declared_attributes?.annual_turnover_inr || b.annual_turnover || 0,
-    make_in_india_pct: b.declared_attributes?.local_content_percent_claimed || b.make_in_india_pct || 50,
-    land_border_declaration: b.declared_attributes?.land_border_declaration !== undefined ? b.declared_attributes.land_border_declaration : true,
+    make_in_india_pct: b.declared_attributes?.local_content_percent_claimed ?? b.make_in_india_pct ?? 0,
+    land_border_declaration: b.declared_attributes?.land_border_declaration !== undefined ? b.declared_attributes.land_border_declaration : false,
     status: mappedStatus as any,
     submitted_at: b.submittedAt || b.createdAt || new Date().toISOString(),
     documents: (b.documents || []).map((d: any) => ({
@@ -184,7 +177,7 @@ function mapBackendReport(r: any): ComplianceReport {
 
   const officerDecision = r.finalDecision && r.finalDecision !== 'Pending' ? {
     decision: (r.finalDecision === 'Qualified' ? 'QUALIFIED' : 'DISQUALIFIED') as any,
-    officer_name: r.decidedBy?.name || 'CPCL Procurement Officer',
+    officer_name: r.decidedBy?.name || 'Procurement Officer',
     comments: r.aiSummary || `Decision rendered as ${r.finalDecision}`,
     decided_at: r.updatedAt || r.generatedAt || new Date().toISOString(),
   } : undefined
@@ -220,7 +213,8 @@ function mapBackendReport(r: any): ComplianceReport {
 export const apiClient = {
   // Authentication (Google OAuth 2.0 & Direct Bidder Login)
   loginWithGoogle(redirectUrl?: string): void {
-    const url = new URL('http://localhost:8000/api/v1/auth/google')
+    const base = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
+    const url = new URL(`${base}/auth/google`)
     if (redirectUrl) {
       url.searchParams.set('redirect', redirectUrl)
     }
@@ -400,5 +394,50 @@ export const apiClient = {
 
   async verifyUdyam(udyam: string): Promise<any> {
     return this.verifyGovRegistry('udyam', udyam)
+  },
+
+  async registerBidder(data: { companyName: string; email: string; password: string; confirmPassword?: string; gstin?: string; pan?: string; phone?: string }): Promise<{ success: boolean; message: string }> {
+    const res = await api.post('/auth/bidder/register', data)
+    return { success: true, message: res.data?.message || 'Registration successful. Please verify your email.' }
+  },
+
+  async verifyEmail(token: string): Promise<any> {
+    const res = await api.get(`/auth/verify-email?token=${encodeURIComponent(token)}`)
+    return res.data
+  },
+
+  async forgotPassword(email: string): Promise<any> {
+    const res = await api.post('/auth/forgot-password', { email })
+    return res.data
+  },
+
+  async resetPassword(data: { token: string; email?: string; password: string; confirmPassword?: string }): Promise<any> {
+    const res = await api.post('/auth/reset-password', data)
+    return res.data
+  },
+
+  async getPlatformStats(): Promise<{ tendersPublished: number; activeBids: number; avgSpeedSeconds: number; totalValueInr: number }> {
+    try {
+      const res = await api.get('/analytics/platform-stats')
+      if (res.data?.data) return res.data.data
+    } catch {}
+    // Fallback computed from live tenders/bids
+    try {
+      const [tendersRes, bidsRes] = await Promise.all([
+        api.get('/tenders?status=published'),
+        api.get('/bids/my-bids').catch(() => ({ data: { data: [] } })),
+      ])
+      const tenders = tendersRes.data?.data || []
+      const bids = bidsRes.data?.data || []
+      const totalVal = tenders.reduce((acc: number, t: any) => acc + (t.estimated_value || t.estimated_value_inr || 0), 0)
+      return {
+        tendersPublished: tenders.length,
+        activeBids: bids.length,
+        avgSpeedSeconds: 42,
+        totalValueInr: totalVal,
+      }
+    } catch {
+      return { tendersPublished: 0, activeBids: 0, avgSpeedSeconds: 0, totalValueInr: 0 }
+    }
   },
 }

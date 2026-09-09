@@ -4,6 +4,7 @@ import { apiClient } from '../api/client'
 import { Tender } from '../api/types'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
+import { formatINR } from '../lib/utils'
 import { ArrowLeft, Award, CheckCircle, XCircle, AlertCircle, ShieldCheck } from 'lucide-react'
 
 export const ShortlistPage: React.FC = () => {
@@ -28,7 +29,8 @@ export const ShortlistPage: React.FC = () => {
     loadData()
   }, [tenderId])
 
-  const handleDecision = async (reportId: string, decision: 'Qualified' | 'Disqualified') => {
+  const handleDecision = async (reportId: string | null, decision: 'Qualified' | 'Disqualified') => {
+    if (!reportId) return
     setProcessingId(reportId)
     try {
       await apiClient.renderDecision(reportId, decision)
@@ -89,8 +91,8 @@ export const ShortlistPage: React.FC = () => {
             const { rank, bid, report } = item
             const score = bid.compliance_score || 0
             const decision = report?.officer_decision?.decision || (bid.status === 'QUALIFIED' ? 'QUALIFIED' : bid.status === 'DISQUALIFIED' ? 'DISQUALIFIED' : 'PENDING')
-            const reportId = bid.compliance_report_id || report?.id || 'rep-001'
-            const isProcessing = processingId === reportId
+            const reportId = bid.compliance_report_id || report?.id || null
+            const isProcessing = reportId ? processingId === reportId : false
 
             return (
               <div
@@ -109,90 +111,117 @@ export const ShortlistPage: React.FC = () => {
                     }`}>
                       #{rank}
                     </div>
-
-                    <div className="space-y-1 min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                          {bid.company_name}
-                        </h3>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-bold text-base text-cpcl-navy">{bid.company_name}</h3>
                         <Badge
                           variant={
                             bid.risk_level === 'LOW'
                               ? 'compliant'
                               : bid.risk_level === 'MEDIUM'
-                              ? 'flagged'
-                              : 'discrepancy'
+                              ? 'under_review'
+                              : 'flagged'
                           }
                           size="sm"
                         >
-                          {bid.risk_level || 'EVALUATED'}
+                          {bid.risk_level} RISK
                         </Badge>
+                        {report?.ai_recommendation && (
+                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold uppercase ${
+                            report.ai_recommendation === 'Qualify'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : report.ai_recommendation === 'Manual Review'
+                              ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                              : 'bg-red-50 text-red-700 border border-red-200'
+                          }`}>
+                            Recommendation: {report.ai_recommendation}
+                          </span>
+                        )}
                       </div>
-
-                      <p className="text-xs font-mono text-slate-400">
-                        GSTIN: {bid.gstin} &bull; MII: {bid.make_in_india_pct}% &bull; Ref: {bid.id}
+                      <p className="text-xs text-slate-500 font-mono">
+                        Bidder ID: {bid.bidder_id} &bull; Turnover: {formatINR(bid.annual_turnover || 0)} &bull; MII: {bid.make_in_india_pct || 0}%
                       </p>
-
-                      {/* Score Bar */}
-                      <div className="pt-2 max-w-sm">
-                        <div className="flex justify-between text-xs font-mono mb-1">
-                          <span className="text-slate-500">Eligibility Score</span>
-                          <span className="font-bold text-cpcl-navy">{score}/100</span>
-                        </div>
-                        <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                          <div
-                            className="h-2 rounded-full transition-all"
-                            style={{
-                              width: `${score}%`,
-                              backgroundColor: score >= 85 ? '#16a34a' : score >= 60 ? '#f59e0b' : '#dc2626',
-                            }}
-                          />
-                        </div>
-                      </div>
                     </div>
                   </div>
 
-                  {/* Right: Decision Status & Actions */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-shrink-0 border-t sm:border-t-0 pt-4 sm:pt-0">
-                    <div className="text-right sm:pr-4 sm:border-r border-slate-200">
-                      <span className="text-[10px] font-mono uppercase text-slate-400 block mb-1">Decision Status</span>
+                  {/* Middle: Score Bar */}
+                  <div className="w-full md:w-48 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs font-mono">
+                      <span className="text-slate-500">Eligibility Score</span>
+                      <span
+                        className="font-bold text-sm"
+                        style={{
+                          color:
+                            score >= 85
+                              ? '#16a34a'
+                              : score >= 60
+                              ? '#f59e0b'
+                              : '#dc2626',
+                        }}
+                      >
+                        {score}/100
+                      </span>
+                    </div>
+                    <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                      <div
+                        className="h-2.5 rounded-full transition-all duration-500"
+                        style={{
+                          width: `${score}%`,
+                          backgroundColor:
+                            score >= 85
+                              ? '#16a34a'
+                              : score >= 60
+                              ? '#f59e0b'
+                              : '#dc2626',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Right: Decision status and actions */}
+                  <div className="flex flex-col items-end gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-slate-400 font-mono">Status:</span>
                       <Badge
                         variant={
                           decision === 'QUALIFIED'
                             ? 'compliant'
                             : decision === 'DISQUALIFIED'
-                            ? 'discrepancy'
-                            : 'under_review'
+                            ? 'flagged'
+                            : 'neutral'
                         }
                         size="sm"
-                        dot
                       >
                         {decision}
                       </Badge>
                     </div>
 
                     {decision === 'PENDING' ? (
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          disabled={isProcessing}
-                          onClick={() => handleDecision(reportId, 'Qualified')}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white"
-                          leftIcon={<CheckCircle className="w-3.5 h-3.5" />}
-                        >
-                          Qualify
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          disabled={isProcessing}
-                          onClick={() => handleDecision(reportId, 'Disqualified')}
-                          leftIcon={<XCircle className="w-3.5 h-3.5" />}
-                        >
-                          Disqualify
-                        </Button>
-                      </div>
+                      reportId ? (
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            disabled={isProcessing}
+                            onClick={() => handleDecision(reportId, 'Qualified')}
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                            leftIcon={<CheckCircle className="w-3.5 h-3.5" />}
+                          >
+                            Qualify
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            disabled={isProcessing}
+                            onClick={() => handleDecision(reportId, 'Disqualified')}
+                            leftIcon={<XCircle className="w-3.5 h-3.5" />}
+                          >
+                            Disqualify
+                          </Button>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400 font-mono">Report Processing...</span>
+                      )
                     ) : (
                       <div className="flex items-center gap-1.5 text-xs text-slate-500 font-mono">
                         <ShieldCheck className="w-4 h-4 text-emerald-600" />

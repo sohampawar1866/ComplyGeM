@@ -76,12 +76,14 @@ export const FlaggedDocBarChart: React.FC<FlaggedDocBarChartProps> = ({ data }) 
                 </ResponsiveContainer>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-hairline bg-slate-50 px-4 py-3 rounded-2xl flex items-center justify-between text-xs text-slate-600">
-                <span className="font-medium">
-                    <strong className="text-amber-800 font-bold">Primary Compliance Bottleneck:</strong> GST Returns mismatch accounts for 40% (14 cases) of manual review flags.
-                </span>
-                <span className="font-mono text-[11px] text-slate-400">Rule 144(xi) Audit</span>
-            </div>
+            {data.length > 0 ? (
+                <div className="mt-4 pt-3 border-t border-hairline bg-slate-50 px-4 py-3 rounded-2xl flex items-center justify-between text-xs text-slate-600">
+                    <span className="font-medium">
+                        <strong className="text-amber-800 font-bold">Primary Compliance Flag:</strong> {data[0].docType} ({data[0].count} manual review cases)
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-400">Rule 144(xi) Audit</span>
+                </div>
+            ) : null}
         </div>
     );
 };

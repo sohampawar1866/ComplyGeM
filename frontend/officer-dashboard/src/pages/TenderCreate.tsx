@@ -80,6 +80,9 @@ export const TenderCreate: React.FC = () => {
   const [refineryUnit, setRefineryUnit] = useState('Hydrocracker Unit (HCU-III)')
   const [msePreference, setMsePreference] = useState(true)
   const [landBorderCompliance, setLandBorderCompliance] = useState(true)
+  const [closingDate, setClosingDate] = useState<string>(
+    new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10)
+  )
 
   // Active Checklist for This Tender
   const [requiredDocs, setRequiredDocs] = useState<string[]>([
@@ -161,7 +164,7 @@ export const TenderCreate: React.FC = () => {
         mse_preference: msePreference,
         land_border_compliance: landBorderCompliance,
         required_documents: requiredDocs,
-        closing_date: new Date(Date.now() + 15 * 86400000).toISOString(),
+        closing_date: new Date(closingDate).toISOString(),
       })
       navigate(`/tenders/${created.id}/bids`)
     } finally {
@@ -267,7 +270,7 @@ export const TenderCreate: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
                     Operating Refinery Unit Complex
@@ -298,6 +301,22 @@ export const TenderCreate: React.FC = () => {
                   />
                   <span className="text-[11px] text-slate-500 mt-1 block">
                     Equivalent: {formatINR(estimatedValue)}
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-mono uppercase font-semibold text-slate-700 mb-1.5">
+                    Tender Closing Date
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={closingDate}
+                    onChange={(e) => setClosingDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cpcl-navy"
+                  />
+                  <span className="text-[11px] text-slate-500 mt-1 block">
+                    Submission deadline
                   </span>
                 </div>
               </div>

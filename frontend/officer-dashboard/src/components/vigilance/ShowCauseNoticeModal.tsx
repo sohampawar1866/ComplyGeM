@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { X, AlertCircle, FileText, Send, Calendar, Clock } from 'lucide-react'
 import { Button } from '../common/Button'
+import { apiClient } from '../../api/client'
 
 interface ShowCauseNoticeModalProps {
   isOpen: boolean
@@ -35,7 +36,7 @@ export const ShowCauseNoticeModal: React.FC<ShowCauseNoticeModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!noticeText.trim()) {
-      setError('Notice text cannot be empty.')
+      setError('Notice text is required.')
       return
     }
 
@@ -48,30 +49,15 @@ export const ShowCauseNoticeModal: React.FC<ShowCauseNoticeModalProps> = ({
         .map((s) => s.trim())
         .filter(Boolean)
 
-      const response = await fetch(
-        `http://localhost:8000/api/v1/vigilance/escalations/${escalationId}/show-cause`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify({
-            noticeText,
-            evidenceDocs: docsArray,
-          }),
-        }
-      )
+      await apiClient.issueShowCauseNotice(escalationId, {
+        noticeText,
+        evidenceDocs: docsArray,
+      })
 
-      const data = await response.json()
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to issue Show Cause Notice')
-      }
-
-      if (onSuccess) onSuccess()
+      onSuccess?.()
       onClose()
     } catch (err: any) {
-      setError(err.message || 'An error occurred while dispatching notice')
+      setError(err?.response?.data?.message || err?.message || 'Failed to issue Show Cause Notice.')
     } finally {
       setLoading(false)
     }

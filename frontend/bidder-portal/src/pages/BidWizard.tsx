@@ -103,15 +103,9 @@ export const BidWizard: React.FC = () => {
         uploaded_at: new Date().toISOString(),
       }
       setDocuments((prev) => [...prev.filter((d) => d.doc_type !== docType), newDoc])
-    } catch (err) {
-      console.warn('File upload fallback:', err)
-      const fallbackDoc: BidDocument = {
-        doc_type: docType,
-        file_name: file.name,
-        file_size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
-        uploaded_at: new Date().toISOString(),
-      }
-      setDocuments((prev) => [...prev.filter((d) => d.doc_type !== docType), fallbackDoc])
+    } catch (err: any) {
+      console.error('File upload failed:', err)
+      alert(err?.response?.data?.message || err?.message || 'File upload failed. Please ensure the backend service is running and try again.')
     } finally {
       setUploadingDocType(null)
     }

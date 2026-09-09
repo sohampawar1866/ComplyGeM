@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
+import { useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { ShieldCheck, AlertTriangle, ArrowRight, Building2, KeyRound } from 'lucide-react'
 
@@ -167,30 +167,32 @@ export const Auth: React.FC = () => {
             </div>
           )}
 
-          {/* 1-Click Demo Contractor Quick Sign-In */}
-          <div className="mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-cpcl-navy" />
-                Seeded Demo Contractor
-              </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                Ready to Test
-              </span>
+          {/* 1-Click Demo Contractor Quick Sign-In (Development Only) */}
+          {import.meta.env.DEV && (
+            <div className="mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-cpcl-navy" />
+                  Development Quick Sign-In
+                </span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                  Test Mode
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 mb-3">
+                Apex Valves &amp; Automation Ltd. (<code className="text-slate-700">bidder@apexvalves.com</code>)
+              </p>
+              <button
+                type="button"
+                onClick={handleDemoLogin}
+                disabled={isSubmitting}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-cpcl-navy text-white text-xs font-semibold hover:bg-cpcl-navy-dark transition-all disabled:opacity-50"
+              >
+                {isSubmitting ? 'Signing in...' : '1-Click Contractor Sign In & Continue'}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
-            <p className="text-[11px] text-slate-500 mb-3">
-              Apex Valves &amp; Automation Ltd. (<code className="text-slate-700">bidder@apexvalves.com</code>)
-            </p>
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-cpcl-navy text-white text-xs font-semibold hover:bg-cpcl-navy-dark transition-all disabled:opacity-50"
-            >
-              {isSubmitting ? 'Signing in...' : '1-Click Contractor Sign In & Continue'}
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          )}
 
           {/* Divider */}
           <div className="relative my-6 text-center">
@@ -243,14 +245,19 @@ export const Auth: React.FC = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="e.g. bidder@apexvalves.com"
+                placeholder="e.g. contractor@domain.com"
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cpcl-navy focus:border-transparent bg-white"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Password
+                </label>
+                <Link to="/forgot-password" className="text-[11px] text-cpcl-navy hover:underline font-medium">
+                  Forgot password?
+                </Link>
+              </div>
               <input
                 type="password"
                 value={password}
@@ -267,6 +274,12 @@ export const Auth: React.FC = () => {
               <KeyRound className="w-3.5 h-3.5" />
               {isSubmitting ? 'Verifying...' : 'Sign In with Email & Password'}
             </button>
+
+            <div className="text-center pt-2">
+              <Link to="/register" className="text-xs text-cpcl-navy font-semibold hover:underline">
+                New vendor? Register for CPCL e-Tendering &rarr;
+              </Link>
+            </div>
           </form>
 
           {/* Info Card */}

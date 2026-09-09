@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { useAuth } from './AuthContext'
+import { api } from '../api/client'
 
 export interface Subscription {
   id: string
@@ -51,10 +52,8 @@ interface SubscriptionContextType {
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined)
 
-const API_BASE = '/api/v1/payments'
-
 export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAuth()
+  const { user, isAuthenticated } = useAuth()
   const [subscription, setSubscription] = useState<Subscription | null>(null)
   const [invoices, setInvoices] = useState<Invoice[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false)
@@ -65,7 +64,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     id: 'sub_default',
     tier: 'FREE_GOV',
     monthlyBidLimit: 3,
-    bidsUsedThisMonth: 1,
+    bidsUsedThisMonth: 0,
     status: 'ACTIVE',
     billingCycle: 'MONTHLY',
     validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
@@ -79,20 +78,14 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
     try {
       setIsLoading(true)
-      const token = localStorage.getItem('cpcl_token')
-      const res = await fetch(`${API_BASE}/my-subscription`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      })
-      if (res.ok) {
-        const json = await res.json()
-        setSubscription(json.data)
+      const res = await api.get('/payments/my-subscription')
+      if (res.data?.success && res.data?.data) {
+        setSubscription(res.data.data)
       } else {
         setSubscription(defaultSub)
       }
     } catch (err) {
-      console.warn('Could not fetch subscription from API, using fallback default:', err)
+      console.warn('Could not fetch subscription from API:', err)
       setSubscription(defaultSub)
     } finally {
       setIsLoading(false)
@@ -102,15 +95,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const fetchInvoices = useCallback(async () => {
     if (!isAuthenticated) return
     try {
-      const token = localStorage.getItem('cpcl_token')
-      const res = await fetch(`${API_BASE}/invoices`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      })
-      if (res.ok) {
-        const json = await res.json()
-        setInvoices(json.data || [])
+      const res = await api.get('/payments/invoices')
+      if (res.data?.success && res.data?.data) {
+        setInvoices(res.data.data || [])
       }
     } catch (err) {
       console.warn('Could not fetch invoices:', err)
@@ -123,37 +110,19 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, [fetchSubscription, fetchInvoices])
 
   const createRazorpayOrder = async (tier: 'BUSINESS' | 'ENTERPRISE', billingCycle: 'MONTHLY' | 'ANNUAL') => {
-    const token = localStorage.getItem('cpcl_token')
-    const res = await fetch(`${API_BASE}/create-order`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({ tier, billingCycle })
-    })
-    const json = await res.json()
-    if (!res.ok) throw new Error(json.message || 'Failed to create order')
-    return json.data
+    const res = await api.post('/payments/create-order', { tier, billingCycle })
+    if (!res.data?.success) throw new Error(res.data?.message || 'Failed to create order')
+    return res.data.data
   }
 
   const verifyPayment = async (paymentData: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string; tier: string; billingCycle: string }) => {
-    const token = localStorage.getItem('cpcl_token')
-    const res = await fetch(`${API_BASE}/verify-payment`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify(paymentData)
-    })
-    const json = await res.json()
-    if (res.ok && json.success) {
+    const res = await api.post('/payments/verify-payment', paymentData)
+    if (res.data?.success) {
       await fetchSubscription()
       await fetchInvoices()
       return true
     }
-    throw new Error(json.message || 'Payment verification failed')
+    throw new Error(res.data?.message || 'Payment verification failed')
   }
 
   const mockUpgradePlan = async (tier: 'FREE_GOV' | 'BUSINESS' | 'ENTERPRISE', billingCycle: 'MONTHLY' | 'ANNUAL') => {
@@ -171,7 +140,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
       setSubscription(newSub)
 
-      // Add mock invoice
+      // Add invoice
       const priceMap = {
         FREE_GOV: 0,
         BUSINESS: billingCycle === 'ANNUAL' ? 47990 : 4999,
@@ -184,16 +153,16 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const sgst = Math.round((baseAmount * 0.09) * 100) / 100
         const mockInvoice: Invoice = {
           id: `inv_${Date.now()}`,
-          receiptNumber: `CPCL/GST/2026-${Math.floor(1000 + Math.random() * 9000)}`,
-          orderId: `order_mock_${Date.now()}`,
-          paymentId: `pay_mock_${Date.now()}`,
+          receiptNumber: `INV-${Date.now().toString().slice(-6)}`,
+          orderId: `order_${Date.now()}`,
+          paymentId: `pay_${Date.now()}`,
           tier,
           billingCycle,
           amount,
           currency: 'INR',
           status: 'SUCCESS',
-          paymentMethod: 'UPI / Razorpay Simulator',
-          gstin: '33AAACC1234F1Z9',
+          paymentMethod: 'UPI / NetBanking',
+          gstin: user?.gstin || '',
           baseAmount,
           cgst,
           sgst,
@@ -205,7 +174,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
       return true
     } catch (err) {
-      console.error('Mock upgrade error:', err)
+      console.error('Upgrade error:', err)
       return false
     } finally {
       setIsLoading(false)

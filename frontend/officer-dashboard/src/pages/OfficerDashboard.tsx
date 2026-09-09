@@ -27,123 +27,6 @@ import {
   BarChart2,
 } from 'lucide-react';
 
-const DEFAULT_BIDS: Bid[] = [
-  {
-    id: 'bid-001',
-    tender_id: 'CPCL/MR/2026/MECH/8842',
-    tender_title: 'Annual Turnaround & Hydrocracker Maintenance - Manali Refinery Phase III',
-    tender_number: 'CPCL/MR/2026/MECH/8842',
-    bidder_id: 'BID-APEX-01',
-    company_name: 'Apex Valves & Automation Ltd.',
-    contact_person: 'Anand Sundaram',
-    email: 'bidder@apexvalves.com',
-    phone: '+91 98401 23456',
-    gstin: '33AAACA1234F1Z5',
-    pan: 'AAACA1234F',
-    udyam_registration: 'UDYAM-TN-03-0098765',
-    annual_turnover: 68000000,
-    make_in_india_pct: 65,
-    land_border_declaration: true,
-    status: 'SUBMITTED',
-    submitted_at: new Date('2026-09-01T14:30:00Z').toISOString(),
-    documents: [],
-    compliance_score: 88,
-    risk_level: 'LOW',
-  },
-  {
-    id: 'bid-002',
-    tender_id: 'CPCL/MR/2026/MECH/8842',
-    tender_title: 'Annual Turnaround & Hydrocracker Maintenance - Manali Refinery Phase III',
-    tender_number: 'CPCL/MR/2026/MECH/8842',
-    bidder_id: 'BID-CPES-02',
-    company_name: 'Chennai Petro-Engineering Services Ltd.',
-    contact_person: 'Vikram Malhotra',
-    email: 'bidder@chennai-infra.co.in',
-    phone: '+91 98402 98765',
-    gstin: '33AABCC5678K1Z2',
-    pan: 'AABCC5678K',
-    udyam_registration: '',
-    annual_turnover: 44000000,
-    make_in_india_pct: 52,
-    land_border_declaration: true,
-    status: 'UNDER_REVIEW',
-    submitted_at: new Date('2026-09-03T11:15:00Z').toISOString(),
-    documents: [],
-    compliance_score: 64,
-    risk_level: 'MEDIUM',
-  },
-  {
-    id: 'bid-003',
-    tender_id: 'CPCL/MR/2026/SOLAR/4105',
-    tender_title: '5 MW Grid-Connected Rooftop & Ground-Mounted Solar PV Plant EPC Contract',
-    tender_number: 'CPCL/MR/2026/SOLAR/4105',
-    bidder_id: 'BID-SOLAR-03',
-    company_name: 'GreenEnergy Solutions Pvt. Ltd.',
-    contact_person: 'Rajesh K.',
-    email: 'contact@greenenergy.in',
-    phone: '+91 98403 11223',
-    gstin: '33AABCS1234D1Z8',
-    pan: 'AABCS1234D',
-    udyam_registration: 'UDYAM-TN-03-0012345',
-    annual_turnover: 92000000,
-    make_in_india_pct: 45,
-    land_border_declaration: false,
-    status: 'UNDER_REVIEW',
-    submitted_at: new Date('2026-09-04T16:20:00Z').toISOString(),
-    documents: [],
-    compliance_score: 42,
-    risk_level: 'HIGH',
-  },
-];
-
-const DEFAULT_AUDIT_LOGS: AuditLog[] = [
-  {
-    id: 'log-001',
-    action: 'COMPLIANCE_EVALUATED',
-    actor: 'LangGraph Multi-Agent Engine',
-    actor_id: 'SYSTEM',
-    actor_name: 'AI Agent',
-    actor_role: 'officer',
-    entity_type: 'ComplianceReport',
-    entity_id: 'rep-001',
-    target_entity: 'ComplianceReport',
-    target_id: 'rep-001',
-    ip_address: '10.24.18.92',
-    timestamp: new Date('2026-09-08T10:15:00Z').toISOString(),
-    details: JSON.stringify({ score: 88, risk: 'Low', recommendation: 'Qualify', bidder: 'Apex Valves & Automation Ltd.' }),
-  },
-  {
-    id: 'log-002',
-    action: 'BID_SUBMITTED',
-    actor: 'Anand Sundaram (Apex Valves)',
-    actor_id: 'bidder-1',
-    actor_name: 'Apex Valves',
-    actor_role: 'bidder',
-    entity_type: 'Bid',
-    entity_id: 'bid-001',
-    target_entity: 'Bid',
-    target_id: 'bid-001',
-    ip_address: '10.24.18.92',
-    timestamp: new Date('2026-09-07T14:30:00Z').toISOString(),
-    details: JSON.stringify({ bidder_id: 'BID-APEX-01', tender_id: 'CPCL/MR/2026/MECH/8842' }),
-  },
-  {
-    id: 'log-003',
-    action: 'TENDER_CREATED',
-    actor: 'Shri R. Venkatraman',
-    actor_id: 'off-001',
-    actor_name: 'Shri R. Venkatraman',
-    actor_role: 'officer',
-    entity_type: 'Tender',
-    entity_id: 'tnd-001',
-    target_entity: 'Tender',
-    target_id: 'tnd-001',
-    ip_address: '10.24.18.92',
-    timestamp: new Date('2026-09-06T11:00:00Z').toISOString(),
-    details: JSON.stringify({ tender_id: 'CPCL/MR/2026/MECH/8842', title: 'Annual Turnaround & Hydrocracker Maintenance' }),
-  },
-];
-
 export const OfficerDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [bids, setBids] = useState<Bid[]>([]);
@@ -157,46 +40,69 @@ export const OfficerDashboard: React.FC = () => {
   const [isSlideOverOpen, setIsSlideOverOpen] = useState<boolean>(false);
 
   // Chart state
-  const [histogramData, setHistogramData] = useState<{ band: string; count: number }[]>([
-    { band: '0-20', count: 2 },
-    { band: '21-40', count: 4 },
-    { band: '41-60', count: 8 },
-    { band: '61-80', count: 18 },
-    { band: '81-100', count: 32 },
-  ]);
-
-  const [riskData, setRiskData] = useState<{ name: string; value: number; color: string }[]>([
-    { name: 'Low Risk', value: 65, color: '#0F766E' },
-    { name: 'Medium Risk', value: 25, color: '#B7791F' },
-    { name: 'High Risk', value: 10, color: '#B3261E' },
-  ]);
-
-  const [flaggedDocs, setFlaggedDocs] = useState<{ docType: string; count: number }[]>([
-    { docType: 'GST Returns', count: 14 },
-    { docType: 'Udyam Certificate', count: 9 },
-    { docType: 'EPFO Clearance', count: 6 },
-    { docType: 'PAN Card', count: 4 },
-    { docType: 'ESIC Certificate', count: 2 },
-  ]);
+  const [histogramData, setHistogramData] = useState<{ band: string; count: number }[]>([]);
+  const [riskData, setRiskData] = useState<{ name: string; value: number; color: string }[]>([]);
+  const [flaggedDocs, setFlaggedDocs] = useState<{ docType: string; count: number }[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
-      const [bidsRes, tendersRes, statsRes, logsRes] = await Promise.allSettled([
+      const [bidsRes, tendersRes, statsRes, logsRes, histRes, riskRes, flaggedRes] = await Promise.allSettled([
         apiClient.getAllBids(),
         apiClient.getTenders(),
         apiClient.getAdminDashboardStats(),
         apiClient.getAuditLogs(),
+        apiClient.getHistogram(),
+        apiClient.getRiskBreakdown(),
+        apiClient.getFlaggedDocs(),
       ]);
 
-      const fetchedBids = bidsRes.status === 'fulfilled' && bidsRes.value.length > 0 ? bidsRes.value : DEFAULT_BIDS;
+      const fetchedBids = bidsRes.status === 'fulfilled' ? bidsRes.value : [];
       const fetchedTenders = tendersRes.status === 'fulfilled' ? tendersRes.value : [];
       const fetchedStats = statsRes.status === 'fulfilled' ? statsRes.value : null;
-      const fetchedLogs = logsRes.status === 'fulfilled' && logsRes.value.length > 0 ? logsRes.value : DEFAULT_AUDIT_LOGS;
+      const fetchedLogs = logsRes.status === 'fulfilled' ? logsRes.value : [];
 
       setBids(fetchedBids);
       setTenders(fetchedTenders);
       setStats(fetchedStats);
       setAuditLogs(fetchedLogs.slice(0, 5));
+
+      if (histRes.status === 'fulfilled' && histRes.value.length > 0) {
+        setHistogramData(histRes.value);
+      } else if (fetchedBids.length > 0) {
+        const bands = [
+          { band: '0-20', count: 0 },
+          { band: '21-40', count: 0 },
+          { band: '41-60', count: 0 },
+          { band: '61-80', count: 0 },
+          { band: '81-100', count: 0 },
+        ];
+        fetchedBids.forEach((b) => {
+          const s = b.compliance_score || 0;
+          if (s <= 20) bands[0].count++;
+          else if (s <= 40) bands[1].count++;
+          else if (s <= 60) bands[2].count++;
+          else if (s <= 80) bands[3].count++;
+          else bands[4].count++;
+        });
+        setHistogramData(bands);
+      }
+
+      if (riskRes.status === 'fulfilled' && riskRes.value.length > 0) {
+        setRiskData(riskRes.value);
+      } else if (fetchedBids.length > 0) {
+        const low = fetchedBids.filter((b) => b.risk_level === 'LOW').length;
+        const med = fetchedBids.filter((b) => b.risk_level === 'MEDIUM').length;
+        const high = fetchedBids.filter((b) => b.risk_level === 'HIGH').length;
+        setRiskData([
+          { name: 'Low Risk', value: low, color: '#0F766E' },
+          { name: 'Medium Risk', value: med, color: '#B7791F' },
+          { name: 'High Risk', value: high, color: '#B3261E' },
+        ]);
+      }
+
+      if (flaggedRes.status === 'fulfilled' && flaggedRes.value.length > 0) {
+        setFlaggedDocs(flaggedRes.value);
+      }
     };
     fetchData();
   }, []);
@@ -282,7 +188,7 @@ export const OfficerDashboard: React.FC = () => {
               <FileSpreadsheet className="w-4 h-4 text-navy" />
             </div>
             <div className="text-3xl font-bold font-mono text-navy">
-              <NumberTicker value={stats?.activeTenders ?? (tenders.length || 12)} />
+              <NumberTicker value={stats?.activeTenders ?? tenders.filter(t => t.status === 'OPEN').length} />
             </div>
             <p className="text-xs text-slate-500 mt-2">Published &amp; receiving bids</p>
           </div>
@@ -293,7 +199,7 @@ export const OfficerDashboard: React.FC = () => {
               <Users className="w-4 h-4 text-sky-600" />
             </div>
             <div className="text-3xl font-bold font-mono text-sky-700">
-              <NumberTicker value={stats?.totalBids ?? (bids.length || 48)} />
+              <NumberTicker value={stats?.totalBids ?? bids.length} />
             </div>
             <p className="text-xs text-slate-500 mt-2">Automated AI checks in queue</p>
           </div>
@@ -304,7 +210,7 @@ export const OfficerDashboard: React.FC = () => {
               <AlertTriangle className="w-4 h-4 text-risk-high" />
             </div>
             <div className="text-3xl font-bold font-mono text-risk-high">
-              <NumberTicker value={stats?.highRiskBids ?? 3} />
+              <NumberTicker value={stats?.highRiskBids ?? bids.filter(b => b.risk_level === 'HIGH').length} />
             </div>
             <p className="text-xs text-slate-500 mt-2">Requiring officer manual review</p>
           </div>
@@ -336,7 +242,7 @@ export const OfficerDashboard: React.FC = () => {
                 Pending Contractor Bid Proposals
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                3 tenders currently accepting bids across CPCL&apos;s mechanical, electrical, and chemical divisions
+                {tenders.filter(t => t.status === 'OPEN').length} active tenders currently accepting bids across CPCL divisions
               </p>
             </div>
 
@@ -362,19 +268,25 @@ export const OfficerDashboard: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 mb-6 bg-slate-50 rounded-2xl border border-slate-200/80 text-xs">
             <div>
               <span className="text-slate-500 block font-mono text-[10px] uppercase">Total Pending</span>
-              <strong className="text-slate-900 font-mono text-sm">12 Bids</strong>
+              <strong className="text-slate-900 font-mono text-sm">
+                {bids.filter(b => b.status === 'UNDER_REVIEW' || b.status === 'SUBMITTED').length} Bids
+              </strong>
             </div>
             <div>
               <span className="text-slate-500 block font-mono text-[10px] uppercase">High Risk Flags</span>
-              <strong className="text-red-700 font-mono text-sm">3 Submissions</strong>
+              <strong className="text-red-700 font-mono text-sm">
+                {bids.filter(b => b.risk_level === 'HIGH').length} Submissions
+              </strong>
             </div>
             <div>
               <span className="text-slate-500 block font-mono text-[10px] uppercase">Avg Turnover</span>
-              <strong className="text-slate-900 font-mono text-sm">₹5.6 Cr</strong>
+              <strong className="text-slate-900 font-mono text-sm">
+                ₹{bids.length > 0 ? (bids.reduce((acc, b) => acc + (b.annual_turnover || 0), 0) / bids.length / 10000000).toFixed(1) : '0.0'} Cr
+              </strong>
             </div>
             <div>
-              <span className="text-slate-500 block font-mono text-[10px] uppercase">Oldest Pending</span>
-              <strong className="text-amber-700 font-mono text-sm">4 Days Ago</strong>
+              <span className="text-slate-500 block font-mono text-[10px] uppercase">Total Dossiers</span>
+              <strong className="text-amber-700 font-mono text-sm">{bids.length} Dossiers</strong>
             </div>
           </div>
 
@@ -393,10 +305,15 @@ export const OfficerDashboard: React.FC = () => {
           <div className="mt-6 pt-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
             <div className="flex items-center gap-2 text-slate-600">
               <span className="font-semibold text-slate-800">Verification Progress:</span>
-              <span>34/40 documents verified across pending bids</span>
+              <span>
+                {bids.filter(b => b.status === 'QUALIFIED' || b.status === 'DISQUALIFIED').length}/{bids.length} evaluated across proposals
+              </span>
             </div>
             <div className="w-full sm:w-64 bg-slate-100 h-2 rounded-full overflow-hidden">
-              <div className="bg-emerald-600 h-full rounded-full transition-all duration-500" style={{ width: '85%' }} />
+              <div
+                className="bg-emerald-600 h-full rounded-full transition-all duration-500"
+                style={{ width: `${bids.length > 0 ? Math.round((bids.filter(b => b.status === 'QUALIFIED' || b.status === 'DISQUALIFIED').length / bids.length) * 100) : 0}%` }}
+              />
             </div>
           </div>
         </div>
@@ -549,40 +466,54 @@ export const OfficerDashboard: React.FC = () => {
                 <span className="font-mono text-[10px] uppercase tracking-widest text-slate-500 font-semibold block mb-1">
                   Supervisory Insights
                 </span>
-                <h4 className="font-display font-bold text-base text-ink">Officer Activity This Week</h4>
+                <h4 className="font-display font-bold text-base text-ink">Officer Activity Overview</h4>
                 <p className="text-xs text-slate-500 mt-1">
-                  Weekly action volume across tender creation, verification, and qualification decrees
+                  Action volume across tender creation, dossier evaluation, and risk discrepancy flags
                 </p>
               </div>
 
               <div className="space-y-3 font-mono text-xs">
                 <div>
                   <div className="flex justify-between text-slate-700 mb-1">
-                    <span>Tenders Created</span>
-                    <span className="font-bold text-navy">4 Tenders</span>
+                    <span>Active Tenders</span>
+                    <span className="font-bold text-navy">{tenders.length} Tenders</span>
                   </div>
                   <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                    <div className="bg-navy h-full rounded-full" style={{ width: '80%' }} />
+                    <div className="bg-navy h-full rounded-full" style={{ width: `${Math.min(100, tenders.length * 20)}%` }} />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-slate-700 mb-1">
                     <span>Bids Evaluated</span>
-                    <span className="font-bold text-teal-700">12 Dossiers</span>
+                    <span className="font-bold text-teal-700">
+                      {bids.filter(b => b.status === 'QUALIFIED' || b.status === 'DISQUALIFIED').length} Dossiers
+                    </span>
                   </div>
                   <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                    <div className="bg-teal-600 h-full rounded-full" style={{ width: '95%' }} />
+                    <div
+                      className="bg-teal-600 h-full rounded-full"
+                      style={{
+                        width: `${bids.length > 0 ? Math.round((bids.filter(b => b.status === 'QUALIFIED' || b.status === 'DISQUALIFIED').length / bids.length) * 100) : 0}%`,
+                      }}
+                    />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-slate-700 mb-1">
                     <span>Discrepancies Flagged</span>
-                    <span className="font-bold text-red-700">3 Cases</span>
+                    <span className="font-bold text-red-700">
+                      {bids.filter(b => b.risk_level === 'HIGH').length} Cases
+                    </span>
                   </div>
                   <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                    <div className="bg-red-600 h-full rounded-full" style={{ width: '30%' }} />
+                    <div
+                      className="bg-red-600 h-full rounded-full"
+                      style={{
+                        width: `${bids.length > 0 ? Math.round((bids.filter(b => b.risk_level === 'HIGH').length / bids.length) * 100) : 0}%`,
+                      }}
+                    />
                   </div>
                 </div>
               </div>

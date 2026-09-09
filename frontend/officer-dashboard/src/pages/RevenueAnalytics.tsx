@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { apiClient } from '../api/client'
 import { 
   DollarSign, 
   TrendingUp, 
@@ -49,14 +50,14 @@ interface Transaction {
 
 export const RevenueAnalytics: React.FC = () => {
   const [stats, setStats] = useState<Stats>({
-    mrr: 44991,
-    arr: 539892,
-    activeSubscribers: 12,
-    arpu: 3749.25,
+    mrr: 0,
+    arr: 0,
+    activeSubscribers: 0,
+    arpu: 0,
     tierBreakdown: {
-      FREE_GOV: 5,
-      BUSINESS: 5,
-      ENTERPRISE: 2
+      FREE_GOV: 0,
+      BUSINESS: 0,
+      ENTERPRISE: 0
     }
   })
 
@@ -68,77 +69,44 @@ export const RevenueAnalytics: React.FC = () => {
   const fetchStatsAndTransactions = async () => {
     setIsLoading(true)
     try {
-      const token = localStorage.getItem('cpcl_officer_token') || localStorage.getItem('cpcl_token')
-      const res = await fetch('/api/v1/payments/admin/revenue-stats', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      })
-      if (res.ok) {
-        const json = await res.json()
-        if (json.data?.stats) {
-          setStats(json.data.stats)
-        }
-        if (json.data?.recentTransactions) {
-          setTransactions(json.data.recentTransactions)
+      const data = await apiClient.getRevenueStats()
+      if (data) {
+        setStats({
+          mrr: data.mrr || 0,
+          arr: data.arr || 0,
+          activeSubscribers: data.totalSubscribers || 0,
+          arpu: data.arpu || 0,
+          tierBreakdown: {
+            FREE_GOV: data.distribution?.freeGov || 0,
+            BUSINESS: data.distribution?.business || 0,
+            ENTERPRISE: data.distribution?.enterprise || 0,
+          }
+        })
+        if (Array.isArray(data.recentPayments)) {
+          setTransactions(data.recentPayments.map((p: any) => ({
+            id: p._id || p.paymentId || String(Math.random()),
+            receiptNumber: p.receiptNumber || 'N/A',
+            orderId: p.orderId || '',
+            paymentId: p.paymentId || '',
+            subscriberEmail: p.user?.email || p.subscriberEmail || 'Contractor',
+            gstin: p.vendorGstin || p.gstin || 'N/A',
+            tier: (p.tier || 'BUSINESS').toUpperCase(),
+            billingCycle: (p.billingCycle || 'MONTHLY').toUpperCase(),
+            amount: p.amount || 0,
+            baseAmount: p.gstBreakdown?.basePrice || Math.round((p.amount || 0) / 1.18),
+            cgst: p.gstBreakdown?.cgst || Math.round((p.amount || 0) * 0.09),
+            sgst: p.gstBreakdown?.sgst || Math.round((p.amount || 0) * 0.09),
+            status: p.status || 'SUCCESS',
+            paymentMethod: p.paymentMethod || 'Razorpay Gateway',
+            createdAt: p.createdAt || new Date().toISOString(),
+          })))
+        } else {
+          setTransactions([])
         }
       }
     } catch (err) {
-      console.warn('Using demo fallback data for revenue analytics:', err)
-      // Provide high quality mock dataset
-      setTransactions([
-        {
-          id: 'tx_101',
-          receiptNumber: 'CPCL/GST/2026-9041',
-          orderId: 'order_983141',
-          paymentId: 'pay_983141_01',
-          subscriberEmail: 'contractor@bhel.co.in',
-          gstin: '33AAACB1234C1Z1',
-          tier: 'BUSINESS',
-          billingCycle: 'MONTHLY',
-          amount: 4999,
-          baseAmount: 4236.44,
-          cgst: 381.28,
-          sgst: 381.28,
-          status: 'SUCCESS',
-          paymentMethod: 'Razorpay UPI',
-          createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString()
-        },
-        {
-          id: 'tx_102',
-          receiptNumber: 'CPCL/GST/2026-9042',
-          orderId: 'order_983142',
-          paymentId: 'pay_983142_02',
-          subscriberEmail: 'procurement@lnt.com',
-          gstin: '33AAACL5678F1Z5',
-          tier: 'ENTERPRISE',
-          billingCycle: 'ANNUAL',
-          amount: 143990,
-          baseAmount: 122025.42,
-          cgst: 10982.29,
-          sgst: 10982.29,
-          status: 'SUCCESS',
-          paymentMethod: 'NetBanking HDFC',
-          createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString()
-        },
-        {
-          id: 'tx_103',
-          receiptNumber: 'CPCL/GST/2026-9043',
-          orderId: 'order_983143',
-          paymentId: 'pay_983143_03',
-          subscriberEmail: 'supplier@godrej.com',
-          gstin: '33AAACG9988D1Z3',
-          tier: 'BUSINESS',
-          billingCycle: 'ANNUAL',
-          amount: 47990,
-          baseAmount: 40669.49,
-          cgst: 3660.25,
-          sgst: 3660.25,
-          status: 'SUCCESS',
-          paymentMethod: 'Corporate Card',
-          createdAt: new Date(Date.now() - 48 * 3600 * 1000).toISOString()
-        }
-      ])
+      console.warn('Revenue analytics fetch error:', err)
+      setTransactions([])
     } finally {
       setIsLoading(false)
     }
@@ -168,7 +136,7 @@ export const RevenueAnalytics: React.FC = () => {
       t.receiptNumber,
       new Date(t.createdAt).toLocaleDateString('en-IN'),
       t.subscriberEmail || 'N/A',
-      t.gstin || '33AAACC1234F1Z9',
+      t.gstin || 'N/A',
       t.tier,
       t.billingCycle,
       t.baseAmount || Math.round(t.amount / 1.18),
@@ -407,8 +375,8 @@ export const RevenueAnalytics: React.FC = () => {
           </div>
 
           <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
-            <span>Average Monthly Growth: <strong className="text-emerald-600">+14.2%</strong></span>
-            <span>GST Output Tax Liability (18%): <strong className="text-cpcl-navy">₹8,098.38</strong></span>
+            <span>Status: <strong className="text-emerald-600">Active Commercial Monetization</strong></span>
+            <span>GST Output Tax Liability (18%): <strong className="text-cpcl-navy">₹{(stats.mrr * 0.18).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong></span>
           </div>
         </div>
 
@@ -484,8 +452,8 @@ export const RevenueAnalytics: React.FC = () => {
                       {new Date(tx.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </td>
                     <td className="p-3">
-                      <p className="font-medium text-slate-800">{tx.subscriberEmail || 'contractor@bhel.co.in'}</p>
-                      <p className="text-[10px] font-mono text-slate-400">{tx.gstin || '33AAACC1234F1Z9'}</p>
+                      <p className="font-medium text-slate-800">{tx.subscriberEmail || 'N/A'}</p>
+                      <p className="text-[10px] font-mono text-slate-400">{tx.gstin || 'N/A'}</p>
                     </td>
                     <td className="p-3">
                       <span className="px-2 py-0.5 rounded bg-cpcl-navy/10 text-cpcl-navy font-bold text-[10px] uppercase">

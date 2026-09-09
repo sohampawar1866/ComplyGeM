@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { useSubscription } from '../../context/SubscriptionContext'
 import { Button } from './Button'
 import { Badge } from './Badge'
 import {
@@ -13,6 +14,7 @@ export const Header: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, isAuthenticated, logout } = useAuth()
+  const { subscription } = useSubscription()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const displayName = user?.name || user?.company_name || user?.email?.split('@')[0] || 'Bidder'
@@ -153,7 +155,7 @@ export const Header: React.FC = () => {
               >
                 <span>Subscription</span>
                 <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-500 text-slate-950 uppercase leading-none">
-                  PRO
+                  {subscription?.tier === 'ENTERPRISE' ? 'ENTERPRISE' : subscription?.tier === 'BUSINESS' ? 'BUSINESS' : 'PLANS'}
                 </span>
               </Link>
             )}

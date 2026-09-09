@@ -20,45 +20,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(true)
 
-  const DEFAULT_BIDDER: User = {
-    id: 'bid-001',
-    email: 'vendor@apexvalves.com',
-    name: 'Apex Valves & Automation Ltd.',
-    role: 'bidder',
-    company_name: 'Apex Valves & Automation Ltd.',
-    pan_number: 'AAACA1234F',
-    gstin: '33AAACA1234F1Z5',
-    phone: '+91 98765 43210',
-    is_verified: true,
-  }
-
   useEffect(() => {
     const initAuth = async () => {
       try {
-        const timeoutPromise = new Promise<User | null>((resolve) =>
-          setTimeout(() => resolve(null), 1000)
-        )
-        const currentUser = await Promise.race([
-          apiClient.getCurrentUser(),
-          timeoutPromise,
-        ])
-        if (currentUser) {
-          setUser(currentUser)
-        } else {
-          try {
-            const loggedIn = await apiClient.loginBidder({ email: 'bidder@apexvalves.com', password: 'password' })
-            setUser(loggedIn)
-          } catch {
-            setUser(DEFAULT_BIDDER)
-          }
-        }
+        const currentUser = await apiClient.getCurrentUser()
+        setUser(currentUser)
       } catch {
-        try {
-          const loggedIn = await apiClient.loginBidder({ email: 'bidder@apexvalves.com', password: 'password' })
-          setUser(loggedIn)
-        } catch {
-          setUser(DEFAULT_BIDDER)
-        }
+        setUser(null)
       } finally {
         setIsLoading(false)
       }

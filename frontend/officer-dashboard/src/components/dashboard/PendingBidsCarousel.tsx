@@ -35,7 +35,7 @@ export const PendingBidsCarousel: React.FC<PendingBidsCarouselProps> = ({
       emptyMessage="No pending bid proposals match the selected risk filter."
       renderCard={(bid) => {
         const riskLevel = bid.risk_level || 'LOW';
-        const score = bid.compliance_score || 85;
+        const score = bid.compliance_score ?? 0;
 
         const leftAccentBorder =
           riskLevel === 'HIGH'
@@ -72,7 +72,7 @@ export const PendingBidsCarousel: React.FC<PendingBidsCarouselProps> = ({
                     {bid.company_name}
                   </h3>
                   <p className="font-mono text-xs text-slate-500 mt-0.5">
-                    GSTIN: <span className="font-semibold text-slate-700">{bid.gstin || '33AAACA1234F1Z5'}</span>
+                    GSTIN: <span className="font-semibold text-slate-700">{bid.gstin || 'N/A'}</span>
                   </p>
                 </div>
 

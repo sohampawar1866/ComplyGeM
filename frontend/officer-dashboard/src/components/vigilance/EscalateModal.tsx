@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { X, AlertTriangle, ShieldAlert, CheckCircle2 } from 'lucide-react'
 import { Button } from '../common/Button'
+import { apiClient } from '../../api/client'
 
 interface EscalateModalProps {
   isOpen: boolean
@@ -25,8 +26,11 @@ export const EscalateModal: React.FC<EscalateModalProps> = ({
   const [vendorName, setVendorName] = useState(initialData?.vendorName || '')
   const [vendorGstin, setVendorGstin] = useState(initialData?.vendorGstin || '')
   const [vendorEmail, setVendorEmail] = useState(initialData?.vendorEmail || '')
-  const [triggerType, setTriggerType] = useState('MANUAL_OFFICER')
+  const [triggerType, setTriggerType] = useState<string>('DOC_FORGERY')
+  const [severity, setSeverity] = useState<string>('HIGH')
   const [reason, setReason] = useState('')
+  const [evidenceNotes, setEvidenceNotes] = useState('')
+  const [suggestedAction, setSuggestedAction] = useState('SHOW_CAUSE')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitted, setSubmitted] = useState(false)
@@ -44,33 +48,26 @@ export const EscalateModal: React.FC<EscalateModalProps> = ({
     setError(null)
 
     try {
-      const response = await fetch('http://localhost:8000/api/v1/vigilance/escalate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          tenderId: initialData?.tenderId,
-          bidId: initialData?.bidId,
-          bidderId: initialData?.bidderId,
-          vendorName,
-          vendorGstin,
-          vendorEmail,
-          triggerType,
-          reason,
-        }),
+      await apiClient.escalateCase({
+        tenderId: initialData?.tenderId,
+        bidId: initialData?.bidId,
+        bidderId: initialData?.bidderId,
+        vendorName,
+        vendorGstin,
+        vendorEmail,
+        triggerType,
+        severity,
+        reason,
+        evidenceNotes,
+        suggestedAction,
       })
-
-      const data = await response.json()
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to escalate dossier')
-      }
-
       setSubmitted(true)
-      if (onSuccess) onSuccess()
+      setTimeout(() => {
+        onSuccess?.()
+        onClose()
+      }, 1500)
     } catch (err: any) {
-      setError(err.message || 'An error occurred while dispatching escalation')
+      setError(err?.response?.data?.message || err?.message || 'Failed to submit vigilance escalation.')
     } finally {
       setLoading(false)
     }

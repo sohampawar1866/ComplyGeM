@@ -55,13 +55,13 @@ export const Footer: React.FC = () => {
               </li>
               <li className="pt-2 border-t border-slate-800">
                 <a
-                  href="http://localhost:5173/"
+                  href={import.meta.env.VITE_BIDDER_PORTAL_URL || 'http://localhost:5173/'}
                   target="_blank"
                   rel="noreferrer"
                   className="text-slate-400 hover:text-white inline-flex items-center gap-1.5 transition-colors font-mono text-[11px]"
                 >
                   <ExternalLink className="w-3 h-3 text-slate-400" />
-                  <span>Public Bidder Portal (Port 5173) &rarr;</span>
+                  <span>Public Bidder Portal &rarr;</span>
                 </a>
               </li>
             </ul>

@@ -66,10 +66,7 @@ export const Tenders: React.FC = () => {
 
   const categories = [
     'ALL',
-    'Mechanical & Turnaround',
-    'Instrumentation & IoT',
-    'Chemicals & Catalysts',
-    'Civil Infrastructure',
+    ...Array.from(new Set(tenders.map((t) => t.category).filter(Boolean))),
   ]
 
   const filtered = tenders.filter((t) => {

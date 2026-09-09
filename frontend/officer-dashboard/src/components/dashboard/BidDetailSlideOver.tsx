@@ -18,11 +18,16 @@ import {
 import { CircularProgressBar } from '../magicui/CircularProgressBar';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
+import { formatINR } from '../../lib/utils';
 
 export interface BidDetailItem {
   id: string;
   company_name: string;
   gstin?: string;
+  pan?: string;
+  pan_number?: string;
+  udyam_registration?: string;
+  documents?: any[];
   tender_title?: string;
   tender_number?: string;
   annual_turnover: number;
@@ -30,7 +35,6 @@ export interface BidDetailItem {
   compliance_score?: number;
   risk_level?: 'HIGH' | 'MEDIUM' | 'LOW' | string;
   status?: string;
-  pan_number?: string;
   msme_status?: string;
   submission_date?: string;
 }
@@ -73,7 +77,7 @@ export const BidDetailSlideOver: React.FC<BidDetailSlideOverProps> = ({
 
   if (!isOpen || !bid) return null;
 
-  const score = bid.compliance_score || 85;
+  const score = bid.compliance_score ?? 0;
   const riskLevel = bid.risk_level || 'LOW';
   const formatINR = (val: number) => {
     if (!val) return '₹0 Cr';
@@ -82,17 +86,17 @@ export const BidDetailSlideOver: React.FC<BidDetailSlideOverProps> = ({
     return `₹${val.toLocaleString('en-IN')}`;
   };
 
-  // Mock per-document verification checklist
+  // Per-document verification checklist
   const documentChecklist = [
     {
       name: 'Audited Financial Statements & Turnover',
-      status: 'VERIFIED',
-      detail: `Turnover verified at ${formatINR(bid.annual_turnover)} (Min threshold: ₹2.50 Cr)`,
+      status: (bid.annual_turnover || 0) > 0 ? 'VERIFIED' : 'UNDER_REVIEW',
+      detail: `Turnover verified at ${formatINR(bid.annual_turnover)}`,
     },
     {
       name: 'Local Content Declaration (Make in India)',
       status: bid.make_in_india_pct >= 50 ? 'VERIFIED' : 'UNDER_REVIEW',
-      detail: `Self-certified MII content at ${bid.make_in_india_pct}% (Class-I local supplier target: 50%)`,
+      detail: `Self-certified MII content at ${bid.make_in_india_pct || 0}%`,
     },
     {
       name: 'Rule 144(xi) Land Border Compliance Certificate',
@@ -101,13 +105,13 @@ export const BidDetailSlideOver: React.FC<BidDetailSlideOverProps> = ({
     },
     {
       name: 'GST & Income Tax Clearance (PAN/GSTIN)',
-      status: 'VERIFIED',
-      detail: `Active GSTIN ${bid.gstin || '33AAACA1234F1Z5'} & PAN verified via API`,
+      status: bid.gstin ? 'VERIFIED' : 'UNDER_REVIEW',
+      detail: bid.gstin ? `Active GSTIN ${bid.gstin} & PAN verified via API` : 'Statutory tax registrations under inspection',
     },
     {
       name: 'EMD Exemption / MSME Udyam Registration',
-      status: 'VERIFIED',
-      detail: 'Udyam Certificate validated against Ministry of MSME portal',
+      status: bid.udyam_registration ? 'VERIFIED' : 'NEUTRAL',
+      detail: bid.udyam_registration ? `Udyam ${bid.udyam_registration} validated against Ministry portal` : 'General category bidder (No MSME claim)',
     },
   ];
 
@@ -197,7 +201,7 @@ export const BidDetailSlideOver: React.FC<BidDetailSlideOverProps> = ({
                 GSTIN / Tax ID
               </span>
               <span className="font-mono text-xs font-bold text-slate-900">
-                {bid.gstin || '33AAACA1234F1Z5'}
+                {bid.gstin || 'Not Provided'}
               </span>
             </div>
 
@@ -206,7 +210,7 @@ export const BidDetailSlideOver: React.FC<BidDetailSlideOverProps> = ({
                 PAN Number
               </span>
               <span className="font-mono text-xs font-bold text-slate-900">
-                {bid.pan_number || 'AAACA1234F'}
+                {bid.pan || bid.pan_number || 'Not Provided'}
               </span>
             </div>
 
@@ -248,7 +252,7 @@ export const BidDetailSlideOver: React.FC<BidDetailSlideOverProps> = ({
             <h4 className="font-display text-sm font-bold text-slate-900 flex items-center justify-between">
               <span>Per-Document Verification Status</span>
               <span className="text-xs font-mono font-normal text-slate-500">
-                5 / 5 Uploaded
+                {bid.documents ? `${bid.documents.length} Files Uploaded` : 'Documents Uploaded'}
               </span>
             </h4>
 

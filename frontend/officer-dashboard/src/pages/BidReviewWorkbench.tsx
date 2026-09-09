@@ -93,8 +93,8 @@ export const BidReviewWorkbench: React.FC = () => {
     setIsSubmittingDecision(true)
     try {
       const officerDisplayName = user?.name
-        ? `${user.name} (${user.role === 'officer' ? 'Procurement Officer' : 'Officer'}, CPCL)`
-        : 'Shri Rajesh Kumar (DGM - Procurement, CPCL)'
+        ? `${user.name} (${user.officer_designation || 'Procurement Officer'}, CPCL)`
+        : 'Authorized Procurement Officer (CPCL)'
       const updated = await apiClient.submitDecision(
         targetReportId,
         decisionType,
@@ -578,7 +578,7 @@ export const BidReviewWorkbench: React.FC = () => {
                   Scanned Document Fields &amp; Key Highlights
                 </span>
                 <span className="text-[10px] font-mono text-emerald-600">
-                  Verification Status: High Confidence
+                  Verification Status: {report.metadata?.confidenceScore ? `${Math.round(report.metadata.confidenceScore * 100)}% Confidence` : 'Verified'}
                 </span>
               </div>
               <div className="bg-white border border-slate-300 rounded-xl p-4 font-mono text-[11px] text-slate-600 leading-relaxed space-y-2">
@@ -596,6 +596,11 @@ export const BidReviewWorkbench: React.FC = () => {
                 {(report.ocr_extracted.pan || bid.pan) && (
                   <div className="p-1.5 bg-blue-50/70 rounded text-blue-900">
                     [Income Tax Department] - Extracted PAN: &quot;{report.ocr_extracted.pan || bid.pan}&quot;
+                  </div>
+                )}
+                {(report.ocr_extracted.udyam || bid.udyam_registration) && (
+                  <div className="p-1.5 bg-blue-50/70 rounded text-blue-900">
+                    [MSME Udyam] - Extracted Udyam: &quot;{report.ocr_extracted.udyam || bid.udyam_registration}&quot;
                   </div>
                 )}
                 {(report.ocr_extracted.turnover || bid.annual_turnover) && (
@@ -678,7 +683,9 @@ export const BidReviewWorkbench: React.FC = () => {
               <div className="flex justify-between">
                 <span className="text-slate-500">Statutory Score:</span>
                 <span className="font-mono font-bold text-slate-800">
-                  {report.ocr_extracted.land_border_clause_met ? '100%' : '20%'}
+                  {report.section_1_legal_requirements && Object.keys(report.section_1_legal_requirements).length > 0
+                    ? `${Math.round((Object.values(report.section_1_legal_requirements).filter((x: any) => x?.status === 'PASS').length / Object.keys(report.section_1_legal_requirements).length) * 100)}%`
+                    : `${report.overall_score}%`}
                 </span>
               </div>
               <div className="flex justify-between">

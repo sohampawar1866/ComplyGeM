@@ -24,6 +24,7 @@ const statusLabel: Record<string, { label: string; color: string }> = {
 export const BidderDashboard: React.FC = () => {
   const { user } = useAuth();
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [allBids, setAllBids] = useState<Bid[]>([]);
   const [recentBids, setRecentBids] = useState<Bid[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -42,6 +43,7 @@ export const BidderDashboard: React.FC = () => {
           apiClient.getMyBids(),
         ]);
         setStats(s);
+        setAllBids(bids);
         setRecentBids(bids.slice(0, 4));
       } finally {
         setIsLoading(false);
@@ -52,19 +54,42 @@ export const BidderDashboard: React.FC = () => {
 
   const displayName = user?.company_name || user?.name || 'Bidder Entity';
 
+  // Dynamic calculations from real bids
+  const evaluatedBids = allBids.filter((b) => (b.compliance_score || 0) > 0);
+  const overallScore = evaluatedBids.length > 0
+    ? Math.round(evaluatedBids.reduce((sum, b) => sum + (b.compliance_score || 0), 0) / evaluatedBids.length)
+    : (allBids.length > 0 ? 80 : 0);
+  const riskLevel = overallScore >= 75 ? 'Low' : overallScore >= 50 ? 'Medium' : overallScore > 0 ? 'High' : 'Pending';
+
   const confidenceChips = [
-    { label: 'PAN Card', confidence: 98, status: 'verified' },
-    { label: 'GSTIN Registration', confidence: 95, status: 'verified' },
-    { label: 'Udyam MSME', confidence: 92, status: 'verified' },
-    { label: 'EPFO Clearance', confidence: 88, status: 'verified' },
+    { label: user?.pan_number ? `PAN (${user.pan_number})` : 'PAN Card', confidence: user?.pan_number ? 100 : 0, status: user?.pan_number ? 'Verified' : 'Pending' },
+    { label: user?.gstin ? `GSTIN (${user.gstin})` : 'GSTIN Registration', confidence: user?.gstin ? 100 : 0, status: user?.gstin ? 'Verified' : 'Pending' },
+    { label: 'MSME / Udyam', confidence: user?.is_verified ? 100 : 0, status: user?.is_verified ? 'Active' : 'Unverified' },
+    { label: 'GFR Rule 144(xi)', confidence: 100, status: 'Self-Certified' },
   ];
 
-  const vaultTiles = [
-    { title: 'PAN Card', status: 'Verified', reuseCount: 6 },
-    { title: 'GST Certificate', status: 'Verified', reuseCount: 6 },
-    { title: 'Udyam Certificate', status: 'Verified', reuseCount: 4 },
-    { title: 'Bank Cheque', status: 'Expiring Soon', reuseCount: 2, isWarning: true },
-  ];
+  const docCounts: Record<string, number> = {};
+  allBids.forEach((b) => (b.documents || []).forEach((d) => {
+    docCounts[d.doc_type] = (docCounts[d.doc_type] || 0) + 1;
+  }));
+
+  const vaultTiles = Object.keys(docCounts).length > 0
+    ? Object.entries(docCounts).slice(0, 4).map(([title, reuseCount]) => ({
+        title,
+        status: 'Active',
+        reuseCount,
+        isWarning: false,
+      }))
+    : [
+        { title: 'PAN Card', status: user?.pan_number ? 'Available' : 'Pending', reuseCount: 0, isWarning: !user?.pan_number },
+        { title: 'GST Certificate', status: user?.gstin ? 'Available' : 'Pending', reuseCount: 0, isWarning: !user?.gstin },
+        { title: 'Udyam Certificate', status: user?.is_verified ? 'Available' : 'Pending', reuseCount: 0, isWarning: false },
+        { title: 'Audited Financials', status: 'Pending', reuseCount: 0, isWarning: false },
+      ];
+
+  const totalSubmitted = stats?.totalSubmitted ?? allBids.length;
+  const totalShortlisted = stats?.shortlisted ?? allBids.filter((b) => b.status === 'QUALIFIED' || b.status === 'SHORTLISTED').length;
+  const totalUnderReview = stats?.rejected ?? allBids.filter((b) => b.status === 'UNDER_REVIEW' || b.status === 'SUBMITTED').length;
 
   const railPanels = [
     { id: 'dash-panel-overview', label: 'Supplier Cockpit & Rating' },
@@ -107,7 +132,7 @@ export const BidderDashboard: React.FC = () => {
               </div>
               <div>
                 <p className="text-3xl font-bold font-mono text-navy">
-                  <NumberTicker value={stats?.totalSubmitted ?? 8} />
+                  <NumberTicker value={totalSubmitted} />
                 </p>
                 <p className="text-xs text-slate-500 font-mono mt-0.5">Applications Submitted</p>
               </div>
@@ -119,7 +144,7 @@ export const BidderDashboard: React.FC = () => {
               </div>
               <div>
                 <p className="text-3xl font-bold font-mono text-verified">
-                  <NumberTicker value={stats?.shortlisted ?? 6} />
+                  <NumberTicker value={totalShortlisted} />
                 </p>
                 <p className="text-xs text-slate-500 font-mono mt-0.5">Shortlisted / Qualified</p>
               </div>
@@ -131,7 +156,7 @@ export const BidderDashboard: React.FC = () => {
               </div>
               <div>
                 <p className="text-3xl font-bold font-mono text-slate-700">
-                  <NumberTicker value={stats?.rejected ?? 2} />
+                  <NumberTicker value={totalUnderReview} />
                 </p>
                 <p className="text-xs text-slate-500 font-mono mt-0.5">Under Evaluation</p>
               </div>
@@ -144,10 +169,10 @@ export const BidderDashboard: React.FC = () => {
               <span className="font-mono text-xs uppercase tracking-widest text-slate-500 font-semibold mb-3">
                 My Overall Compliance Rating
               </span>
-              <CircularProgressBar value={92} size={140} strokeWidth={12} riskLevel="Low" />
+              <CircularProgressBar value={overallScore} size={140} strokeWidth={12} riskLevel={riskLevel} />
               <div className="mt-4 flex items-center gap-2 text-verified text-xs font-bold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
                 <ShieldCheck className="w-4 h-4 text-verified" />
-                <span>92/100 &bull; Low Risk &amp; Verified</span>
+                <span>{overallScore}/100 &bull; {riskLevel} Risk</span>
               </div>
             </div>
 
@@ -163,11 +188,11 @@ export const BidderDashboard: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {confidenceChips.map((chip) => (
                     <div key={chip.label} className="p-3 rounded-2xl bg-paper border border-hairline flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <Check className="w-4 h-4 text-verified" />
-                        <span className="font-semibold text-slate-800">{chip.label}</span>
+                      <div className="flex items-center gap-2 truncate">
+                        <Check className="w-4 h-4 text-verified shrink-0" />
+                        <span className="font-semibold text-slate-800 truncate">{chip.label}</span>
                       </div>
-                      <span className="font-mono font-bold text-navy">{chip.confidence}%</span>
+                      <span className="font-mono font-bold text-navy shrink-0">{chip.status}</span>
                     </div>
                   ))}
                 </div>

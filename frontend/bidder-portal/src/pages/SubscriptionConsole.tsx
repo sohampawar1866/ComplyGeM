@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useAuth } from '../context/AuthContext'
 import { useSubscription, Invoice } from '../context/SubscriptionContext'
 import { InvoiceModal } from '../components/subscription/InvoiceModal'
 import { 
@@ -24,6 +25,7 @@ declare global {
 }
 
 export const SubscriptionConsole: React.FC = () => {
+  const { user } = useAuth()
   const { 
     subscription, 
     invoices, 
@@ -75,9 +77,9 @@ export const SubscriptionConsole: React.FC = () => {
             }
           },
           prefill: {
-            name: 'CPCL Bidder',
-            email: 'bidder@cpcl.co.in',
-            contact: '9876543210'
+            name: user?.company_name || user?.name || 'CPCL Bidder',
+            email: user?.email || '',
+            contact: user?.phone || ''
           },
           theme: {
             color: '#1b365d'

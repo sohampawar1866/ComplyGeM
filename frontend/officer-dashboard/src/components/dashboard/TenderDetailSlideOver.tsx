@@ -186,7 +186,7 @@ export const TenderDetailSlideOver: React.FC<TenderDetailSlideOverProps> = ({
                 Min Turnover
               </span>
               <span className="font-mono text-xs font-bold text-slate-900">
-                {formatINR(tender.min_turnover || 20000000)}
+                {formatINR(tender.min_turnover || 0)}
               </span>
             </div>
 
@@ -195,7 +195,7 @@ export const TenderDetailSlideOver: React.FC<TenderDetailSlideOverProps> = ({
                 Min MII Local %
               </span>
               <span className="font-mono text-xs font-bold text-amber-700">
-                {tender.min_make_in_india_pct || 50}%
+                {tender.min_make_in_india_pct ?? 0}%
               </span>
             </div>
           </div>
@@ -294,7 +294,7 @@ export const TenderDetailSlideOver: React.FC<TenderDetailSlideOverProps> = ({
                         }
                         size="sm"
                       >
-                        Score {b.compliance_score || 85}
+                        Score {b.compliance_score ?? 0}
                       </Badge>
 
                       <Button

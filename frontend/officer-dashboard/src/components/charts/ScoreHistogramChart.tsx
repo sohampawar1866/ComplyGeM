@@ -30,7 +30,7 @@ export const ScoreHistogramChart: React.FC<ScoreHistogramChartProps> = ({ data }
                         Bidder Score Distribution
                     </h4>
                     <span className="font-mono text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-full">
-                        58 Total Bidders
+                        {data.reduce((acc, c) => acc + (c.count || 0), 0)} Total Bidders
                     </span>
                 </div>
                 <p className="text-xs text-slate-500 mb-4">
@@ -68,7 +68,11 @@ export const ScoreHistogramChart: React.FC<ScoreHistogramChartProps> = ({ data }
 
             <div className="mt-4 pt-3 border-t border-hairline bg-slate-50 px-4 py-3 rounded-2xl flex items-center justify-between text-xs text-slate-600">
                 <span className="font-medium">
-                    <strong className="text-emerald-700 font-bold">AI Insight:</strong> 55% of bidders (32/58) scored in the 81-100 band — high compliance quality across vendor pool.
+                    <strong className="text-emerald-700 font-bold">AI Insight:</strong> {(() => {
+                        const total = data.reduce((acc, c) => acc + (c.count || 0), 0)
+                        const high = data.find(d => d.band === '81-100')?.count || 0
+                        return total > 0 ? `${Math.round((high / total) * 100)}% of bidders (${high}/${total}) scored in the 81-100 band.` : 'Awaiting evaluated bidder submissions.'
+                    })()}
                 </span>
                 <span className="font-mono text-[11px] text-slate-400">Updated Real-Time</span>
             </div>

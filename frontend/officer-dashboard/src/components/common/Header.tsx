@@ -130,12 +130,9 @@ export const Header: React.FC = () => {
                     ? 'bg-red-900 text-white shadow-sm ring-1 ring-amber-500/50'
                     : 'text-slate-700 bg-slate-100/80 hover:bg-red-50 hover:text-red-700'
                 }`}
-                title="2 cases awaiting officer review"
+                title="Vigilance CVO Cases"
               >
                 <span>Vigilance CVO</span>
-                <span className="inline-flex items-center justify-center bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md h-4">
-                  2
-                </span>
               </Link>
               <Link
                 to="/audit"
@@ -156,9 +153,6 @@ export const Header: React.FC = () => {
                 }`}
               >
                 <span>Revenue</span>
-                <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-200/80 px-1.5 py-0.5 rounded-md h-4 inline-flex items-center">
-                  ₹4.2L
-                </span>
               </Link>
               <button
                 onClick={() => navigate('/create-tender')}
@@ -177,11 +171,11 @@ export const Header: React.FC = () => {
             <div className="flex items-center gap-2">
               <div className="h-9 flex items-center gap-2 bg-slate-100 px-3 rounded-xl border border-slate-200 shadow-sm">
                 <div className="w-6 h-6 rounded-lg bg-[#001428] text-amber-400 flex items-center justify-center font-bold text-[11px]">
-                  RK
+                  {user.name ? user.name.split(' ').map((n: string) => n[0]).filter(Boolean).join('').slice(0, 2).toUpperCase() : 'OF'}
                 </div>
                 <div className="text-left text-xs whitespace-nowrap">
-                  <p className="font-bold text-cpcl-navy leading-none">{user.name || 'Shri Rajesh Kumar'}</p>
-                  <p className="text-[9px] text-slate-500 font-mono mt-0.5 leading-none">{user.officer_designation || 'DGM (Procurement)'}</p>
+                  <p className="font-bold text-cpcl-navy leading-none">{user.name || 'Procurement Officer'}</p>
+                  <p className="text-[9px] text-slate-500 font-mono mt-0.5 leading-none">{user.officer_designation || 'CPCL Directorate'}</p>
                 </div>
               </div>
               <button

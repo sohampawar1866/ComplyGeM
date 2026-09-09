@@ -89,7 +89,7 @@ export const Footer: React.FC = () => {
               </li>
               <li className="pt-2 border-t border-slate-800">
                 <a
-                  href="http://localhost:5174/"
+                  href={import.meta.env.VITE_OFFICER_PORTAL_URL || 'http://localhost:5174/'}
                   target="_blank"
                   rel="noreferrer"
                   className="text-slate-400 hover:text-white inline-flex items-center gap-1.5 transition-colors font-mono text-[11px]"

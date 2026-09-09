@@ -19,6 +19,7 @@
   - Plans: Executed & Verified (`02-01-PLAN.md`, `02-02-PLAN.md`, `02-03-PLAN.md`)
 - [ ] Phase 3: Revenue & Subscription Engine
   - Context: Locked (`.planning/phases/03-revenue-subscription-engine/03-CONTEXT.md`)
+  - Plans: Ready (`03-01-PLAN.md`, `03-02-PLAN.md`, `03-03-PLAN.md`)
 
 ## Key Technical Decisions
 - **Vigilance Escalation**: Dual-trigger system (Officer manual escalation + auto-flagging on score < 50 / Rule 144(xi) land border failure).

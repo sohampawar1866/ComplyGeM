@@ -103,6 +103,21 @@ function mapBackendBid(b: any): Bid {
     compliance_score: b.complianceReport?.overallScore || b.compliance_score || 0,
     risk_level: (b.complianceReport?.riskLevel || b.risk_level || 'LOW').toUpperCase() as any,
     compliance_report_id: b.complianceReport?._id || b.complianceReport || b.compliance_report_id,
+    ai_summary:
+      b.complianceReport?.aiSummary ||
+      b.complianceReport?.section_3_final_summary?.executive_narrative ||
+      b.complianceReport?.section_3_final_summary?.overall_verdict?.overall_assessment ||
+      b.complianceReport?.section_3_final_summary?.overall_assessment ||
+      b.ai_summary ||
+      b.aiSummary ||
+      '',
+    ai_recommendation:
+      b.complianceReport?.aiRecommendation ||
+      b.complianceReport?.section_3_final_summary?.overall_verdict?.recommendation ||
+      b.complianceReport?.section_3_final_summary?.recommendation ||
+      b.ai_recommendation ||
+      b.aiRecommendation ||
+      '',
   }
 }
 
@@ -199,11 +214,26 @@ function mapBackendReport(r: any): ComplianceReport {
     section_3_final_summary: r.section_3_final_summary || r.full_report?.report?.section_3_final_summary || {},
     full_report: r.full_report || {},
     metadata: r.metadata || r.full_report?.report?.metadata || {},
-    ai_summary: r.aiSummary || r.full_report?.summary?.overall_assessment || '',
+    ai_summary:
+      r.aiSummary ||
+      r.section_3_final_summary?.executive_narrative ||
+      r.section_3_final_summary?.overall_verdict?.overall_assessment ||
+      r.section_3_final_summary?.overall_assessment ||
+      r.full_report?.report?.section_3_final_summary?.executive_narrative ||
+      r.full_report?.summary?.overall_assessment ||
+      r.full_report?.summary?.recommendation ||
+      r.ai_summary ||
+      '',
     verifications: r.verifications || [],
     documentChecks: r.documentChecks || [],
     criteriaEvaluations: r.criteriaEvaluations || [],
-    ai_recommendation: r.aiRecommendation || 'Qualify',
+    ai_recommendation:
+      r.aiRecommendation ||
+      r.section_3_final_summary?.overall_verdict?.recommendation ||
+      r.section_3_final_summary?.recommendation ||
+      r.full_report?.summary?.risk_level ||
+      r.ai_recommendation ||
+      'Qualify',
     final_decision: normFinalDecision,
     officer_decision: hasDecision ? {
       decision: rawOfficer.decision || (normFinalDecision === 'Disqualified' ? 'DISQUALIFIED' : 'QUALIFIED'),

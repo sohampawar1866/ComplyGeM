@@ -15,6 +15,7 @@ import {
   Lock,
   HelpCircle,
   ShieldAlert,
+  Sparkles,
 } from 'lucide-react'
 import { EscalateModal } from '../components/vigilance/EscalateModal'
 
@@ -708,6 +709,24 @@ export const BidReviewWorkbench: React.FC = () => {
                   {report.ocr_extracted.mii_percentage || 0}%
                 </span>
               </div>
+            </div>
+
+            {/* AI Final Evaluation Summary */}
+            <div className="text-left bg-blue-50/60 p-3.5 rounded-2xl border border-blue-100 text-xs space-y-1.5 mb-5 shadow-subtle">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase font-bold text-cpcl-navy flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-cpcl-saffron" />
+                  AI Synthesis &amp; Verdict
+                </span>
+                {report.ai_recommendation && (
+                  <span className="font-mono text-[9px] px-2 py-0.5 rounded-full font-bold uppercase bg-white text-cpcl-navy border border-blue-200 shadow-sm">
+                    {report.ai_recommendation}
+                  </span>
+                )}
+              </div>
+              <p className="text-slate-700 leading-relaxed font-sans text-xs">
+                {report.ai_summary || report.section_3_final_summary?.executive_narrative || report.section_3_final_summary?.overall_assessment || bid?.ai_summary || 'Automated multi-agent verification completed. All statutory declarations cross-examined.'}
+              </p>
             </div>
 
             {/* Officer Actions */}

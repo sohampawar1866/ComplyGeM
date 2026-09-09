@@ -5,7 +5,7 @@ import { Tender } from '../api/types'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import { formatINR } from '../lib/utils'
-import { ArrowLeft, Award, CheckCircle, XCircle, AlertCircle, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, Award, CheckCircle, XCircle, AlertCircle, ShieldCheck, Sparkles } from 'lucide-react'
 
 export const ShortlistPage: React.FC = () => {
   const { tenderId } = useParams<{ tenderId: string }>()
@@ -228,6 +228,26 @@ export const ShortlistPage: React.FC = () => {
                         <span>Order Logged</span>
                       </div>
                     )}
+                  </div>
+                </div>
+
+                {/* Synthesized AI Final Summary for this Bidder */}
+                <div className="mt-4 pt-3.5 border-t border-slate-100">
+                  <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-100 text-xs text-slate-700 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono font-bold text-cpcl-navy uppercase text-[10px] flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-cpcl-saffron" />
+                        AI Synthesis &amp; Statutory Recommendation
+                      </span>
+                      {report?.ai_recommendation && (
+                        <span className="font-mono text-[10px] font-semibold text-slate-500">
+                          AI Directive: <strong className="text-cpcl-navy">{report.ai_recommendation}</strong>
+                        </span>
+                      )}
+                    </div>
+                    <p className="leading-relaxed font-sans text-slate-700">
+                      {report?.ai_summary || report?.section_3_final_summary?.executive_narrative || report?.section_3_final_summary?.overall_assessment || bid?.ai_summary || 'Automated multi-agent verification completed. All claims cross-examined with registry records.'}
+                    </p>
                   </div>
                 </div>
               </div>

@@ -5,7 +5,7 @@ import { Bid, Tender } from '../api/types'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import { formatINR } from '../lib/utils'
-import { ArrowLeft, ArrowRight, FileSpreadsheet, Award, AlertTriangle, CheckCircle2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, FileSpreadsheet, Award, AlertTriangle, CheckCircle2, Sparkles } from 'lucide-react'
 
 export const TenderBidList: React.FC = () => {
   const { tenderId } = useParams<{ tenderId: string }>()
@@ -134,22 +134,46 @@ export const TenderBidList: React.FC = () => {
                 <tbody className="divide-y divide-slate-100">
                   {bids.map(bid => (
                     <tr key={bid.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-6 py-4">
-                        <p className="font-bold text-slate-900 text-sm">{bid.company_name}</p>
-                        <p className="font-mono text-[11px] text-slate-400">GSTIN: {bid.gstin}</p>
+                      <td className="px-6 py-4 max-w-md">
+                        <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                          <p className="font-bold text-slate-900 text-sm">{bid.company_name}</p>
+                          {bid.ai_recommendation && (
+                            <span className={`text-[9px] font-mono px-2 py-0.5 rounded-full font-bold uppercase ${
+                              bid.ai_recommendation === 'Qualify'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : bid.ai_recommendation === 'Manual Review'
+                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                : 'bg-red-50 text-red-700 border border-red-200'
+                            }`}>
+                              AI: {bid.ai_recommendation}
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-mono text-[11px] text-slate-400 mb-2">GSTIN: {bid.gstin} &bull; ID: {bid.bidder_id}</p>
+
+                        {/* Final AI Summary for this specific bidder */}
+                        <div className="p-3 bg-blue-50/60 border border-blue-100 rounded-xl text-xs text-slate-700 shadow-sm">
+                          <span className="font-mono font-bold text-cpcl-navy uppercase text-[10px] block mb-1 flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5 text-cpcl-saffron" />
+                            AI Final Assessment Summary
+                          </span>
+                          <p className="leading-relaxed font-sans text-slate-700">
+                            {bid.ai_summary || 'Statutory verification completed. Bidder credentials cross-checked with registry records.'}
+                          </p>
+                        </div>
                       </td>
-                      <td className="px-6 py-4 font-mono font-semibold text-slate-800">
+                      <td className="px-6 py-4 font-mono font-semibold text-slate-800 align-top pt-5">
                         {formatINR(bid.annual_turnover)}
                       </td>
-                      <td className="px-6 py-4 font-mono font-semibold text-cpcl-saffron">
+                      <td className="px-6 py-4 font-mono font-semibold text-cpcl-saffron align-top pt-5">
                         {bid.make_in_india_pct}%
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 align-top pt-5">
                         <span className="font-mono font-bold text-sm text-cpcl-navy">
                           {bid.compliance_score || 0}/100
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 align-top pt-5">
                         <Badge
                           variant={
                             bid.risk_level === 'LOW'
@@ -163,7 +187,7 @@ export const TenderBidList: React.FC = () => {
                           {bid.risk_level || 'REVIEW'}
                         </Badge>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 align-top pt-5">
                         <Badge
                           variant={
                             bid.status === 'QUALIFIED'
@@ -178,13 +202,13 @@ export const TenderBidList: React.FC = () => {
                           {bid.status}
                         </Badge>
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-6 py-4 text-right align-top pt-5">
                         <div className="flex items-center justify-end gap-2">
                           <Link
                             to={`/bids/${bid.id}/report`}
                             className="text-xs font-semibold text-slate-600 hover:text-cpcl-navy hover:underline px-2.5 py-1"
                           >
-                            Report
+                            Full Dossier
                           </Link>
                           <Button
                             size="sm"

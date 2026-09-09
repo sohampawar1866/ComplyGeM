@@ -67,6 +67,8 @@ export interface Bid {
   compliance_score?: number
   risk_level?: 'LOW' | 'MEDIUM' | 'HIGH'
   compliance_report_id?: string
+  ai_summary?: string
+  ai_recommendation?: string
 }
 
 export interface Discrepancy {

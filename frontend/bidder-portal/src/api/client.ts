@@ -117,6 +117,21 @@ function mapBackendBid(b: any): Bid {
     compliance_score: b.complianceReport?.overallScore || b.compliance_score || 0,
     risk_level: (b.complianceReport?.riskLevel || b.risk_level || 'LOW').toUpperCase() as any,
     compliance_report_id: b.complianceReport?._id || b.complianceReport || b.compliance_report_id,
+    ai_summary:
+      b.complianceReport?.aiSummary ||
+      b.complianceReport?.section_3_final_summary?.executive_narrative ||
+      b.complianceReport?.section_3_final_summary?.overall_verdict?.overall_assessment ||
+      b.complianceReport?.section_3_final_summary?.overall_assessment ||
+      b.ai_summary ||
+      b.aiSummary ||
+      '',
+    ai_recommendation:
+      b.complianceReport?.aiRecommendation ||
+      b.complianceReport?.section_3_final_summary?.overall_verdict?.recommendation ||
+      b.complianceReport?.section_3_final_summary?.recommendation ||
+      b.ai_recommendation ||
+      b.aiRecommendation ||
+      '',
   }
 }
 
@@ -194,8 +209,22 @@ function mapBackendReport(r: any): ComplianceReport {
     gov_records: r.verifications || r.gov_records || {},
     discrepancies,
     officer_decision: officerDecision,
-    ai_recommendation: r.aiRecommendation || 'Qualify',
-    ai_summary: r.aiSummary || '',
+    ai_recommendation:
+      r.aiRecommendation ||
+      r.section_3_final_summary?.overall_verdict?.recommendation ||
+      r.section_3_final_summary?.recommendation ||
+      r.full_report?.summary?.risk_level ||
+      'Qualify',
+    ai_summary:
+      r.aiSummary ||
+      r.section_3_final_summary?.executive_narrative ||
+      r.section_3_final_summary?.overall_verdict?.overall_assessment ||
+      r.section_3_final_summary?.overall_assessment ||
+      r.full_report?.report?.section_3_final_summary?.executive_narrative ||
+      r.full_report?.summary?.overall_assessment ||
+      r.full_report?.summary?.recommendation ||
+      r.ai_summary ||
+      '',
     section_1_legal_requirements: r.section_1_legal_requirements,
     section_2_additional_documents: r.section_2_additional_documents,
     section_3_final_summary: r.section_3_final_summary,

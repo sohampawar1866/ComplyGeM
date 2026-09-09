@@ -11,6 +11,8 @@ import complianceRouter from "./routes/compliance.routes.js";
 import adminRouter from "./routes/admin.routes.js";
 import dashboardRouter from "./routes/dashboard.routes.js";
 import govMockRouter from "./routes/govMock.routes.js";
+import analyticsRouter from "./routes/analytics.routes.js";
+import vigilanceRouter from "./routes/vigilance.routes.js";
 
 import { errorHandler } from "./middlewares/error.middleware.js";
 
@@ -53,6 +55,8 @@ app.use("/api/v1/compliance", complianceRouter);
 app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/dashboard", dashboardRouter);
 app.use("/api/v1/gov", govMockRouter);
+app.use("/api/v1/analytics", analyticsRouter);
+app.use("/api/v1/vigilance", vigilanceRouter);
 
 app.get("/api/v1/health", (req, res) => {
     res.status(200).json({

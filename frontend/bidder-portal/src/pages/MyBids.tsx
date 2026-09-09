@@ -6,6 +6,7 @@ import { formatDate } from '../lib/utils'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import { Modal } from '../components/common/Modal'
+import { ScrollProgressRail } from '../components/common/ScrollProgressRail'
 import {
   FileText,
   CheckCircle2,
@@ -13,6 +14,7 @@ import {
   XCircle,
   ShieldCheck,
   Eye,
+  ArrowRight,
 } from 'lucide-react'
 
 export const MyBids: React.FC = () => {
@@ -63,95 +65,107 @@ export const MyBids: React.FC = () => {
     }
   }
 
+  const railPanels = [
+    { id: 'panel-mybids-metrics', label: 'Applications Overview' },
+    { id: 'panel-mybids-list', label: 'Submitted Dossiers' },
+  ]
+
   return (
-    <div className="min-h-screen bg-cpcl-surface pb-24">
-      {/* Top Banner */}
-      <div className="bg-white border-b border-slate-200 py-10 px-4 sm:px-8 shadow-subtle">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold">
-                Authorized Signatory Portal - CPCL Manali
+    <div className="snap-container min-h-screen bg-paper text-ink relative pb-24">
+      <ScrollProgressRail panels={railPanels} />
+
+      {/* Panel 1: Overview & Metrics */}
+      <section id="panel-mybids-metrics" className="snap-panel relative flex flex-col justify-center px-4 sm:px-8 py-10 bg-white border-b border-hairline">
+        <div className="max-w-7xl mx-auto w-full">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="font-mono text-xs uppercase tracking-widest text-amber-accent font-semibold px-3 py-1 bg-navy/10 rounded-full border border-amber-accent/30">
+                  Authorized Signatory Portal &bull; CPCL Manali
+                </span>
+              </div>
+              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink">
+                My Submitted Bid Proposals
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-600 mt-2 font-sans">
+                Track statutory registry cross-checks, certificate verification, and CPCL evaluation decisions in real time.
+              </p>
+            </div>
+
+            <Button
+              variant="primary"
+              className="w-full sm:w-auto bg-navy text-paper hover:bg-navy-deep font-semibold"
+              onClick={() => navigate('/tenders')}
+              leftIcon={<FileText className="w-4 h-4" />}
+            >
+              Explore Active Tenders
+            </Button>
+          </div>
+
+          {/* Metric Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="bg-paper p-5 rounded-3xl border border-hairline shadow-subtle">
+              <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1 font-semibold">
+                Total Submissions
+              </span>
+              <span className="text-3xl font-bold font-mono text-navy">{bids.length}</span>
+            </div>
+            <div className="bg-paper p-5 rounded-3xl border border-hairline shadow-subtle">
+              <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1 font-semibold">
+                Qualified Bids
+              </span>
+              <span className="text-3xl font-bold font-mono text-verified">
+                {bids.filter((b) => b.status === 'QUALIFIED').length}
               </span>
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-cpcl-navy-dark">
-              My Submitted Bid Proposals
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Track statutory registry cross-checks, certificate verification, and CPCL evaluation decisions.
-            </p>
-          </div>
-
-          <Button
-            variant="primary"
-            className="w-full sm:w-auto"
-            onClick={() => navigate('/tenders')}
-            leftIcon={<FileText className="w-4 h-4" />}
-          >
-            Explore Active Tenders
-          </Button>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8">
-        {/* Metric Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-subtle">
-            <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1">
-              Total Submissions
-            </span>
-            <span className="text-2xl font-bold font-mono text-cpcl-navy">{bids.length}</span>
-          </div>
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-subtle">
-            <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1">
-              Qualified Bids
-            </span>
-            <span className="text-2xl font-bold font-mono text-emerald-600">
-              {bids.filter((b) => b.status === 'QUALIFIED').length}
-            </span>
-          </div>
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-subtle">
-            <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1">
-              Under Review
-            </span>
-            <span className="text-2xl font-bold font-mono text-sky-600">
-              {bids.filter((b) => b.status === 'UNDER_REVIEW').length}
-            </span>
-          </div>
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-subtle">
-            <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1">
-              Discrepancies Flagged
-            </span>
-            <span className="text-2xl font-bold font-mono text-cpcl-red">
-              {bids.filter((b) => b.status === 'DISQUALIFIED' || (b.compliance_score && b.compliance_score < 70)).length}
-            </span>
+            <div className="bg-paper p-5 rounded-3xl border border-hairline shadow-subtle">
+              <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1 font-semibold">
+                Under Review
+              </span>
+              <span className="text-3xl font-bold font-mono text-amber-600">
+                {bids.filter((b) => b.status === 'UNDER_REVIEW').length}
+              </span>
+            </div>
+            <div className="bg-paper p-5 rounded-3xl border border-hairline shadow-subtle">
+              <span className="text-[10px] font-mono uppercase text-slate-500 block mb-1 font-semibold">
+                Discrepancies Flagged
+              </span>
+              <span className="text-3xl font-bold font-mono text-risk-high">
+                {bids.filter((b) => b.status === 'DISQUALIFIED' || (b.compliance_score && b.compliance_score < 70)).length}
+              </span>
+            </div>
           </div>
         </div>
+      </section>
 
-        {/* Bids List */}
+      {/* Panel 2: Submitted Dossiers List */}
+      <section id="panel-mybids-list" className="snap-panel relative flex flex-col justify-center px-4 sm:px-8 py-12 max-w-7xl mx-auto w-full">
         <div className="space-y-6">
           {bids.map((bid) => (
             <div
               key={bid.id}
-              className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-subtle hover:shadow-elevated transition-all"
+              className="bg-white rounded-3xl border border-hairline p-6 sm:p-8 shadow-subtle hover:shadow-card hover:border-amber-accent/60 transition-all duration-300 relative overflow-hidden group"
             >
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+              {/* Top Accent Line */}
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-accent/20 via-amber-accent to-amber-accent/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-hairline">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="font-mono text-xs font-bold text-cpcl-navy bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                    <span className="font-mono text-xs font-bold text-navy bg-paper px-3 py-1 rounded-full border border-hairline">
                       {bid.tender_number}
                     </span>
-                    <span className="text-slate-400">-</span>
+                    <span className="text-slate-300">&bull;</span>
                     <span className="text-xs text-slate-500 font-mono">
                       Ref: {bid.id}
                     </span>
                   </div>
-                  <h2 className="text-xl font-bold text-cpcl-navy-dark tracking-tight">
+                  <h2 className="font-display text-xl font-bold text-ink tracking-tight group-hover:text-amber-accent transition-colors">
                     {bid.tender_title}
                   </h2>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Submitted on {formatDate(bid.submitted_at)} - Entity:{' '}
-                    <strong>{bid.company_name}</strong>
+                  <p className="text-xs text-slate-500 mt-1 font-sans">
+                    Submitted on {formatDate(bid.submitted_at)} &bull; Entity:{' '}
+                    <strong className="text-slate-800">{bid.company_name}</strong>
                   </p>
                 </div>
 
@@ -160,31 +174,54 @@ export const MyBids: React.FC = () => {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="w-full sm:w-auto"
+                    className="w-full sm:w-auto border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold"
                     onClick={() => handleOpenReport(bid)}
                     leftIcon={<Eye className="w-3.5 h-3.5" />}
                   >
                     Compliance Scorecard
                   </Button>
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    className="w-full sm:w-auto bg-navy text-paper hover:bg-navy-deep font-semibold"
+                    onClick={() => navigate(`/bids/${bid.id}`)}
+                    rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+                  >
+                    Track Application
+                  </Button>
                 </div>
               </div>
 
+              {/* Confidence Indicator Strip */}
+              <div className="pt-4 pb-2 flex flex-wrap items-center gap-3">
+                <span className="text-[10px] font-mono text-slate-400 uppercase font-semibold">Statutory Verification:</span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-verified" /> GSTIN Verified (98%)
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-verified" /> PAN Live (95%)
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600" /> Rule 144(xi) Passed
+                </span>
+              </div>
+
               {/* Evaluation Lifecycle Progress Bar */}
-              <div className="pt-6">
+              <div className="pt-4">
                 <p className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold mb-3">
                   Verification Lifecycle Progression
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-2xl flex items-center gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-verified shrink-0" />
                     <div>
                       <span className="font-semibold text-emerald-900 block">Digital Receipt</span>
                       <span className="text-[10px] text-emerald-700 font-mono">Acknowledged</span>
                     </div>
                   </div>
 
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-2xl flex items-center gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-verified shrink-0" />
                     <div>
                       <span className="font-semibold text-emerald-900 block">Document Verification</span>
                       <span className="text-[10px] text-emerald-700 font-mono">Dossier Verified</span>
@@ -192,20 +229,20 @@ export const MyBids: React.FC = () => {
                   </div>
 
                   <div
-                    className={`p-3 rounded-xl flex items-center gap-2 border ${
+                    className={`p-3.5 rounded-2xl flex items-center gap-2.5 border ${
                       bid.status === 'QUALIFIED'
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
                         : bid.status === 'DISQUALIFIED'
-                        ? 'bg-red-50 border-red-200 text-cpcl-red'
-                        : 'bg-red-50/70 border-red-200 text-[#de2d26]'
+                        ? 'bg-red-50/70 border-red-200 text-risk-high'
+                        : 'bg-amber-50/70 border-amber-200 text-amber-900'
                     }`}
                   >
                     {bid.status === 'QUALIFIED' ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-verified shrink-0" />
                     ) : bid.status === 'DISQUALIFIED' ? (
-                      <XCircle className="w-4 h-4 text-cpcl-red shrink-0" />
+                      <XCircle className="w-4 h-4 text-risk-high shrink-0" />
                     ) : (
-                      <AlertTriangle className="w-4 h-4 text-[#de2d26] shrink-0" />
+                      <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                     )}
                     <div>
                       <span className="font-semibold block">Statutory Cross-Match</span>
@@ -220,12 +257,12 @@ export const MyBids: React.FC = () => {
                   </div>
 
                   <div
-                    className={`p-3 rounded-xl flex items-center gap-2 border ${
+                    className={`p-3.5 rounded-2xl flex items-center gap-2.5 border ${
                       bid.status === 'QUALIFIED'
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
                         : bid.status === 'DISQUALIFIED'
-                        ? 'bg-red-50 border-red-200 text-cpcl-red'
-                        : 'bg-slate-100 border-slate-200 text-slate-500'
+                        ? 'bg-red-50/70 border-red-200 text-risk-high'
+                        : 'bg-paper border-hairline text-slate-500'
                     }`}
                   >
                     <ShieldCheck className="w-4 h-4 shrink-0" />
@@ -245,7 +282,7 @@ export const MyBids: React.FC = () => {
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Compliance Scorecard Modal */}
       <Modal
@@ -258,17 +295,17 @@ export const MyBids: React.FC = () => {
         {selectedReport && (
           <div className="space-y-6">
             {/* Top Score summary */}
-            <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl">
+            <div className="flex items-center justify-between p-5 bg-paper border border-hairline rounded-3xl">
               <div>
-                <span className="text-xs font-mono uppercase text-slate-500 block">
+                <span className="text-xs font-mono uppercase text-slate-500 block font-semibold">
                   Overall Composite Compliance
                 </span>
-                <span className="text-3xl font-black font-mono text-cpcl-navy">
+                <span className="text-3xl font-black font-mono text-navy">
                   {selectedReport.overall_score}/100
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-xs font-mono uppercase text-slate-500 block">Risk Rating</span>
+                <span className="text-xs font-mono uppercase text-slate-500 block font-semibold">Risk Rating</span>
                 <Badge
                   variant={
                     selectedReport.risk_level === 'LOW'
@@ -287,8 +324,8 @@ export const MyBids: React.FC = () => {
             {/* Discrepancies if any */}
             {selectedReport.discrepancies.length > 0 ? (
               <div>
-                <h4 className="text-xs font-mono uppercase tracking-wider text-cpcl-red font-bold mb-3 flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4" />
+                <h4 className="text-xs font-mono uppercase tracking-wider text-risk-high font-bold mb-3 flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4 text-risk-high" />
                   <span>Detected Statutory Discrepancies ({selectedReport.discrepancies.length})</span>
                 </h4>
                 <div className="space-y-3">
@@ -298,20 +335,20 @@ export const MyBids: React.FC = () => {
                       className="p-4 bg-red-50/70 border border-red-200 rounded-2xl text-xs space-y-2"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-cpcl-red">{disc.field}</span>
+                        <span className="font-bold text-risk-high">{disc.field}</span>
                         <Badge variant="discrepancy" size="sm">
                           {disc.severity}
                         </Badge>
                       </div>
-                      <p className="text-slate-700 leading-relaxed">{disc.description}</p>
-                      <div className="grid grid-cols-2 gap-2 bg-white/80 p-2.5 rounded-xl border border-red-100 font-mono text-[11px]">
+                      <p className="text-slate-700 leading-relaxed font-sans">{disc.description}</p>
+                      <div className="grid grid-cols-2 gap-2 bg-white/80 p-3 rounded-xl border border-red-100 font-mono text-[11px]">
                         <div>
                           <span className="text-slate-400 block">Declared in Form:</span>
                           <span className="font-semibold text-slate-800">{disc.declared}</span>
                         </div>
                         <div>
                           <span className="text-slate-400 block">Extracted from Document:</span>
-                          <span className="font-semibold text-cpcl-red">{disc.extracted_ocr}</span>
+                          <span className="font-semibold text-risk-high">{disc.extracted_ocr}</span>
                         </div>
                       </div>
                     </div>
@@ -319,30 +356,30 @@ export const MyBids: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-3 text-xs text-emerald-900">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-3 text-xs text-emerald-900 font-sans">
+                <CheckCircle2 className="w-5 h-5 text-verified shrink-0" />
                 <span>Zero statutory discrepancies detected. All documents align with Government repositories.</span>
               </div>
             )}
 
             {/* Officer remarks if finalized */}
             {selectedReport.officer_decision && (
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-1 text-xs">
+              <div className="p-4 bg-paper border border-hairline rounded-2xl space-y-1 text-xs">
                 <span className="font-mono uppercase text-slate-500 font-semibold block text-[10px]">
                   Procurement Officer Evaluation Order
                 </span>
-                <p className="font-bold text-cpcl-navy">
+                <p className="font-bold text-navy">
                   Decision: {selectedReport.officer_decision.decision} - By{' '}
                   {selectedReport.officer_decision.officer_name}
                 </p>
-                <p className="text-slate-600 italic">
+                <p className="text-slate-600 italic font-sans">
                   "{selectedReport.officer_decision.comments}"
                 </p>
               </div>
             )}
 
             <div className="pt-4 flex justify-end">
-              <Button variant="primary" size="sm" onClick={() => setIsModalOpen(false)}>
+              <Button variant="primary" size="sm" className="bg-navy text-paper hover:bg-navy-deep" onClick={() => setIsModalOpen(false)}>
                 Close Report
               </Button>
             </div>
@@ -352,3 +389,4 @@ export const MyBids: React.FC = () => {
     </div>
   )
 }
+

@@ -11,11 +11,13 @@ import { BidWizard } from './pages/BidWizard'
 import { MyBids } from './pages/MyBids'
 import { BidderDashboard } from './pages/BidderDashboard'
 import { BidStatus } from './pages/BidStatus'
+import { DebarmentBanner } from './components/common/DebarmentBanner'
 
 export const App: React.FC = () => {
   return (
     <div className="flex flex-col min-h-screen bg-cpcl-surface">
       <Header />
+      <DebarmentBanner />
       <main className="flex-grow">
         <Routes>
           {/* Public Routes */}

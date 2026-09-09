@@ -2,13 +2,29 @@ import mongoose from "mongoose"
 import { asyncHandler } from "../utils/asyncHandler.js"
 import { ApiError } from "../utils/apiError.js"
 import { ApiResponse } from "../utils/apiResponse.js"
-import { Bid, Tender, AuditLog, Document } from "../models/index.js"
+import { Bid, Tender, AuditLog, Document, DebarmentRecord } from "../models/index.js"
 
 import { addOcrJob } from "../jobs/queues/ocrQueue.js"
 import { emitNewBid } from "../sockets/socket.gateway.js"
 
 const submitBid = asyncHandler(async (req, res) => {
-    const { bidder_id, tender_id, documents, declared_attributes, folderPath, mockMode } = req.body
+    const { bidder_id, tender_id, documents, declared_attributes, folderPath, mockMode, gstin } = req.body
+
+    // Check GFR 151 Debarment status before accepting submission
+    const targetGstin = (gstin || req.user?.gstin || "").trim().toUpperCase()
+    if (targetGstin) {
+        const debarment = await DebarmentRecord.findOne({
+            vendorGstin: targetGstin,
+            status: "ACTIVE",
+            effectiveUntil: { $gt: new Date() },
+        })
+        if (debarment) {
+            throw new ApiError(
+                403,
+                `Proposal Submission Blocked: Vendor (${debarment.vendorName}) is currently debarred under GFR 151 (${debarment.gfrRuleCitation}) until ${new Date(debarment.effectiveUntil).toLocaleDateString()}`
+            )
+        }
+    }
 
     const tenderQuery = mongoose.isValidObjectId(tender_id)
         ? { $or: [{ _id: tender_id }, { tender_id }] }

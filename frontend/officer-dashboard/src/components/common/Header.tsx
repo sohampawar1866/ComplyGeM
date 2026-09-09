@@ -125,6 +125,17 @@ export const Header: React.FC = () => {
               Verification Logic
             </Link>
             <Link
+              to="/vigilance"
+              className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors flex items-center gap-1.5 ${
+                isActive('/vigilance')
+                  ? 'bg-red-50 text-red-700 font-bold border border-red-200'
+                  : 'text-slate-600 hover:text-red-700 hover:bg-red-50/50'
+              }`}
+            >
+              <span>Vigilance CVO</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
+            </Link>
+            <Link
               to="/audit"
               className={`text-sm font-medium px-3.5 py-1.5 rounded-full transition-colors ${
                 isActive('/audit')

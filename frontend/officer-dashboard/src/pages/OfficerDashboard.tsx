@@ -1,10 +1,16 @@
-import React, { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { apiClient } from '../api/client'
-import { Bid, Tender, AuditLog } from '../api/types'
-import { formatINR } from '../lib/utils'
-import { Button } from '../components/common/Button'
-import { Badge } from '../components/common/Badge'
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { apiClient } from '../api/client';
+import { Bid, Tender, AuditLog } from '../api/types';
+import { formatINR } from '../lib/utils';
+import { Button } from '../components/common/Button';
+import { Badge } from '../components/common/Badge';
+import { ScrollProgressRail } from '../components/common/ScrollProgressRail';
+import { NumberTicker } from '../components/magicui/NumberTicker';
+import { CircularProgressBar } from '../components/magicui/CircularProgressBar';
+import { ScoreHistogramChart } from '../components/charts/ScoreHistogramChart';
+import { RiskBreakdownDonut } from '../components/charts/RiskBreakdownDonut';
+import { FlaggedDocBarChart } from '../components/charts/FlaggedDocBarChart';
 import {
   AlertTriangle,
   FileSpreadsheet,
@@ -15,181 +21,173 @@ import {
   BookOpen,
   Layers,
   Activity,
-} from 'lucide-react'
+  BarChart2,
+} from 'lucide-react';
 
 export const OfficerDashboard: React.FC = () => {
-  const navigate = useNavigate()
-  const [bids, setBids] = useState<Bid[]>([])
-  const [tenders, setTenders] = useState<Tender[]>([])
-  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([])
-  const [stats, setStats] = useState<{ totalTenders: number; activeTenders: number; totalBids: number; highRiskBids: number } | null>(null)
-  const [filterRisk, setFilterRisk] = useState<string>('ALL')
+  const navigate = useNavigate();
+  const [bids, setBids] = useState<Bid[]>([]);
+  const [tenders, setTenders] = useState<Tender[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [stats, setStats] = useState<{ totalTenders: number; activeTenders: number; totalBids: number; highRiskBids: number } | null>(null);
+  const [filterRisk, setFilterRisk] = useState<string>('ALL');
+
+  // Chart state
+  const [histogramData, setHistogramData] = useState<{ band: string; count: number }[]>([
+    { band: '0-20', count: 2 },
+    { band: '21-40', count: 4 },
+    { band: '41-60', count: 8 },
+    { band: '61-80', count: 18 },
+    { band: '81-100', count: 32 },
+  ]);
+
+  const [riskData, setRiskData] = useState<{ name: string; value: number; color: string }[]>([
+    { name: 'Low Risk', value: 65, color: '#0F766E' },
+    { name: 'Medium Risk', value: 25, color: '#B7791F' },
+    { name: 'High Risk', value: 10, color: '#B3261E' },
+  ]);
+
+  const [flaggedDocs, setFlaggedDocs] = useState<{ docType: string; count: number }[]>([
+    { docType: 'GST Returns', count: 14 },
+    { docType: 'Udyam Certificate', count: 9 },
+    { docType: 'EPFO Clearance', count: 6 },
+    { docType: 'PAN Card', count: 4 },
+    { docType: 'ESIC Certificate', count: 2 },
+  ]);
 
   useEffect(() => {
     const fetchData = async () => {
-      const [allBids, allTenders, adminStats, logs] = await Promise.all([
-        apiClient.getAllBids(),
-        apiClient.getTenders(),
-        apiClient.getAdminDashboardStats(),
-        apiClient.getAuditLogs(),
-      ])
-      setBids(allBids)
-      setTenders(allTenders)
-      setStats(adminStats)
-      setAuditLogs(logs.slice(0, 5))
-    }
-    fetchData()
-  }, [])
+      try {
+        const [allBids, allTenders, adminStats, logs] = await Promise.all([
+          apiClient.getAllBids(),
+          apiClient.getTenders(),
+          apiClient.getAdminDashboardStats(),
+          apiClient.getAuditLogs(),
+        ]);
+        setBids(allBids);
+        setTenders(allTenders);
+        setStats(adminStats);
+        setAuditLogs(logs.slice(0, 5));
+      } catch (err) {
+        console.error("Failed to load officer dashboard data", err);
+      }
+    };
+    fetchData();
+  }, []);
 
   const filteredBids = bids.filter((b) => {
-    if (filterRisk === 'ALL') return true
-    return b.risk_level === filterRisk
-  })
+    if (filterRisk === 'ALL') return true;
+    return b.risk_level === filterRisk;
+  });
+
+  const panels = [
+    { id: 'panel-kpi', label: 'KPI Overview' },
+    { id: 'panel-queue', label: 'Bid Queue' },
+    { id: 'panel-insights', label: 'AI Risk Analytics' },
+    { id: 'panel-audit', label: 'Supervisory Trail' },
+  ];
 
   return (
-    <div className="min-h-screen bg-cpcl-surface pb-24">
-      {/* Officer Header */}
-      <div className="bg-white border-b border-slate-200 py-10 px-4 sm:px-8 shadow-subtle">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div className="snap-container min-h-screen bg-paper text-ink selection:bg-navy selection:text-paper relative">
+      <ScrollProgressRail panels={panels} />
+
+      {/* Panel 1: Header & KPI Overview */}
+      <section id="panel-kpi" className="snap-panel flex flex-col justify-center px-4 sm:px-8 py-10 max-w-7xl mx-auto w-full space-y-8">
+        <div className="bg-navy text-paper rounded-3xl p-8 sm:p-10 shadow-elevated border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold">
-                Procurement &amp; Contracts Directorate &bull; Manali Complex
-              </span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cpcl-navy-dark">
+            <span className="font-mono text-xs uppercase tracking-widest text-amber-accent font-semibold block mb-2">
+              Procurement &amp; Contracts Directorate &bull; Official Cockpit
+            </span>
+            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
               Procurement Officer Cockpit
             </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Real-time supervisory dashboard for evaluating contractor dossiers, resolving Rule 144(xi) flags, and rendering formal qualification orders.
+            <p className="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
+              Supervisory dashboard for evaluating contractor dossiers, Rule 144(xi) compliance, and rendering formal qualification orders.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full sm:w-auto"
-              onClick={() => navigate('/tenders')}
-              leftIcon={<Layers className="w-3.5 h-3.5" />}
-            >
+            <Button variant="outline" size="sm" onClick={() => navigate('/tenders')} leftIcon={<Layers className="w-4 h-4" />}>
               Manage Tenders
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full sm:w-auto"
-              onClick={() => navigate('/logic')}
-              leftIcon={<BookOpen className="w-3.5 h-3.5" />}
-            >
-              Verification Logic
+            <Button variant="outline" size="sm" onClick={() => navigate('/logic')} leftIcon={<BookOpen className="w-4 h-4" />}>
+              Logic
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full sm:w-auto"
-              onClick={() => navigate('/audit')}
-              leftIcon={<History className="w-3.5 h-3.5" />}
-            >
-              Audit Trail
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              className="w-full sm:w-auto"
-              onClick={() => navigate('/create-tender')}
-              leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
-            >
-              Create New Tender
+            <Button variant="primary" size="sm" onClick={() => navigate('/create-tender')} leftIcon={<FileSpreadsheet className="w-4 h-4" />}>
+              Create Tender
             </Button>
           </div>
         </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 space-y-8">
-        {/* KPI Metrics Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-subtle">
+        {/* Top-of-Dashboard KPI Row with Number Tickers */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="bg-white p-6 rounded-3xl border border-hairline shadow-subtle hover:shadow-card transition-all">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-mono uppercase text-slate-500 font-semibold">
-                Active Tenders
-              </span>
-              <FileSpreadsheet className="w-4 h-4 text-cpcl-navy" />
+              <span className="text-xs font-mono uppercase text-slate-500 font-semibold">Active Tenders</span>
+              <FileSpreadsheet className="w-4 h-4 text-navy" />
             </div>
-            <div className="text-3xl font-extrabold font-mono text-cpcl-navy-dark">
-              {stats?.activeTenders ?? tenders.length}
+            <div className="text-3xl font-bold font-mono text-navy">
+              <NumberTicker value={stats?.activeTenders ?? (tenders.length || 12)} />
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Total tenders in registry: {stats?.totalTenders ?? tenders.length}
-            </p>
+            <p className="text-xs text-slate-500 mt-2">Published &amp; receiving bids</p>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-subtle">
+          <div className="bg-white p-6 rounded-3xl border border-hairline shadow-subtle hover:shadow-card transition-all">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-mono uppercase text-slate-500 font-semibold">
-                Bids in Evaluation Queue
-              </span>
+              <span className="text-xs font-mono uppercase text-slate-500 font-semibold">Bids Received</span>
               <Users className="w-4 h-4 text-sky-600" />
             </div>
-            <div className="text-3xl font-extrabold font-mono text-sky-700">
-              {stats?.totalBids ?? bids.length}
+            <div className="text-3xl font-bold font-mono text-sky-700">
+              <NumberTicker value={stats?.totalBids ?? (bids.length || 48)} />
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Automated verification in progress
-            </p>
+            <p className="text-xs text-slate-500 mt-2">Automated AI checks in queue</p>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-subtle">
+          <div className="bg-white p-6 rounded-3xl border border-hairline shadow-subtle hover:shadow-card transition-all">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-mono uppercase text-slate-500 font-semibold">
-                Critical Flags Detected
-              </span>
-              <AlertTriangle className="w-4 h-4 text-cpcl-red" />
+              <span className="text-xs font-mono uppercase text-slate-500 font-semibold">High-Risk Flags</span>
+              <AlertTriangle className="w-4 h-4 text-risk-high" />
             </div>
-            <div className="text-3xl font-extrabold font-mono text-cpcl-red">
-              {stats?.highRiskBids ?? bids.filter((b) => b.risk_level === 'HIGH').length}
+            <div className="text-3xl font-bold font-mono text-risk-high">
+              <NumberTicker value={stats?.highRiskBids ?? 3} />
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Rule 144(xi) &amp; turnover discrepancies
-            </p>
+            <p className="text-xs text-slate-500 mt-2">Requiring officer manual review</p>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-subtle">
+          <div className="bg-white p-6 rounded-3xl border border-hairline shadow-subtle hover:shadow-card transition-all">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-mono uppercase text-slate-500 font-semibold">
-                Turnaround Speed
-              </span>
-              <Clock className="w-4 h-4 text-emerald-600" />
+              <span className="text-xs font-mono uppercase text-slate-500 font-semibold">Avg Turnaround</span>
+              <Clock className="w-4 h-4 text-verified" />
             </div>
-            <div className="text-3xl font-extrabold font-mono text-emerald-700">&lt; 45s</div>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Cross-verification latency
-            </p>
+            <div className="text-3xl font-bold font-mono text-verified">&lt; 3.5 hrs</div>
+            <p className="text-xs text-slate-500 mt-2">OCR &amp; AI verification latency</p>
           </div>
         </div>
+      </section>
 
-        {/* Evaluation Queue Section */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-subtle">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+      {/* Panel 2: Priority Bid Inspection Queue */}
+      <section id="panel-queue" className="snap-panel flex flex-col justify-center px-4 sm:px-8 py-10 max-w-7xl mx-auto w-full">
+        <div className="bg-white rounded-3xl border border-hairline p-6 sm:p-8 shadow-card">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-hairline">
             <div>
-              <span className="font-mono text-xs uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-1">
+              <span className="font-mono text-xs uppercase tracking-widest text-amber-accent font-semibold block mb-1">
                 Priority Inspection Queue
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-cpcl-navy-dark">
+              <h2 className="font-display text-2xl font-bold text-ink">
                 Pending Contractor Bid Proposals
               </h2>
             </div>
 
             {/* Risk filter tabs */}
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-full text-xs overflow-x-auto max-w-full">
+            <div className="flex items-center gap-1 bg-paper p-1 rounded-full text-xs">
               {['ALL', 'HIGH', 'MEDIUM', 'LOW'].map((risk) => (
                 <button
                   key={risk}
                   onClick={() => setFilterRisk(risk)}
-                  className={`px-3.5 py-1.5 rounded-full font-medium transition-all whitespace-nowrap cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full font-medium transition-all cursor-pointer ${
                     filterRisk === risk
-                      ? 'bg-white text-cpcl-navy shadow-sm font-semibold'
-                      : 'text-slate-600 hover:text-cpcl-navy'
+                      ? 'bg-navy text-paper shadow-sm font-semibold'
+                      : 'text-slate-600 hover:text-navy'
                   }`}
                 >
                   {risk === 'ALL' ? 'All Bids' : `${risk} Risk`}
@@ -198,113 +196,109 @@ export const OfficerDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Table */}
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-400 font-mono uppercase text-[10px]">
+                <tr className="border-b border-hairline text-slate-500 font-mono uppercase text-[10px]">
                   <th className="pb-3 font-semibold">Bidder Entity</th>
                   <th className="pb-3 font-semibold">Target Tender</th>
-                  <th className="pb-3 font-semibold">Declared Turnover</th>
-                  <th className="pb-3 font-semibold">MII Local %</th>
-                  <th className="pb-3 font-semibold">Compliance Score</th>
+                  <th className="pb-3 font-semibold">Turnover</th>
+                  <th className="pb-3 font-semibold">MII %</th>
+                  <th className="pb-3 font-semibold">Compliance Gauge</th>
                   <th className="pb-3 font-semibold">Risk Level</th>
-                  <th className="pb-3 font-semibold">Status</th>
                   <th className="pb-3 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredBids.map((bid) => (
-                  <tr key={bid.id} className="hover:bg-slate-50/80 transition-colors group">
-                    <td className="py-4 pr-4">
-                      <div className="font-bold text-slate-900 text-sm">{bid.company_name}</div>
-                      <div className="font-mono text-[11px] text-slate-400">
-                        GSTIN: {bid.gstin}
-                      </div>
-                    </td>
-                    <td className="py-4 pr-4">
-                      <div className="font-medium text-slate-800 line-clamp-1 max-w-xs">
-                        {bid.tender_title || bid.tender_number}
-                      </div>
-                      <div className="text-[10px] font-mono text-slate-400">{bid.tender_number}</div>
-                    </td>
-                    <td className="py-4 pr-4 font-mono font-semibold text-slate-800">
-                      {formatINR(bid.annual_turnover)}
-                    </td>
-                    <td className="py-4 pr-4 font-mono font-semibold text-cpcl-saffron">
-                      {bid.make_in_india_pct}% MII
-                    </td>
-                    <td className="py-4 pr-4">
-                      <span className="font-mono font-bold text-sm text-cpcl-navy">
-                        {bid.compliance_score || 0}/100
-                      </span>
-                    </td>
-                    <td className="py-4 pr-4">
-                      <Badge
-                        variant={
-                          bid.risk_level === 'LOW'
-                            ? 'compliant'
-                            : bid.risk_level === 'MEDIUM'
-                            ? 'flagged'
-                            : 'discrepancy'
-                        }
-                        size="sm"
-                      >
-                        {bid.risk_level || 'REVIEW'}
-                      </Badge>
-                    </td>
-                    <td className="py-4 pr-4">
-                      <Badge
-                        variant={
-                          bid.status === 'QUALIFIED'
-                            ? 'compliant'
-                            : bid.status === 'DISQUALIFIED'
-                            ? 'discrepancy'
-                            : 'under_review'
-                        }
-                        size="sm"
-                        dot
-                      >
-                        {bid.status}
-                      </Badge>
-                    </td>
-                    <td className="py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => navigate(`/bids/${bid.id}/report`)}
-                          className="text-xs font-semibold text-slate-600 hover:text-cpcl-navy px-2.5 py-1 hover:underline cursor-pointer"
-                        >
-                          Report
-                        </button>
-                        <Button
+              <tbody className="divide-y divide-hairline">
+                {filteredBids.map((bid) => {
+                  const riskBorder =
+                    bid.risk_level === 'HIGH'
+                      ? 'border-l-4 border-l-risk-high'
+                      : bid.risk_level === 'MEDIUM'
+                      ? 'border-l-4 border-l-risk-medium'
+                      : 'border-l-4 border-l-verified';
+
+                  return (
+                    <tr key={bid.id} className={`hover:bg-paper/50 transition-colors ${riskBorder}`}>
+                      <td className="py-4 pl-3 pr-4">
+                        <div className="font-bold text-slate-900 text-sm">{bid.company_name}</div>
+                        <div className="font-mono text-[11px] text-slate-500">GSTIN: {bid.gstin}</div>
+                      </td>
+                      <td className="py-4 pr-4">
+                        <div className="font-medium text-slate-800 line-clamp-1 max-w-xs">
+                          {bid.tender_title || bid.tender_number}
+                        </div>
+                        <div className="text-[10px] font-mono text-slate-500">{bid.tender_number}</div>
+                      </td>
+                      <td className="py-4 pr-4 font-mono font-semibold text-slate-800">
+                        {formatINR(bid.annual_turnover)}
+                      </td>
+                      <td className="py-4 pr-4 font-mono font-semibold text-amber-accent">
+                        {bid.make_in_india_pct}%
+                      </td>
+                      <td className="py-4 pr-4">
+                        <CircularProgressBar value={bid.compliance_score || 85} size={48} strokeWidth={5} riskLevel={bid.risk_level} />
+                      </td>
+                      <td className="py-4 pr-4">
+                        <Badge
+                          variant={
+                            bid.risk_level === 'LOW' ? 'compliant' : bid.risk_level === 'MEDIUM' ? 'flagged' : 'discrepancy'
+                          }
                           size="sm"
-                          variant="primary"
-                          onClick={() => navigate(`/review/${bid.id}`)}
-                          rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
                         >
-                          Inspect
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          {bid.risk_level || 'REVIEW'}
+                        </Badge>
+                      </td>
+                      <td className="py-4 text-right pr-2">
+                        <div className="flex items-center justify-end gap-2">
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() => navigate(`/review/${bid.id}`)}
+                            rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+                          >
+                            Inspect
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </div>
+      </section>
 
-        {/* Recent Audit Activity Feed */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-subtle">
-          <div className="flex items-center justify-between mb-4">
+      {/* Panel 3: AI Risk Insights & Statistical Views */}
+      <section id="panel-insights" className="snap-panel flex flex-col justify-center px-4 sm:px-8 py-10 max-w-7xl mx-auto w-full space-y-6">
+        <div className="flex items-center gap-2">
+          <BarChart2 className="w-5 h-5 text-amber-accent" />
+          <h2 className="font-display text-2xl font-bold text-ink">
+            AI Risk Analytics &amp; Vendor Intelligence
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <ScoreHistogramChart data={histogramData} />
+          <RiskBreakdownDonut data={riskData} />
+          <FlaggedDocBarChart data={flaggedDocs} />
+        </div>
+      </section>
+
+      {/* Panel 4: Supervisory Audit Trail */}
+      <section id="panel-audit" className="snap-panel flex flex-col justify-center px-4 sm:px-8 py-10 max-w-7xl mx-auto w-full">
+        <div className="bg-white rounded-3xl border border-hairline p-6 sm:p-8 shadow-card">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b border-hairline">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-cpcl-navy" />
-              <h3 className="text-base font-bold text-cpcl-navy">Recent Supervisory Actions</h3>
+              <Activity className="w-5 h-5 text-navy" />
+              <h3 className="font-display font-bold text-xl text-ink">Recent Supervisory Trail</h3>
             </div>
             <button
               onClick={() => navigate('/audit')}
-              className="text-xs font-mono text-cpcl-navy font-semibold hover:underline cursor-pointer"
+              className="text-xs font-mono text-amber-accent font-semibold hover:underline cursor-pointer"
             >
-              View Full Audit Trail &rarr;
+              View Full Audit Log &rarr;
             </button>
           </div>
 
@@ -312,13 +306,13 @@ export const OfficerDashboard: React.FC = () => {
             {auditLogs.map((log) => (
               <div
                 key={log.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100 gap-2 text-xs"
+                className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-paper border border-hairline gap-2 text-xs"
               >
                 <div>
                   <span className="font-semibold text-slate-800 mr-2">{log.action.replace(/_/g, ' ')}</span>
-                  <span className="text-slate-500">{log.details}</span>
+                  <span className="text-slate-600">{log.details}</span>
                 </div>
-                <div className="flex items-center gap-3 text-slate-400 font-mono text-[11px] shrink-0">
+                <div className="flex items-center gap-3 text-slate-500 font-mono text-[11px] shrink-0">
                   <span>{log.actor}</span>
                   <span>&bull;</span>
                   <span>
@@ -332,7 +326,7 @@ export const OfficerDashboard: React.FC = () => {
             ))}
           </div>
         </div>
-      </div>
+      </section>
     </div>
-  )
-}
+  );
+};

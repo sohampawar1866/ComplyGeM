@@ -20,16 +20,23 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 
+import { useDebarment } from '../context/DebarmentContext'
+
 export const TenderDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
+  const { isDebarred } = useDebarment()
   const [tender, setTender] = useState<Tender | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [showAuthModal, setShowAuthModal] = useState(false)
 
   const handleSubmitBidClick = () => {
     if (!tender) return
+    if (isDebarred) {
+      alert("Submission Blocked: Your organization is currently debarred under GFR 151 rules from participating in public procurement.")
+      return
+    }
     if (!isAuthenticated) {
       setShowAuthModal(true)
     } else {

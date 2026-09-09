@@ -14,7 +14,9 @@ import {
   XCircle,
   Lock,
   HelpCircle,
+  ShieldAlert,
 } from 'lucide-react'
+import { EscalateModal } from '../components/vigilance/EscalateModal'
 
 export const BidReviewWorkbench: React.FC = () => {
   const { bidId } = useParams<{ bidId: string }>()
@@ -26,6 +28,7 @@ export const BidReviewWorkbench: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [activeDoc, setActiveDoc] = useState<string>('AUDITED_BALANCE_SHEET')
   const [isDecisionModalOpen, setIsDecisionModalOpen] = useState(false)
+  const [isEscalateModalOpen, setIsEscalateModalOpen] = useState(false)
   const [decisionType, setDecisionType] = useState<
     'QUALIFIED' | 'DISQUALIFIED' | 'CLARIFICATION_REQUIRED'
   >('QUALIFIED')
@@ -244,6 +247,15 @@ export const BidReviewWorkbench: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1 sm:flex-initial border-red-300 text-red-700 hover:bg-red-50"
+              onClick={() => setIsEscalateModalOpen(true)}
+              leftIcon={<ShieldAlert className="w-3.5 h-3.5 text-red-600" />}
+            >
+              Escalate to CVO
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -793,6 +805,18 @@ export const BidReviewWorkbench: React.FC = () => {
           </div>
         </div>
       </Modal>
+
+      <EscalateModal
+        isOpen={isEscalateModalOpen}
+        onClose={() => setIsEscalateModalOpen(false)}
+        initialData={{
+          tenderId: bid?.tender_id,
+          bidId: bid?.id,
+          vendorName: bid?.company_name,
+          vendorGstin: bid?.gstin,
+          vendorEmail: bid?.email,
+        }}
+      />
     </div>
   )
 }

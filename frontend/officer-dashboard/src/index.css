@@ -4,13 +4,14 @@
 
 @layer base {
   * {
-    @apply border-cpcl-border;
+    @apply border-hairline;
   }
   
   html,
   body {
-    @apply bg-cpcl-surface text-slate-900;
+    @apply bg-paper text-ink font-sans;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-variant-numeric: tabular-nums;
     overflow-x: clip;
   }
 
@@ -20,32 +21,64 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #f1f5f9;
+    background: #F6F4EE;
   }
   ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #E4E0D5;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: #C8850F;
   }
 }
 
 @layer utilities {
-  /* Hallmark Editorial & Figma tokens */
-  .pill-button {
-    @apply inline-flex items-center justify-center font-medium transition-all duration-200 rounded-full whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-offset-2;
+  .snap-container {
+    height: 100vh;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
   }
 
-  .eyebrow-mono {
-    @apply font-mono text-xs uppercase tracking-widest font-semibold text-slate-500;
+  .snap-panel {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .horizontal-snap-row {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 1.25rem;
+  }
+
+  .horizontal-snap-row > * {
+    scroll-snap-align: center;
+    flex: 0 0 auto;
+  }
+
+  .pill-button {
+    @apply inline-flex items-center justify-center font-medium transition-all duration-200 rounded-full whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-amber-accent/50;
   }
 
   .story-panel {
-    @apply rounded-3xl bg-white border border-slate-200/80 p-8 lg:p-12 shadow-card;
+    @apply rounded-3xl bg-white border border-hairline p-8 lg:p-12 shadow-card;
   }
 
   .hairline-border {
-    @apply border border-slate-200;
+    @apply border border-hairline;
+  }
+
+  .bg-grid-pattern {
+    background-image: radial-gradient(#C8850F 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .bg-navy-texture {
+    background-image: 
+      radial-gradient(ellipse at 50% -20%, rgba(200, 133, 15, 0.15), transparent 70%),
+      radial-gradient(circle at 100% 100%, rgba(15, 118, 110, 0.15), transparent 50%);
   }
 }

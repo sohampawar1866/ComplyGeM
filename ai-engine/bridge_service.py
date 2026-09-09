@@ -372,6 +372,38 @@ def parse_tender_endpoint(req: TenderParseRequest):
             except Exception:
                 pass
 
+        # Parse structured statutory & technical requirements using RequirementUnderstandingAgent
+        parsed_requirements = []
+        suggested_docs = []
+        doc_mapping = {
+            "FIN_TURNOVER": "Audited Balance Sheets (Last 3 FY with UDIN)",
+            "EXP_SIMILAR_PROJ": "Similar Past Work Orders & Completion Certificates",
+            "TEC_ISO": "ISO 9001:2015 Quality Management System Certificate",
+            "TEC_ISO9001": "ISO 9001:2015 Quality Management System Certificate",
+            "MII_LOCAL_CONTENT": "Make in India Class-I Local Content Declaration",
+            "FIN_SOLVENCY": "Bank Solvency Certificate from Scheduled Commercial Bank",
+            "FIN_NETWORTH": "Net Worth Certificate certified by Practicing Chartered Accountant"
+        }
+
+        try:
+            from agents.requirement_agent import RequirementUnderstandingAgent
+            req_agent = RequirementUnderstandingAgent()
+            extracted_reqs = req_agent.extract(full_text)
+            if extracted_reqs:
+                for r in extracted_reqs:
+                    r_dict = r.model_dump() if hasattr(r, "model_dump") else (r.dict() if hasattr(r, "dict") else dict(r))
+                    parsed_requirements.append(r_dict)
+                    r_id = r_dict.get("requirement_id", "")
+                    mapped_doc = doc_mapping.get(r_id)
+                    if mapped_doc and mapped_doc not in suggested_docs:
+                        suggested_docs.append(mapped_doc)
+                    if r_dict.get("required_documents"):
+                        for d in r_dict["required_documents"]:
+                            if d and d not in suggested_docs:
+                                suggested_docs.append(d)
+        except Exception as parse_err:
+            logger.warning(f"Requirement parser notice: {parse_err}")
+
         latency = round(time.time() - t0, 3)
         return {
             "status": "success",
@@ -381,6 +413,8 @@ def parse_tender_endpoint(req: TenderParseRequest):
             "full_text": full_text.strip(),
             "character_count": len(full_text.strip()),
             "auto_detected": auto_detected,
+            "parsed_requirements": parsed_requirements,
+            "suggested_required_documents": suggested_docs,
         }
     except HTTPException:
         raise

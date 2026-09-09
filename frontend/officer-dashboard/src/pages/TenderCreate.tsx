@@ -107,6 +107,14 @@ export const TenderCreate: React.FC = () => {
   const [customDocText, setCustomDocText] = useState<string>('')
   const [docFeedback, setDocFeedback] = useState<{ type: 'error' | 'success'; message: string } | null>(null)
 
+  // AI Parsed Requirements State
+  const [parsedRequirements, setParsedRequirements] = useState<any[]>([])
+  const [showAddReqModal, setShowAddReqModal] = useState(false)
+  const [newReqName, setNewReqName] = useState('')
+  const [newReqCategory, setNewReqCategory] = useState<'financial' | 'technical' | 'experience'>('financial')
+  const [newReqThreshold, setNewReqThreshold] = useState('')
+  const [newReqDoc, setNewReqDoc] = useState('')
+
   // Official Tender Document PDF / DOCX Ingestion State
   const [tenderFile, setTenderFile] = useState<File | null>(null)
   const [isParsingDoc, setIsParsingDoc] = useState(false)
@@ -155,6 +163,21 @@ export const TenderCreate: React.FC = () => {
         }
       }
 
+      // Populate AI-Parsed Requirements from RequirementUnderstandingAgent
+      if (res.parsed_requirements && Array.isArray(res.parsed_requirements) && res.parsed_requirements.length > 0) {
+        setParsedRequirements(res.parsed_requirements)
+      }
+      if (res.suggested_required_documents && Array.isArray(res.suggested_required_documents) && res.suggested_required_documents.length > 0) {
+        const suggestedDocs: string[] = res.suggested_required_documents
+        setRequiredDocs((prev) => {
+          const next = [...prev]
+          for (const d of suggestedDocs) {
+            if (!next.includes(d)) next.push(d)
+          }
+          return next
+        })
+      }
+
       // If description is empty or short, seed it from first ~350 chars of extracted text
       if (!description && res.full_text) {
         const cleanSnippet = res.full_text
@@ -191,6 +214,185 @@ export const TenderCreate: React.FC = () => {
     setUploadedDocInfo(null)
     setParseError(null)
     setShowFullTextPreview(false)
+  }
+
+  const loadStandardRequirementsTemplate = () => {
+    const standardReqs = [
+      {
+        requirement_id: 'FIN_TURNOVER',
+        name: 'Average Annual Financial Turnover',
+        category: 'financial',
+        mandatory: true,
+        weight: 25,
+        required_documents: ['Audited Balance Sheets (Last 3 FY with UDIN)'],
+        conditions: {
+          rule: 'average_turnover >= 50000000',
+          threshold: 50000000,
+          operator: '>=',
+          period: 'last_3_financial_years',
+          unit: 'INR',
+        },
+        description: 'Bidder must have average annual financial turnover of at least Rs. 5.00 Cr over the last 3 financial years.',
+      },
+      {
+        requirement_id: 'EXP_SIMILAR_PROJ',
+        name: 'Past Technical Experience in Similar Projects',
+        category: 'experience',
+        mandatory: true,
+        weight: 25,
+        required_documents: ['Similar Past Work Orders & Completion Certificates'],
+        conditions: {
+          rule: 'completed_projects >= 1',
+          minimum_projects: 1,
+          minimum_project_value: 10000000,
+          period_years: 5,
+        },
+        description: 'Bidder must have successfully executed at least 1 similar scope project within the last 5 years.',
+      },
+      {
+        requirement_id: 'TEC_ISO9001',
+        name: 'Quality Management & Technical Certification',
+        category: 'technical',
+        mandatory: false,
+        weight: 15,
+        required_documents: ['ISO 9001:2015 Quality Management System Certificate'],
+        conditions: {
+          rule: 'valid_iso_certification == true',
+        },
+        description: 'Bidder must possess valid Quality Management (ISO 9001:2015) certification.',
+      },
+      {
+        requirement_id: 'FIN_SOLVENCY',
+        name: 'Bank Solvency Verification',
+        category: 'financial',
+        mandatory: false,
+        weight: 15,
+        required_documents: ['Bank Solvency Certificate from Scheduled Commercial Bank'],
+        conditions: {
+          rule: 'solvency_amount >= 20000000',
+          threshold: 20000000,
+        },
+        description: 'Solvency certificate from a Scheduled Commercial Bank for minimum value of Rs. 2.00 Cr.',
+      },
+    ]
+
+    setParsedRequirements(standardReqs)
+    setMinTurnover(50000000)
+    setRequiredDocs((prev) => {
+      const next = [...prev]
+      const docsToAdd = [
+        'Audited Balance Sheets (Last 3 FY with UDIN)',
+        'Similar Past Work Orders & Completion Certificates',
+        'ISO 9001:2015 Quality Management System Certificate',
+        'Bank Solvency Certificate from Scheduled Commercial Bank',
+      ]
+      for (const d of docsToAdd) {
+        if (!next.includes(d)) next.push(d)
+      }
+      return next
+    })
+  }
+
+  const addQuickRequirement = (type: 'turnover' | 'experience' | 'iso' | 'solvency' | 'networth') => {
+    let req: any = null
+    let doc = ''
+    if (type === 'turnover') {
+      req = {
+        requirement_id: 'FIN_TURNOVER',
+        name: 'Average Annual Financial Turnover',
+        category: 'financial',
+        mandatory: true,
+        conditions: { threshold: minTurnover || 50000000, operator: '>=' },
+        description: `Minimum average turnover threshold of ${formatINR(minTurnover || 50000000)} over last 3 fiscal years.`,
+        required_documents: ['Audited Balance Sheets (Last 3 FY with UDIN)'],
+      }
+      doc = 'Audited Balance Sheets (Last 3 FY with UDIN)'
+    } else if (type === 'experience') {
+      req = {
+        requirement_id: 'EXP_SIMILAR_PROJ',
+        name: 'Past Technical Experience in Similar Projects',
+        category: 'experience',
+        mandatory: true,
+        conditions: { minimum_projects: 1, period_years: 5 },
+        description: 'Bidder must have completed at least 1 similar scope project in the past 5 years.',
+        required_documents: ['Similar Past Work Orders & Completion Certificates'],
+      }
+      doc = 'Similar Past Work Orders & Completion Certificates'
+    } else if (type === 'iso') {
+      req = {
+        requirement_id: 'TEC_ISO9001',
+        name: 'ISO 9001 Quality Management Certification',
+        category: 'technical',
+        mandatory: false,
+        description: 'Valid ISO 9001:2015 quality management system certification.',
+        required_documents: ['ISO 9001:2015 Quality Management System Certificate'],
+      }
+      doc = 'ISO 9001:2015 Quality Management System Certificate'
+    } else if (type === 'solvency') {
+      req = {
+        requirement_id: 'FIN_SOLVENCY',
+        name: 'Bank Solvency Certificate',
+        category: 'financial',
+        mandatory: false,
+        description: 'Bank solvency certificate from a Scheduled Commercial Bank.',
+        required_documents: ['Bank Solvency Certificate from Scheduled Commercial Bank'],
+      }
+      doc = 'Bank Solvency Certificate from Scheduled Commercial Bank'
+    } else if (type === 'networth') {
+      req = {
+        requirement_id: 'FIN_NETWORTH',
+        name: 'Positive Net Worth Certificate',
+        category: 'financial',
+        mandatory: true,
+        description: 'Net worth certificate certified by Practicing Chartered Accountant with UDIN.',
+        required_documents: ['Net Worth Certificate certified by Practicing Chartered Accountant'],
+      }
+      doc = 'Net Worth Certificate certified by Practicing Chartered Accountant'
+    }
+
+    if (req) {
+      if (!parsedRequirements.some(r => r.requirement_id === req.requirement_id)) {
+        setParsedRequirements(prev => [...prev, req])
+      }
+      if (doc && !requiredDocs.includes(doc)) {
+        setRequiredDocs(prev => [...prev, doc])
+      }
+    }
+  }
+
+  const handleDeleteRequirement = (index: number) => {
+    const toRemove = parsedRequirements[index]
+    setParsedRequirements((prev) => prev.filter((_, i) => i !== index))
+    if (toRemove?.required_documents && Array.isArray(toRemove.required_documents)) {
+      setRequiredDocs((prev) => prev.filter((d) => !toRemove.required_documents.includes(d)))
+    }
+  }
+
+  const handleToggleReqMandatory = (index: number) => {
+    setParsedRequirements((prev) =>
+      prev.map((r, i) => (i === index ? { ...r, mandatory: !r.mandatory } : r))
+    )
+  }
+
+  const handleAddCustomRequirement = () => {
+    if (!newReqName.trim()) return
+    const newReq = {
+      requirement_id: `REQ_${newReqCategory.toUpperCase()}_${Date.now().toString().slice(-4)}`,
+      name: newReqName.trim(),
+      category: newReqCategory,
+      mandatory: true,
+      description: newReqThreshold ? `Requirement clause: ${newReqThreshold}` : newReqName.trim(),
+      required_documents: newReqDoc.trim() ? [newReqDoc.trim()] : [],
+      conditions: newReqThreshold ? { rule: newReqThreshold } : null,
+    }
+    setParsedRequirements((prev) => [...prev, newReq])
+    if (newReqDoc.trim() && !requiredDocs.includes(newReqDoc.trim())) {
+      setRequiredDocs((prev) => [...prev, newReqDoc.trim()])
+    }
+    setNewReqName('')
+    setNewReqThreshold('')
+    setNewReqDoc('')
+    setShowAddReqModal(false)
   }
 
   const handleAddKnownDoc = () => {
@@ -292,6 +494,7 @@ export const TenderCreate: React.FC = () => {
         mse_preference: msePreference,
         land_border_compliance: landBorderCompliance,
         required_documents: requiredDocs,
+        parsed_requirements: parsedRequirements,
         selected_legal_preset_ids: selectedPresets,
         closing_date: new Date(closingDate).toISOString(),
       })
@@ -703,6 +906,265 @@ export const TenderCreate: React.FC = () => {
                   </label>
                 </div>
               </div>
+            </div>
+          </ColorBlock>
+
+          {/* Section 2.5: AI-Extracted Tender Requirements & Criteria */}
+          <ColorBlock
+            variant="white"
+            eyebrow="Agent Understanding"
+            title="AI-Parsed Tender Requirements & Criteria"
+            description="Extracted by RequirementUnderstandingAgent from uploaded tender. You may add custom criteria or remove non-applicable rules."
+            accentBar="navy"
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono uppercase text-slate-500 font-semibold flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-cpcl-saffron" />
+                  {parsedRequirements.length} Structured Requirement{parsedRequirements.length === 1 ? '' : 's'} Active
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowAddReqModal(true)}
+                  leftIcon={<Plus className="w-3.5 h-3.5" />}
+                >
+                  Add Custom Requirement
+                </Button>
+              </div>
+
+              {parsedRequirements.length === 0 ? (
+                <div className="p-6 border border-dashed border-slate-300 rounded-2xl text-center text-xs text-slate-600 bg-slate-50 space-y-4">
+                  <div className="w-12 h-12 rounded-full bg-blue-50 text-cpcl-navy mx-auto flex items-center justify-center">
+                    <FileText className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-800">No Structured Requirements Added Yet</h4>
+                    <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                      Upload an official NIT / Tender PDF in the section above for automated AI parsing, or click below to load standard statutory, financial and technical criteria.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap justify-center gap-2 pt-1">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={loadStandardRequirementsTemplate}
+                      leftIcon={<Sparkles className="w-3.5 h-3.5 text-cpcl-saffron" />}
+                    >
+                      Auto-Load Standard Refinery Template (Turnover, Experience, ISO)
+                    </Button>
+                  </div>
+
+                  {/* Quick-add chips */}
+                  <div className="pt-2 border-t border-slate-200">
+                    <span className="font-mono text-[10px] uppercase font-bold text-slate-400 block mb-2">
+                      Quick Add Common Criteria &amp; Mandatory Documents:
+                    </span>
+                    <div className="flex flex-wrap justify-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => addQuickRequirement('turnover')}
+                        className="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-mono hover:border-cpcl-navy hover:text-cpcl-navy transition-colors"
+                      >
+                        + Annual Turnover (₹5.00 Cr)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addQuickRequirement('experience')}
+                        className="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-mono hover:border-cpcl-navy hover:text-cpcl-navy transition-colors"
+                      >
+                        + Past Technical Experience
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addQuickRequirement('iso')}
+                        className="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-mono hover:border-cpcl-navy hover:text-cpcl-navy transition-colors"
+                      >
+                        + ISO 9001 Certificate
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addQuickRequirement('solvency')}
+                        className="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-mono hover:border-cpcl-navy hover:text-cpcl-navy transition-colors"
+                      >
+                        + Bank Solvency
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addQuickRequirement('networth')}
+                        className="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[11px] font-mono hover:border-cpcl-navy hover:text-cpcl-navy transition-colors"
+                      >
+                        + Net Worth Certificate
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {parsedRequirements.map((req, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-2 relative group hover:border-cpcl-navy transition-colors"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span
+                            className={`font-mono text-[9px] px-2 py-0.5 rounded-full font-bold uppercase ${
+                              req.category === 'financial'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : req.category === 'experience'
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-purple-100 text-purple-800'
+                            }`}
+                          >
+                            {req.category || 'General'}
+                          </span>
+                          <h4 className="font-bold text-slate-800 text-sm mt-1">{req.name}</h4>
+                          <span className="font-mono text-[10px] text-slate-400">{req.requirement_id}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleReqMandatory(idx)}
+                            className={`px-2 py-0.5 text-[9px] font-mono font-bold rounded-full border transition-colors ${
+                              req.mandatory !== false
+                                ? 'bg-rose-50 text-cpcl-red border-rose-200'
+                                : 'bg-slate-100 text-slate-500 border-slate-200'
+                            }`}
+                          >
+                            {req.mandatory !== false ? 'MANDATORY' : 'OPTIONAL'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteRequirement(idx)}
+                            className="p-1 text-slate-400 hover:text-cpcl-red transition-colors"
+                            title="Remove this requirement"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {req.description && (
+                        <p className="text-slate-600 text-[11px] leading-relaxed line-clamp-2 italic">
+                          &quot;{req.description}&quot;
+                        </p>
+                      )}
+
+                      {req.conditions?.threshold !== undefined && (
+                        <div className="text-[11px] font-mono text-cpcl-navy font-semibold">
+                          Threshold: {req.conditions.operator || '>='} {formatINR(req.conditions.threshold)}
+                        </div>
+                      )}
+
+                      {req.required_documents && req.required_documents.length > 0 && (
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {req.required_documents.map((d: string, dIdx: number) => (
+                            <span
+                              key={dIdx}
+                              className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200"
+                            >
+                              Doc: {d}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Add Custom Requirement Inline Dialog */}
+              {showAddReqModal && (
+                <div className="p-4 bg-white border border-cpcl-navy/30 rounded-2xl shadow-subtle space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <span className="font-bold text-xs text-cpcl-navy font-mono uppercase">
+                      Add Custom Tender Requirement
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowAddReqModal(false)}
+                      className="text-slate-400 hover:text-slate-600 text-xs"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase font-semibold text-slate-600 mb-1">
+                        Requirement Name
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Bank Solvency Certificate"
+                        value={newReqName}
+                        onChange={(e) => setNewReqName(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase font-semibold text-slate-600 mb-1">
+                        Category
+                      </label>
+                      <select
+                        value={newReqCategory}
+                        onChange={(e: any) => setNewReqCategory(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono"
+                      >
+                        <option value="financial">Financial</option>
+                        <option value="technical">Technical</option>
+                        <option value="experience">Experience</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase font-semibold text-slate-600 mb-1">
+                        Threshold / Rule Description
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Solvency >= ₹2.00 Crore"
+                        value={newReqThreshold}
+                        onChange={(e) => setNewReqThreshold(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase font-semibold text-slate-600 mb-1">
+                        Mandated Document Name
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Bank Solvency Letter"
+                        value={newReqDoc}
+                        onChange={(e) => setNewReqDoc(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowAddReqModal(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={handleAddCustomRequirement}
+                      disabled={!newReqName.trim()}
+                    >
+                      Save Requirement
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           </ColorBlock>
 

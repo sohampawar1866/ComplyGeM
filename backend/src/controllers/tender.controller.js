@@ -28,6 +28,8 @@ const parseTenderDocument = asyncHandler(async (req, res) => {
                     character_count: parsed.character_count || (parsed.full_text ? parsed.full_text.length : 0),
                     full_text: parsed.full_text || "",
                     auto_detected: parsed.auto_detected || {},
+                    parsed_requirements: parsed.parsed_requirements || [],
+                    suggested_required_documents: parsed.suggested_required_documents || [],
                 },
                 "Tender document parsed successfully"
             )
@@ -64,7 +66,8 @@ const createTender = asyncHandler(async (req, res) => {
         land_border_compliance,
         selected_legal_preset_ids,
         eligibility_criteria,
-        required_documents
+        required_documents,
+        parsed_requirements
     } = req.body
 
     const effectiveTenderId = tender_id || tender_number || `CPCL/MR/2026/PROC/${Date.now().toString().substring(7)}`
@@ -137,6 +140,7 @@ const createTender = asyncHandler(async (req, res) => {
         bidStartDate: bidStartDate || new Date(),
         bidEndDate,
         eligibility_criteria: finalCriteria,
+        parsed_requirements: parsed_requirements || [],
         required_documents: required_documents || [],
         createdBy: req.user?._id,
         status: "published"

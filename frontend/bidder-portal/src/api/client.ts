@@ -456,9 +456,7 @@ export const apiClient = {
     if (metadata.bidId) formData.append('bidId', metadata.bidId)
     if (metadata.tenderId) formData.append('tenderId', metadata.tenderId)
 
-    const res = await api.post('/documents/upload-files', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
+    const res = await api.post('/documents/upload-files', formData)
     return res.data?.data || []
   },
 

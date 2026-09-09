@@ -57,7 +57,9 @@ export async function initOcrWorker() {
             const docWithFile = bid.documents.find(d => d && d.source_file);
             if (docWithFile && docWithFile.source_file) {
                 const candidateDir = path.dirname(path.resolve(docWithFile.source_file));
-                if (fs.existsSync(candidateDir)) {
+                const normCandidate = candidateDir.replace(/\\/g, '/').toLowerCase();
+                // Never scan the entire shared uploads/ folder which contains previous tests and corrupt files
+                if (!normCandidate.endsWith('/uploads') && !normCandidate.endsWith('/backend/uploads') && fs.existsSync(candidateDir)) {
                     resolvedFolder = candidateDir;
                 }
             }

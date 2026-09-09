@@ -144,6 +144,11 @@ const tenderSchema = new mongoose.Schema(
             default: "draft",
         },
         eligibility_criteria: [eligibilityCriterionSchema],
+        parsed_requirements: [
+            {
+                type: mongoose.Schema.Types.Mixed,
+            },
+        ],
         required_documents: [
             {
                 type: String,

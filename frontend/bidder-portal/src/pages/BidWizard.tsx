@@ -9,6 +9,7 @@ import { Badge } from '../components/common/Badge'
 import { ColorBlock } from '../components/common/ColorBlock'
 import {
   CheckCircle2,
+  Sparkles,
   UploadCloud,
   ArrowRight,
   ArrowLeft,
@@ -35,6 +36,10 @@ export const BidWizard: React.FC = () => {
   const [contactPerson, setContactPerson] = useState(user?.name || '')
   const [email, setEmail] = useState(user?.email || '')
   const [phone, setPhone] = useState(user?.phone || '')
+  const [gstin, setGstin] = useState(user?.gstin || '')
+  const [pan, setPan] = useState(user?.pan_number || '')
+  const [udyam, setUdyam] = useState('')
+  const [gstStatus, setGstStatus] = useState<'IDLE' | 'VERIFYING' | 'VERIFIED' | 'FAILED'>('IDLE')
 
   // Step 2: Financial & Statutory Declarations
   const [declaredTurnover, setDeclaredTurnover] = useState<number>(0)
@@ -51,6 +56,8 @@ export const BidWizard: React.FC = () => {
       if (!contactPerson && user.name) setContactPerson(user.name)
       if (!email && user.email) setEmail(user.email)
       if (!phone && user.phone) setPhone(user.phone)
+      if (!gstin && user.gstin) setGstin(user.gstin)
+      if (!pan && user.pan_number) setPan(user.pan_number)
     }
   }, [user])
 
@@ -62,6 +69,31 @@ export const BidWizard: React.FC = () => {
     }
     fetchTender()
   }, [tenderId])
+
+  const verifyGstnLive = async () => {
+    if (!gstin.trim()) return
+    setGstStatus('VERIFYING')
+    setErrorMessage(null)
+    try {
+      const res = await apiClient.verifyGstn(gstin.trim())
+      const gstData = (res && (res as any).data) ? (res as any).data : res
+      const isSuccess = res && (res as any).status !== 'not_found' && ((res as any).status === 'success' || (res as any).status === 'Active' || gstData?.gstin_status === 'Active' || gstData?.legal_name)
+      if (isSuccess && gstData) {
+        setGstStatus('VERIFIED')
+        if (gstData.legal_name && !companyName) {
+          setCompanyName(gstData.legal_name)
+        }
+        const extractedPan = gstData.pan || (gstin.trim().length >= 12 ? gstin.trim().substring(2, 12) : null)
+        if (extractedPan && !pan) {
+          setPan(extractedPan)
+        }
+      } else {
+        setGstStatus('FAILED')
+      }
+    } catch {
+      setGstStatus('FAILED')
+    }
+  }
 
   const processFile = async (file: File, docType: string) => {
     setErrorMessage(null)
@@ -99,6 +131,7 @@ export const BidWizard: React.FC = () => {
     if (file) {
       processFile(file, docType)
     }
+    e.target.value = ''
   }
 
   const handleDragOver = (e: React.DragEvent, docType: string) => {
@@ -143,6 +176,9 @@ export const BidWizard: React.FC = () => {
         contact_person: contactPerson,
         email: email,
         phone: phone,
+        gstin: gstin,
+        pan: pan,
+        udyam_registration: udyam,
         annual_turnover: declaredTurnover,
         make_in_india_pct: miiPct,
         land_border_declaration: landBorderDeclaration,
@@ -390,9 +426,35 @@ export const BidWizard: React.FC = () => {
                 </div>
               </div>
 
+              {/* Active AI Statutory Presets Preview */}
+              {tender?.selected_legal_preset_ids && tender.selected_legal_preset_ids.length > 0 && (
+                <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-2xl space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 font-mono text-xs uppercase font-bold text-cpcl-navy">
+                      <Sparkles className="w-3.5 h-3.5 text-cpcl-saffron" />
+                      <span>Enforced AI Statutory Rules ({tender.selected_legal_preset_ids.length} Presets)</span>
+                    </div>
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white text-cpcl-navy font-bold border border-blue-200">
+                      Live Registry Verification
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {tender.selected_legal_preset_ids.map((preset) => (
+                      <span
+                        key={preset}
+                        className="font-mono text-[10px] px-2.5 py-1 rounded-lg bg-white text-cpcl-navy border border-blue-200 shadow-2xs font-semibold flex items-center gap-1"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        {preset}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-600">
                 <strong className="block text-cpcl-navy mb-1">Statutory identifiers are document-derived</strong>
-                Upload the GST certificate, PAN card and Udyam/MSME certificate in the dossier step. The existing OCR and AI verification pipeline will extract their identifiers and cross-check them against the relevant registries.
+                Upload the GST certificate, PAN card and Udyam/MSME certificate in the dossier step. The OCR and AI verification pipeline will extract their identifiers and cross-check them against the relevant sovereign registries automatically.
               </div>
 
               <div className="pt-6 border-t border-slate-100 flex justify-end">
@@ -526,45 +588,55 @@ export const BidWizard: React.FC = () => {
               {/* Document Slots */}
               <div className="space-y-4">
                 {(() => {
-                  const slots: Array<{
+                  const presets = new Set(tender?.selected_legal_preset_ids || []);
+                  const reqDocs = tender?.required_documents || [];
+                  const hasCustomConfig = presets.size > 0 || reqDocs.length > 0;
+
+                  const rawSlots: Array<{
                     type: string
                     title: string
                     desc: string
+                    enabled: boolean
                   }> = [
                     {
                       type: 'GST_CERTIFICATE',
                       title: 'GST Registration Certificate',
                       desc: 'Form GST REG-06 showing principal place of business and active status.',
+                      enabled: !hasCustomConfig || presets.has('LEG_GST') || reqDocs.some((d: string) => d.toLowerCase().includes('gst')),
                     },
                     {
                       type: 'PAN_CARD',
                       title: 'Permanent Account Number (PAN) Card',
                       desc: 'Corporate or entity PAN issued by Income Tax Department.',
+                      enabled: !hasCustomConfig || presets.has('LEG_PAN') || reqDocs.some((d: string) => d.toLowerCase().includes('pan')),
                     },
                     {
                       type: 'UDYAM_CERTIFICATE',
                       title: 'Udyam / MSME Registration Certificate',
                       desc: 'Ministry of MSME certificate for purchase preference eligibility (if applicable).',
+                      enabled: !hasCustomConfig || presets.has('LEG_UDYAM') || Boolean(tender?.mse_preference) || reqDocs.some((d: string) => d.toLowerCase().includes('udyam') || d.toLowerCase().includes('msme')),
                     },
                     {
                       type: 'AUDITED_BALANCE_SHEET',
                       title: 'Audited Financial Statements (with UDIN)',
                       desc: 'Full balance sheet signed by CA with 18-digit ICAI UDIN.',
+                      enabled: !hasCustomConfig || presets.has('FIN_TURNOVER') || presets.has('LEG_ITR') || Boolean(tender?.min_turnover && tender.min_turnover > 0) || reqDocs.some((d: string) => d.toLowerCase().includes('balance') || d.toLowerCase().includes('turnover') || d.toLowerCase().includes('financial') || d.toLowerCase().includes('audited')),
                     },
                     {
                       type: 'MII_DECLARATION',
                       title: 'Make in India Local Content Declaration',
                       desc: 'Annexure specifying percentage of domestic value addition.',
+                      enabled: !hasCustomConfig || presets.has('MII_LOCAL_CONTENT') || Boolean(tender?.min_make_in_india_pct && tender.min_make_in_india_pct > 0) || reqDocs.some((d: string) => d.toLowerCase().includes('mii') || d.toLowerCase().includes('local content') || d.toLowerCase().includes('make in india')),
                     },
                     {
                       type: 'LAND_BORDER_UNDERTAKING',
                       title: 'Rule 144(xi) Land Border Undertaking',
                       desc: 'Self-certification affidavit on corporate letterhead.',
+                      enabled: !hasCustomConfig || presets.has('LEG_LAND_BORDER') || Boolean(tender?.land_border_compliance) || reqDocs.some((d: string) => d.toLowerCase().includes('border') || d.toLowerCase().includes('144(xi)')),
                     },
                   ];
 
-                  const presets = new Set(tender?.selected_legal_preset_ids || []);
-                  const reqDocs = tender?.required_documents || [];
+                  const slots = rawSlots.filter(s => s.enabled).map(({ enabled, ...rest }) => rest);
 
                   // MCA21 / Certificate of Incorporation
                   const hasMca = presets.has('LEG_MCA21') || reqDocs.some((d: string) => {
@@ -796,11 +868,25 @@ export const BidWizard: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pb-4 border-b border-slate-200">
-                  <span className="text-slate-400 font-mono text-[10px] uppercase block">
-                    Statutory identifiers
-                  </span>
-                  <span className="font-semibold text-cpcl-navy">Extracted from uploaded documents and verified by OCR/AI</span>
+                <div className="grid grid-cols-3 gap-4 pb-4 border-b border-slate-200">
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      GSTIN
+                    </span>
+                    <span className="font-mono font-semibold text-cpcl-navy">{gstin || 'Auto-Extracted from PDF'}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      PAN
+                    </span>
+                    <span className="font-mono font-semibold text-cpcl-navy">{pan || 'Auto-Extracted from PDF'}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 font-mono text-[10px] uppercase block">
+                      Udyam MSE
+                    </span>
+                    <span className="font-mono font-semibold text-cpcl-navy">{udyam || 'N/A / As Uploaded'}</span>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4">

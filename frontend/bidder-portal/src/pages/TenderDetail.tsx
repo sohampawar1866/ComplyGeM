@@ -19,6 +19,7 @@ import {
   Lock,
   AlertTriangle,
   FileText,
+  Sparkles,
 } from 'lucide-react'
 
 import { useDebarment } from '../context/DebarmentContext'
@@ -321,6 +322,30 @@ Contact: procurement@cpcl.co.in | https://cpcl.co.in
             <p className="text-xs text-slate-500 mb-4">
               All submitted documents are verified and cross-referenced with official Government registries (GSTN, MCA21, MSME Udyam).
             </p>
+            {tender.selected_legal_preset_ids && tender.selected_legal_preset_ids.length > 0 && (
+              <div className="mb-4 p-4 bg-blue-50/70 border border-blue-200 rounded-2xl space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 font-mono text-xs uppercase font-bold text-cpcl-navy">
+                    <Sparkles className="w-3.5 h-3.5 text-cpcl-saffron" />
+                    <span>Active AI Statutory Rules Enforced for this Tender</span>
+                  </div>
+                  <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white text-cpcl-navy font-bold border border-blue-200">
+                    {tender.selected_legal_preset_ids.length} Presets Linked
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {tender.selected_legal_preset_ids.map((preset) => (
+                    <span
+                      key={preset}
+                      className="font-mono text-[10px] px-2.5 py-1 rounded-lg bg-white text-cpcl-navy border border-blue-200 shadow-2xs font-semibold flex items-center gap-1"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      {preset}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="space-y-2.5">
               {tender.required_documents.map((docName, idx) => (
                 <div

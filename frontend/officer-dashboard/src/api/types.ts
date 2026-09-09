@@ -38,6 +38,7 @@ export interface Tender {
   tender_document_size?: number
   tender_document_pages?: number
   total_bids?: number
+  parsed_requirements?: any[]
 }
 
 export interface TenderParseResult {
@@ -54,6 +55,8 @@ export interface TenderParseResult {
     min_turnover?: number | null
     min_make_in_india_pct?: number | null
   }
+  parsed_requirements?: any[]
+  suggested_required_documents?: string[]
 }
 
 export interface BidDocument {

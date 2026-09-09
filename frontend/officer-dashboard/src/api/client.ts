@@ -488,11 +488,7 @@ export const apiClient = {
   async uploadAndParseTenderDocument(file: File): Promise<TenderParseResult> {
     const formData = new FormData()
     formData.append('document', file)
-    const res = await api.post('/tenders/parse-document', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    })
+    const res = await api.post('/tenders/parse-document', formData)
     return res.data?.data
   },
 
@@ -521,6 +517,7 @@ export const apiClient = {
       organization: 'Chennai Petroleum Corporation Limited (CPCL)',
       department: tenderData.refinery_unit || 'Procurement Directorate',
       required_documents: tenderData.required_documents,
+      parsed_requirements: (tenderData as any).parsed_requirements || [],
       status: 'published',
     }
     const res = await api.post('/tenders/create', payload)

@@ -94,9 +94,18 @@ const complianceReportSchema = new mongoose.Schema(
             enum: RISK_LEVELS,
             required: true,
         },
-        verifications: [govApiVerificationSchema],
-        documentChecks: [documentCheckSchema],
-        criteriaEvaluations: [criteriaEvaluationSchema],
+        verifications: {
+            type: mongoose.Schema.Types.Mixed,
+            default: [],
+        },
+        documentChecks: {
+            type: mongoose.Schema.Types.Mixed,
+            default: [],
+        },
+        criteriaEvaluations: {
+            type: mongoose.Schema.Types.Mixed,
+            default: [],
+        },
         aiSummary: {
             type: String,
         },

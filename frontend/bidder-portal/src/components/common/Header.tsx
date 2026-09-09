@@ -27,8 +27,8 @@ export const Header: React.FC = () => {
   return (
     <header className="w-full sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 transition-all">
       {/* Tier 1: Official National Portal Utility Bar */}
-      <div className="bg-cpcl-navy-dark text-slate-200 text-[11px] py-1 px-4 sm:px-8 border-b border-cpcl-navy/40">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <div className="bg-cpcl-navy-dark text-slate-200 text-[11px] h-7 px-4 sm:px-8 border-b border-cpcl-navy/40 flex items-center">
+        <div className="max-w-7xl mx-auto flex items-center justify-between w-full">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5 font-medium">
               <img
@@ -61,7 +61,7 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Tier 2: Main Identity and 3-Part Navigation */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 h-[60px] flex items-center justify-between gap-4">
         
         {/* Part 1 (Far Left): Brand Logos & Title */}
         <div className="flex items-center justify-start shrink-0">
@@ -70,18 +70,18 @@ export const Header: React.FC = () => {
               <img
                 src="/assets/logos/cpcl-logo.png"
                 alt="CPCL Logo"
-                className="h-9 sm:h-11 w-auto object-contain"
+                className="h-8 sm:h-9 w-auto object-contain"
               />
-              <div className="h-6 sm:h-7 w-[1px] bg-slate-300" />
+              <div className="h-5 sm:h-6 w-[1px] bg-slate-300" />
               <img
                 src="/assets/logos/gem-logo.svg"
                 alt="Government e-Marketplace GeM"
-                className="h-7 sm:h-9 w-auto object-contain"
+                className="h-6 sm:h-7 w-auto object-contain"
               />
             </div>
             <div className="flex flex-col ml-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-lg sm:text-2xl font-black tracking-tight text-cpcl-navy-dark leading-none">
+                <span className="text-lg sm:text-xl font-black tracking-tight text-cpcl-navy-dark leading-none">
                   Comply<span className="text-cpcl-red">GeM</span>
                 </span>
                 <Badge variant="class_i_mii" size="sm" className="hidden lg:inline-flex">

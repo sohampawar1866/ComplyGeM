@@ -10,6 +10,7 @@
   @media (min-width: 1024px) {
     html.home-snap {
       scroll-snap-type: y mandatory;
+      scroll-padding-top: 88px;
     }
   }
   

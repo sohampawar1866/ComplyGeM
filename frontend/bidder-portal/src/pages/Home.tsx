@@ -50,8 +50,15 @@ export const Home: React.FC = () => {
 
   useEffect(() => {
     document.documentElement.classList.add('home-snap');
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     return () => {
       document.documentElement.classList.remove('home-snap');
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'auto';
+      }
     };
   }, []);
 
@@ -101,7 +108,7 @@ export const Home: React.FC = () => {
       <ScrollProgressRail panels={panels} />
 
       {/* Panel 1: Hero Section (Full-Bleed 50/50 Split & Light Theme) */}
-      <section id="panel-hero" className="lg:snap-start min-h-[calc(100vh-90px)] lg:h-[calc(100vh-90px)] relative bg-paper flex flex-col lg:flex-row border-b border-hairline overflow-hidden">
+      <section id="panel-hero" className="lg:snap-start min-h-[calc(100vh-88px)] lg:h-[calc(100vh-88px)] relative bg-paper flex flex-col lg:flex-row border-b border-hairline overflow-hidden">
         {/* Ambient Overlay Texture (Light theme) */}
         <div className="absolute inset-0 bg-[radial-gradient(#0B1F3A_1px,transparent_1px)] [background-size:24px_24px] opacity-5 pointer-events-none" />
 
@@ -195,7 +202,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Panel 2: Live Platform Stats */}
-      <section id="panel-stats" className="lg:snap-start min-h-[calc(100vh-90px)] lg:h-[calc(100vh-90px)] relative bg-paper text-ink flex flex-col justify-center items-center px-4 sm:px-8 py-8 lg:py-10 border-b border-hairline overflow-hidden">
+      <section id="panel-stats" className="lg:snap-start min-h-[calc(100vh-88px)] lg:h-[calc(100vh-88px)] relative bg-paper text-ink flex flex-col justify-center items-center px-4 sm:px-8 py-8 lg:py-10 border-b border-hairline overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(#0B1F3A_1px,transparent_1px)] [background-size:24px_24px] opacity-5 pointer-events-none" />
 
         <div className="max-w-7xl mx-auto w-full relative z-10 space-y-6 lg:space-y-8">
@@ -261,12 +268,12 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Panel 3: Verification Pipeline */}
-      <section id="panel-pipeline" className="lg:snap-start min-h-[calc(100vh-90px)] lg:h-[calc(100vh-90px)] relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-6 lg:py-8 border-b border-hairline overflow-hidden">
+      <section id="panel-pipeline" className="lg:snap-start min-h-[calc(100vh-88px)] lg:h-[calc(100vh-88px)] relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-6 lg:py-8 border-b border-hairline overflow-hidden">
         <AnimatedBeam />
       </section>
 
       {/* Panel 4: Active Solicitations */}
-      <section id="panel-tenders" className="lg:snap-start min-h-[calc(100vh-90px)] lg:h-[calc(100vh-90px)] relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-6 lg:py-8 max-w-7xl mx-auto w-full overflow-hidden">
+      <section id="panel-tenders" className="lg:snap-start min-h-[calc(100vh-88px)] lg:h-[calc(100vh-88px)] relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-6 lg:py-8 max-w-7xl mx-auto w-full overflow-hidden">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 lg:mb-6 gap-3">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest font-semibold text-amber-accent block mb-1">

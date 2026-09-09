@@ -10,8 +10,6 @@ import { Modal } from '../components/common/Modal';
 import { ScrollProgressRail } from '../components/common/ScrollProgressRail';
 import { NumberTicker } from '../components/magicui/NumberTicker';
 import { AnimatedBeam } from '../components/magicui/AnimatedBeam';
-import { OrbitingCircles } from '../components/magicui/OrbitingCircles';
-import { Marquee } from '../components/magicui/Marquee';
 import {
   ArrowRight,
   Search,
@@ -91,19 +89,10 @@ export const Home: React.FC = () => {
   const tendersCount = platformStats?.totalTenders ?? tenders.length;
   const bidsCount = platformStats?.activeBids ?? 0;
 
-  const marqueeNotices = tenders.length > 0
-    ? tenders.slice(0, 4).map(t => `Tender #${t.tender_number}: ${t.title} - Est. ${formatINR(t.estimated_value)}`)
-    : [
-        "Automated GFR Rule 144(xi) Land-Border Sharing Verification Active",
-        "MSME Sambandh Preference Enabled for Class-I Local Suppliers (≥ 50% MII)",
-        "Real-Time API Integration with GSTN, Income Tax & MSME Udyam Registries",
-      ];
-
   const panels = [
     { id: 'panel-hero', label: 'Hero Overview' },
     { id: 'panel-stats', label: 'Platform Stats' },
     { id: 'panel-pipeline', label: 'Verification Pipeline' },
-    { id: 'panel-sources', label: 'Gov Registries' },
     { id: 'panel-tenders', label: 'Active Solicitations' },
   ];
 
@@ -111,11 +100,8 @@ export const Home: React.FC = () => {
     <div className="min-h-screen bg-paper text-ink selection:bg-navy selection:text-paper relative">
       <ScrollProgressRail panels={panels} />
 
-      {/* Marquee Ticker Banner at Top */}
-      <Marquee items={marqueeNotices} />
-
       {/* Panel 1: Hero Section (Full-Bleed 50/50 Split & Light Theme) */}
-      <section id="panel-hero" className="lg:snap-start min-h-[calc(100vh-36px)] lg:h-[calc(100vh-36px)] relative bg-paper flex flex-col lg:flex-row border-b border-hairline overflow-hidden">
+      <section id="panel-hero" className="lg:snap-start min-h-[calc(100vh-90px)] lg:h-[calc(100vh-90px)] relative bg-paper flex flex-col lg:flex-row border-b border-hairline overflow-hidden">
         {/* Ambient Overlay Texture (Light theme) */}
         <div className="absolute inset-0 bg-[radial-gradient(#0B1F3A_1px,transparent_1px)] [background-size:24px_24px] opacity-5 pointer-events-none" />
 
@@ -149,11 +135,6 @@ export const Home: React.FC = () => {
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-8">
             <div className="w-full lg:w-1/2 py-8 lg:py-12">
               <div className="space-y-4 lg:space-y-5 lg:pr-8 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/70 backdrop-blur-md border border-amber-accent/40 text-amber-accent text-xs font-mono font-semibold shadow-sm">
-              <Building2 className="w-3.5 h-3.5" />
-              <span>Sovereign PSU Procurement &bull; CPCL Manali Refinery</span>
-            </div>
-
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[3.25rem] font-bold tracking-tight text-navy leading-[1.1]">
               Institutional GeM Portal<br />
               <span className="text-amber-accent">&amp; Statutory Verification Engine.</span>
@@ -214,7 +195,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Panel 2: Live Platform Stats */}
-      <section id="panel-stats" className="lg:snap-start min-h-[calc(100vh-36px)] lg:h-[calc(100vh-36px)] relative bg-paper text-ink flex flex-col justify-center items-center px-4 sm:px-8 py-8 lg:py-10 border-b border-hairline overflow-hidden">
+      <section id="panel-stats" className="lg:snap-start min-h-[calc(100vh-90px)] lg:h-[calc(100vh-90px)] relative bg-paper text-ink flex flex-col justify-center items-center px-4 sm:px-8 py-8 lg:py-10 border-b border-hairline overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(#0B1F3A_1px,transparent_1px)] [background-size:24px_24px] opacity-5 pointer-events-none" />
 
         <div className="max-w-7xl mx-auto w-full relative z-10 space-y-6 lg:space-y-8">
@@ -280,17 +261,12 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Panel 3: Verification Pipeline */}
-      <section id="panel-pipeline" className="lg:snap-start min-h-[calc(100vh-36px)] lg:h-[calc(100vh-36px)] relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-6 lg:py-8 border-b border-hairline overflow-hidden">
+      <section id="panel-pipeline" className="lg:snap-start min-h-[calc(100vh-90px)] lg:h-[calc(100vh-90px)] relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-6 lg:py-8 border-b border-hairline overflow-hidden">
         <AnimatedBeam />
       </section>
 
-      {/* Panel 4: Integrated Government Sources */}
-      <section id="panel-sources" className="lg:snap-start min-h-[calc(100vh-36px)] lg:h-[calc(100vh-36px)] relative bg-navy flex flex-col justify-center px-4 sm:px-8 py-6 lg:py-8 overflow-hidden">
-        <OrbitingCircles />
-      </section>
-
-      {/* Panel 5: Active Solicitations */}
-      <section id="panel-tenders" className="lg:snap-start min-h-[calc(100vh-36px)] lg:h-[calc(100vh-36px)] relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-6 lg:py-8 max-w-7xl mx-auto w-full overflow-hidden">
+      {/* Panel 4: Active Solicitations */}
+      <section id="panel-tenders" className="lg:snap-start min-h-[calc(100vh-90px)] lg:h-[calc(100vh-90px)] relative bg-paper flex flex-col justify-center px-4 sm:px-8 py-6 lg:py-8 max-w-7xl mx-auto w-full overflow-hidden">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 lg:mb-6 gap-3">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest font-semibold text-amber-accent block mb-1">

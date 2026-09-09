@@ -61,10 +61,23 @@ trap cleanup SIGINT SIGTERM
 
 PYTHON_VENV="$PROJECT_ROOT/venv/bin/python"
 if [ ! -f "$PYTHON_VENV" ]; then
-  PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv_mac/bin/python"
-fi
-if [ ! -f "$PYTHON_VENV" ]; then
-  PYTHON_VENV="python3"
+  if [ -f "$PROJECT_ROOT/venv/Scripts/python.exe" ]; then
+    PYTHON_VENV="$PROJECT_ROOT/venv/Scripts/python.exe"
+  elif [ -f "$PROJECT_ROOT/venv/Scripts/python" ]; then
+    PYTHON_VENV="$PROJECT_ROOT/venv/Scripts/python"
+  elif [ -f "$PROJECT_ROOT/ai-engine/venv_mac/bin/python" ]; then
+    PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv_mac/bin/python"
+  elif [ -f "$PROJECT_ROOT/ai-engine/venv/bin/python" ]; then
+    PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv/bin/python"
+  elif [ -f "$PROJECT_ROOT/ai-engine/venv/Scripts/python.exe" ]; then
+    PYTHON_VENV="$PROJECT_ROOT/ai-engine/venv/Scripts/python.exe"
+  elif command -v python >/dev/null 2>&1 && python --version >/dev/null 2>&1; then
+    PYTHON_VENV="python"
+  elif command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1; then
+    PYTHON_VENV="python3"
+  else
+    PYTHON_VENV="py"
+  fi
 fi
 
 # 0. Environment Check & Interactive Prompt
@@ -94,8 +107,19 @@ if [ -z "$GROQ_VAL" ] || [ "$GROQ_VAL" = "your_groq_api_key_here" ]; then
   fi
 fi
 
+# Helper to check TCP port
+is_port_open() {
+  local host="$1"
+  local port="$2"
+  if command -v nc >/dev/null 2>&1; then
+    nc -z "$host" "$port" 2>/dev/null && return 0
+  fi
+  "$PYTHON_VENV" -c "import socket; s = socket.socket(); s.settimeout(0.5); exit(0 if s.connect_ex(('$host', int($port))) == 0 else 1)" 2>/dev/null
+  return $?
+}
+
 # Verify or start MongoDB (Port 27017)
-if ! nc -z 127.0.0.1 27017 2>/dev/null; then
+if ! is_port_open "127.0.0.1" 27017; then
   echo -e "${CLR_YELLOW}[INFO] MongoDB not running on 127.0.0.1:27017. Attempting auto-start via Docker...${CLR_RESET}"
   if command -v docker >/dev/null 2>&1; then
     docker start complygem-mongo 2>/dev/null || docker run -d --name complygem-mongo -p 27017:27017 -v mongo_data:/data/db mongo:7 2>/dev/null || true
@@ -103,10 +127,16 @@ if ! nc -z 127.0.0.1 27017 2>/dev/null; then
   fi
 fi
 
-if nc -z 127.0.0.1 27017 2>/dev/null; then
+if is_port_open "127.0.0.1" 27017; then
   echo -e "${CLR_GREEN}[OK] MongoDB is active on port 27017.${CLR_RESET}"
 else
   echo -e "${CLR_YELLOW}[WARN] MongoDB is offline. Start MongoDB locally or launch Docker Desktop to enable database.${CLR_RESET}"
+fi
+
+NPM_CMD="npm"
+if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]] || command -v npm.cmd >/dev/null 2>&1; then
+  NPM_CMD="npm.cmd"
+  unset SHELL
 fi
 
 # 1. Start Python Bridge Service (Port 8001)
@@ -116,21 +146,21 @@ BRIDGE_PID=$!
 
 # 2. Start Backend Server (Port 8000)
 echo -e "${CLR_CYAN}[2/4] Launching Backend REST API on port 8000...${CLR_RESET}"
-(cd "$PROJECT_ROOT/backend" && npm run dev > "$LOGS_DIR/backend.log" 2>&1) &
+(cd "$PROJECT_ROOT/backend" && "$NPM_CMD" run dev > "$LOGS_DIR/backend.log" 2>&1) &
 BACKEND_PID=$!
 
 # 3. Start Frontend Portals (Bidder on 5173, Officer on 5174)
 echo -e "${CLR_CYAN}[3/4] Launching Frontend Portals (Bidder :5173, Officer :5174)...${CLR_RESET}"
-(cd "$PROJECT_ROOT/frontend" && npm run dev > "$LOGS_DIR/frontend.log" 2>&1) &
+(cd "$PROJECT_ROOT/frontend" && "$NPM_CMD" run dev > "$LOGS_DIR/frontend.log" 2>&1) &
 FRONTEND_PID=$!
 
 # 4. Wait briefly for services to spin up and bind ports
 echo -e "${CLR_CYAN}[4/4] Probing module ports and verifying health status...${CLR_RESET}"
-sleep 3
+sleep 5
 
 # Run the health check script to render the visual table
 if [ -f "$PROJECT_ROOT/scripts/health-check.sh" ]; then
-  bash "$PROJECT_ROOT/scripts/health-check.sh"
+  "$BASH" "$PROJECT_ROOT/scripts/health-check.sh"
 fi
 
 echo -e "${CLR_GREEN}${CLR_BOLD}All services are running!${CLR_RESET}"

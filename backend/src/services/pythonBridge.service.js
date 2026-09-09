@@ -27,15 +27,19 @@ const BRIDGE_BASE_URL = `http://${BRIDGE_HOST}:${BRIDGE_PORT}`;
 function getPythonExecutable() {
     const candidates = [
         path.join(PROJECT_ROOT, "venv/bin/python"),
+        path.join(PROJECT_ROOT, "venv/Scripts/python.exe"),
+        path.join(PROJECT_ROOT, "venv/Scripts/python"),
         path.join(PROJECT_ROOT, ".venv/bin/python"),
+        path.join(PROJECT_ROOT, ".venv/Scripts/python.exe"),
+        path.join(PROJECT_ROOT, ".venv/Scripts/python"),
         path.join(PROJECT_ROOT, "ai-engine/venv_mac/bin/python"),
         path.join(PROJECT_ROOT, "ai-engine/venv/bin/python"),
-        "python3",
+        path.join(PROJECT_ROOT, "ai-engine/venv/Scripts/python.exe"),
     ];
     for (const c of candidates) {
         if (fs.existsSync(c)) return c;
     }
-    return "python3";
+    return process.platform === "win32" ? "python" : "python3";
 }
 
 const PYTHON_BIN = getPythonExecutable();

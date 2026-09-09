@@ -97,7 +97,7 @@ class BidderDocument(BaseModel):
     document_type: str
     ocr_type: Literal["structured", "raw"] = "raw"
     filename: str
-    pages: int
+    pages: int = 1
     # For ocr_type == "structured" (legal entity docs — fixed schema per type)
     fields: Optional[Dict[str, Any]] = None
     # For ocr_type == "raw" (bid docs and tender doc — LLM reads full page text)
@@ -180,12 +180,12 @@ class VerificationDiscrepancy(BaseModel):
 
 
 class RawAPIResponse(BaseModel):
-    verification_id: str
-    type: str
-    api: str
-    identifier: str
-    status: APIResponseStatus
-    api_response: Optional[Dict[str, Any]] = None
+    verification_id: str = Field(default_factory=lambda: f"VER-{uuid.uuid4().hex[:8].upper()}")
+    type: str = "api_verification"
+    api: str = "GOV_API"
+    identifier: str = ""
+    status: APIResponseStatus = APIResponseStatus.SUCCESS
+    api_response: Optional[Dict[str, Any]] = Field(default=None, validation_alias=AliasChoices("api_response", "data"))
     notes: str = ""
 
 

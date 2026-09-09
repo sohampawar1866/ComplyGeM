@@ -76,6 +76,26 @@ function mapBackendTender(t: any): Tender {
 }
 
 function mapBackendBid(b: any): Bid {
+  const rawStatus = (b.status || 'submitted').toLowerCase()
+  const reportFinal = b.complianceReport?.finalDecision || b.complianceReport?.officer_decision?.decision
+
+  let mappedStatus = rawStatus.toUpperCase()
+  if (
+    rawStatus === 'shortlisted' ||
+    rawStatus === 'qualified' ||
+    reportFinal === 'Qualified' ||
+    reportFinal === 'QUALIFIED'
+  ) {
+    mappedStatus = 'QUALIFIED'
+  } else if (
+    rawStatus === 'rejected' ||
+    rawStatus === 'disqualified' ||
+    reportFinal === 'Disqualified' ||
+    reportFinal === 'DISQUALIFIED'
+  ) {
+    mappedStatus = 'DISQUALIFIED'
+  }
+
   return {
     id: String(b._id || b.id || b.bidder_id),
     tender_id: String(b.tender?._id || b.tender || b.tender_id || ''),
@@ -92,7 +112,7 @@ function mapBackendBid(b: any): Bid {
     annual_turnover: b.declared_attributes?.annual_turnover_inr || b.annual_turnover || 0,
     make_in_india_pct: b.declared_attributes?.local_content_percent_claimed || b.make_in_india_pct || 50,
     land_border_declaration: b.declared_attributes?.land_border_declaration !== undefined ? b.declared_attributes.land_border_declaration : true,
-    status: (b.status || 'submitted').toUpperCase() as any,
+    status: mappedStatus as any,
     submitted_at: b.submittedAt || b.createdAt || new Date().toISOString(),
     documents: (b.documents || []).map((d: any) => ({
       doc_type: d.doc_type || 'General Document',
@@ -108,18 +128,85 @@ function mapBackendBid(b: any): Bid {
 }
 
 function mapBackendReport(r: any): ComplianceReport {
+  const discrepancies: any[] = []
+
+  if (Array.isArray(r.discrepancies)) {
+    discrepancies.push(...r.discrepancies)
+  }
+
+  // Extract from Section 1 Legal Requirements (GST, PAN, Udyam, Land Border)
+  if (r.section_1_legal_requirements) {
+    for (const [key, val] of Object.entries(r.section_1_legal_requirements as Record<string, any>)) {
+      if (val && (val.status === 'FAIL' || val.status === 'PARTIAL' || val.status === 'MISMATCH')) {
+        discrepancies.push({
+          field: key.toUpperCase(),
+          declared: val.declared || 'Declared in Bid',
+          extracted_ocr: val.notes || val.extracted || val.status,
+          gov_record: val.registry_status || val.status,
+          severity: val.status === 'FAIL' ? 'CRITICAL' : 'MEDIUM',
+          description: val.notes || `${key.toUpperCase()} check returned ${val.status}`,
+        })
+      }
+    }
+  }
+
+  // Extract from Section 2 Additional Documents (Turnover, Make in India)
+  if (r.section_2_additional_documents) {
+    for (const [key, val] of Object.entries(r.section_2_additional_documents as Record<string, any>)) {
+      if (val && val.status === 'FAIL') {
+        discrepancies.push({
+          field: key.toUpperCase(),
+          declared: val.declared !== undefined ? String(val.declared) : 'Declared in Bid',
+          extracted_ocr: `Required: ${val.required !== undefined ? val.required : 'N/A'}`,
+          gov_record: 'Failed minimum threshold',
+          severity: 'HIGH',
+          description: val.notes || `${key.toUpperCase()} below tender specification (Required: ${val.required}, Declared: ${val.declared})`,
+        })
+      }
+    }
+  }
+
+  // Extract from Verifications
+  if (Array.isArray(r.verifications)) {
+    for (const v of r.verifications) {
+      if (v.status === 'MISMATCH' || v.status === 'FAILED' || (v.discrepancy && v.discrepancy !== 'NONE')) {
+        discrepancies.push({
+          field: v.type || v.api || 'REGISTRY',
+          declared: v.identifier || '',
+          extracted_ocr: v.discrepancy || v.status,
+          gov_record: v.status,
+          severity: 'HIGH',
+          description: `${v.type || v.api} verification returned ${v.status} (${v.discrepancy || 'Discrepancy'})`,
+        })
+      }
+    }
+  }
+
+  const officerDecision = r.finalDecision && r.finalDecision !== 'Pending' ? {
+    decision: (r.finalDecision === 'Qualified' ? 'QUALIFIED' : 'DISQUALIFIED') as any,
+    officer_name: r.decidedBy?.name || 'CPCL Procurement Officer',
+    comments: r.aiSummary || `Decision rendered as ${r.finalDecision}`,
+    decided_at: r.updatedAt || r.generatedAt || new Date().toISOString(),
+  } : undefined
+
   return {
     id: r._id || r.id,
     bid_id: r.bid?._id || r.bid || r.bid_id,
     tender_id: r.tender_id || '',
-    overall_score: r.overallScore || r.overall_score || 0,
+    overall_score: r.overallScore !== undefined ? r.overallScore : (r.overall_score || 0),
     status: (r.riskLevel === 'High' ? 'FLAGGED' : (r.finalDecision === 'Qualified' ? 'COMPLIANT' : 'NON_COMPLIANT')),
     risk_level: (r.riskLevel || 'LOW').toUpperCase() as any,
     verified_at: r.generatedAt || r.createdAt || new Date().toISOString(),
     ocr_extracted: r.ocr_extracted || r.section_1_legal_requirements || {},
     gov_records: r.verifications || r.gov_records || {},
-    discrepancies: r.discrepancies || [],
-  }
+    discrepancies,
+    officer_decision: officerDecision,
+    ai_recommendation: r.aiRecommendation || 'Qualify',
+    ai_summary: r.aiSummary || '',
+    section_1_legal_requirements: r.section_1_legal_requirements,
+    section_2_additional_documents: r.section_2_additional_documents,
+    section_3_final_summary: r.section_3_final_summary,
+  } as any
 }
 
 // -------------------------------------------------------------
@@ -156,7 +243,7 @@ export const apiClient = {
   async getCurrentUser(): Promise<User | null> {
     try {
       const res = await api.get('/auth/me')
-      const u = res.data?.data
+      const u = res.data?.data?.user || res.data?.data
       if (!u) return null
       return {
         id: u._id || u.id,
@@ -276,10 +363,17 @@ export const apiClient = {
   },
 
   async getComplianceReport(bidIdOrBidderId: string): Promise<ComplianceReport | null> {
-    const res = await api.get(`/compliance/report/${bidIdOrBidderId}`)
-    const report = res.data?.data
-    if (!report) return null
-    return mapBackendReport(report)
+    try {
+      const res = await api.get(`/compliance/report/${encodeURIComponent(bidIdOrBidderId)}`)
+      const report = res.data?.data
+      if (!report) return null
+      return mapBackendReport(report)
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        return null
+      }
+      throw err
+    }
   },
 
   async verifyGovRegistry(type: 'gstn' | 'udyam' | 'pan', identifier: string): Promise<any> {

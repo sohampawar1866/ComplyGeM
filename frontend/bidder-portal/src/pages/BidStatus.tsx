@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, FileCheck, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react'
+import { ArrowLeft, FileCheck, Clock, CheckCircle, XCircle, AlertCircle, Eye, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { apiClient } from '../api/client'
-import { Bid } from '../api/types'
+import { Bid, ComplianceReport } from '../api/types'
+import { Button } from '../components/common/Button'
+import { Badge } from '../components/common/Badge'
+import { Modal } from '../components/common/Modal'
 
 type BidStatus = 'SUBMITTED' | 'UNDER_REVIEW' | 'QUALIFIED' | 'DISQUALIFIED'
 
@@ -13,10 +16,12 @@ const TIMELINE_STEPS = [
   { key: 'DECISION', label: 'Decision', desc: 'Final outcome' },
 ]
 
-function getStepIndex(status: BidStatus): number {
-  if (status === 'SUBMITTED') return 0
-  if (status === 'UNDER_REVIEW') return 1
-  if (status === 'QUALIFIED' || status === 'DISQUALIFIED') return 3
+function getStepIndex(status: string): number {
+  const s = (status || '').toUpperCase()
+  if (s === 'QUALIFIED' || s === 'SHORTLISTED' || s === 'DISQUALIFIED' || s === 'REJECTED') return 3
+  if (s === 'VERIFIED' || s === 'EVALUATED' || s === 'FLAGGED') return 2
+  if (s === 'UNDER_REVIEW') return 1
+  if (s === 'SUBMITTED') return 0
   return 1
 }
 
@@ -47,6 +52,10 @@ export const BidStatus: React.FC = () => {
   const { bidId } = useParams<{ bidId: string }>()
   const [bid, setBid] = useState<Bid | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [selectedReport, setSelectedReport] = useState<ComplianceReport | null>(null)
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isLoadingReport, setIsLoadingReport] = useState(false)
+  const [reportError, setReportError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!bidId) return
@@ -55,6 +64,28 @@ export const BidStatus: React.FC = () => {
       setIsLoading(false)
     })
   }, [bidId])
+
+  const handleOpenReport = async () => {
+    if (!bid) return
+    setSelectedReport(null)
+    setReportError(null)
+    setIsModalOpen(true)
+    setIsLoadingReport(true)
+
+    try {
+      const queryId = bid.id || bid.compliance_report_id || bid.bidder_id
+      const report = await apiClient.getComplianceReport(queryId)
+      setSelectedReport(report)
+    } catch (err: any) {
+      console.warn('Could not load compliance report:', err)
+      setReportError(
+        err?.response?.data?.message ||
+          'Unable to retrieve compliance scorecard at this time.'
+      )
+    } finally {
+      setIsLoadingReport(false)
+    }
+  }
 
   if (isLoading) {
     return (
@@ -75,25 +106,36 @@ export const BidStatus: React.FC = () => {
     )
   }
 
-  const stepIndex = getStepIndex(bid.status as BidStatus)
-  const isQualified = bid.status === 'QUALIFIED'
-  const isDisqualified = bid.status === 'DISQUALIFIED'
+  const stepIndex = getStepIndex(bid.status)
+  const isQualified = bid.status === 'QUALIFIED' || bid.status === 'SHORTLISTED'
+  const isDisqualified = bid.status === 'DISQUALIFIED' || bid.status === 'REJECTED'
   const isPending = !isQualified && !isDisqualified
 
   return (
     <div className="min-h-[calc(100vh-140px)] bg-[#f7f9fb] px-4 py-10">
       <div className="max-w-3xl mx-auto space-y-6">
 
-        {/* Back + Title */}
-        <div>
-          <Link to="/my-bids" className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-mono hover:text-cpcl-navy mb-4">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to My Applications
-          </Link>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-cpcl-navy tracking-tight leading-snug">
-            {bid.tender_title || 'Application Status'}
-          </h1>
-          <p className="text-xs text-slate-400 font-mono mt-1">{bid.tender_number}</p>
+        {/* Back + Title & Action */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <Link to="/my-bids" className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-mono hover:text-cpcl-navy mb-3">
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to My Applications
+            </Link>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-cpcl-navy tracking-tight leading-snug">
+              {bid.tender_title || 'Application Status'}
+            </h1>
+            <p className="text-xs text-slate-400 font-mono mt-1">{bid.tender_number}</p>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="self-start sm:self-center shrink-0"
+            onClick={handleOpenReport}
+            leftIcon={<Eye className="w-3.5 h-3.5" />}
+          >
+            Compliance Scorecard
+          </Button>
         </div>
 
         {/* Timeline */}
@@ -227,6 +269,178 @@ export const BidStatus: React.FC = () => {
         </div>
 
       </div>
+
+      {/* Compliance Scorecard Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        maxWidth="2xl"
+        eyebrow="ComplyGeM Bid Verification Report"
+        title={
+          bid?.tender_title
+            ? `Compliance Scorecard - ${bid.tender_title}`
+            : 'Bidder Compliance Evaluation Scorecard'
+        }
+      >
+        {isLoadingReport && (
+          <div className="py-12 flex flex-col items-center justify-center space-y-3">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cpcl-navy" />
+            <p className="text-xs font-mono text-slate-500 animate-pulse">
+              Loading compliance dossier from verification database...
+            </p>
+          </div>
+        )}
+
+        {reportError && !isLoadingReport && (
+          <div className="space-y-4 py-4">
+            <div className="p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-cpcl-red shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-xs text-cpcl-red">Unable to Load Scorecard</p>
+                <p className="text-xs text-red-700 mt-1">{reportError}</p>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <Button variant="primary" size="sm" onClick={() => setIsModalOpen(false)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {!selectedReport && !isLoadingReport && !reportError && (
+          <div className="py-8 px-4 text-center space-y-4">
+            <div className="flex items-center justify-center w-14 h-14 bg-amber-50 rounded-full mx-auto">
+              <Clock className="w-7 h-7 text-amber-500" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-slate-800">Compliance Evaluation Pending</h3>
+              <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto leading-relaxed">
+                The automated compliance verification engine is currently reviewing the submitted
+                documents and cross-referencing statutory registries for this proposal.
+              </p>
+            </div>
+            {bid && (
+              <div className="bg-slate-50 rounded-2xl p-4 text-left text-xs font-mono text-slate-600 max-w-md mx-auto border border-slate-200 space-y-1">
+                <div><span className="text-slate-400">Tender:</span> {bid.tender_number || bid.tender_id}</div>
+                <div><span className="text-slate-400">Proposal Ref:</span> {bid.id}</div>
+                <div><span className="text-slate-400">Current Status:</span> <strong className="text-cpcl-navy">{bid.status}</strong></div>
+              </div>
+            )}
+            <div className="pt-2 flex justify-end">
+              <Button variant="primary" size="sm" onClick={() => setIsModalOpen(false)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {selectedReport && !isLoadingReport && (
+          <div className="space-y-6">
+            {/* Top Score summary */}
+            <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl">
+              <div>
+                <span className="text-xs font-mono uppercase text-slate-500 block">
+                  Overall Composite Compliance
+                </span>
+                <span className="text-3xl font-black font-mono text-cpcl-navy">
+                  {selectedReport.overall_score}/100
+                </span>
+              </div>
+              <div className="text-right">
+                <span className="text-xs font-mono uppercase text-slate-500 block">Risk Rating</span>
+                <Badge
+                  variant={
+                    selectedReport.risk_level === 'LOW'
+                      ? 'compliant'
+                      : selectedReport.risk_level === 'MEDIUM'
+                      ? 'flagged'
+                      : 'discrepancy'
+                  }
+                  size="sm"
+                >
+                  {selectedReport.risk_level} RISK
+                </Badge>
+              </div>
+            </div>
+
+            {/* AI Summary Assessment */}
+            {(selectedReport as any).ai_summary && (
+              <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-2xl text-xs space-y-1">
+                <span className="font-mono uppercase text-blue-700 font-semibold block text-[10px]">
+                  AI Multi-Agent Evaluation Summary
+                </span>
+                <p className="text-blue-900 leading-relaxed">
+                  {(selectedReport as any).ai_summary}
+                </p>
+              </div>
+            )}
+
+            {/* Discrepancies if any */}
+            {selectedReport.discrepancies && selectedReport.discrepancies.length > 0 ? (
+              <div>
+                <h4 className="text-xs font-mono uppercase tracking-wider text-cpcl-red font-bold mb-3 flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4" />
+                  <span>Detected Statutory Discrepancies ({selectedReport.discrepancies.length})</span>
+                </h4>
+                <div className="space-y-3">
+                  {selectedReport.discrepancies.map((disc, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 bg-red-50/70 border border-red-200 rounded-2xl text-xs space-y-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-cpcl-red">{disc.field}</span>
+                        <Badge variant="discrepancy" size="sm">
+                          {disc.severity}
+                        </Badge>
+                      </div>
+                      <p className="text-slate-700 leading-relaxed">{disc.description}</p>
+                      <div className="grid grid-cols-2 gap-2 bg-white/80 p-2.5 rounded-xl border border-red-100 font-mono text-[11px]">
+                        <div>
+                          <span className="text-slate-400 block">Declared in Form:</span>
+                          <span className="font-semibold text-slate-800">{String(disc.declared)}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-400 block">Extracted / Requirement:</span>
+                          <span className="font-semibold text-cpcl-red">{String(disc.extracted_ocr)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-3 text-xs text-emerald-900">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                <span>Zero statutory discrepancies detected. All documents align with Government repositories.</span>
+              </div>
+            )}
+
+            {/* Officer remarks if finalized */}
+            {selectedReport.officer_decision && (
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-1 text-xs">
+                <span className="font-mono uppercase text-slate-500 font-semibold block text-[10px]">
+                  Procurement Officer Evaluation Order
+                </span>
+                <p className="font-bold text-cpcl-navy">
+                  Decision: {selectedReport.officer_decision.decision} - By{' '}
+                  {selectedReport.officer_decision.officer_name}
+                </p>
+                <p className="text-slate-600 italic">
+                  "{selectedReport.officer_decision.comments}"
+                </p>
+              </div>
+            )}
+
+            <div className="pt-4 flex justify-end">
+              <Button variant="primary" size="sm" onClick={() => setIsModalOpen(false)}>
+                Close Report
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   )
 }

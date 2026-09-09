@@ -81,11 +81,27 @@ def _load_requirements(state: AgentState) -> List[Requirement]:
 
 
 def _load_documents(state: AgentState) -> List[BidderDocument]:
-    return [BidderDocument(**d) for d in state["bidder_documents"]]
+    docs = []
+    for d in state.get("bidder_documents", []):
+        d_dict = dict(d) if isinstance(d, dict) else (d.model_dump() if hasattr(d, "model_dump") else {})
+        if "pages" not in d_dict or d_dict["pages"] is None:
+            d_dict["pages"] = 1
+        docs.append(BidderDocument(**d_dict))
+    return docs
 
 
 def _load_verifications(state: AgentState) -> List[RawAPIResponse]:
-    return [RawAPIResponse(**v) for v in state.get("raw_api_responses", [])]
+    verifs = []
+    for v in state.get("raw_api_responses", []):
+        v_dict = dict(v) if isinstance(v, dict) else (v.model_dump() if hasattr(v, "model_dump") else {})
+        if not v_dict.get("verification_id"):
+            v_dict["verification_id"] = f"VER-{uuid.uuid4().hex[:8].upper()}"
+        if not v_dict.get("type"):
+            v_dict["type"] = v_dict.get("api", "api_verification").lower()
+        if "api_response" not in v_dict and "data" in v_dict:
+            v_dict["api_response"] = v_dict["data"]
+        verifs.append(RawAPIResponse(**v_dict))
+    return verifs
 
 
 def _load_evidence(state: AgentState) -> List[Evidence]:

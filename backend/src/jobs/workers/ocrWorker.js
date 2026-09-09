@@ -5,6 +5,8 @@ import { addAiVerificationJob } from "../queues/aiVerificationQueue.js";
 import { emitOcrProgress, emitBidStatusChanged } from "../../sockets/socket.gateway.js";
 
 import mongoose from "mongoose";
+import path from "path";
+import fs from "fs";
 
 let ocrWorkerInstance = null;
 
@@ -50,8 +52,19 @@ export async function initOcrWorker() {
         });
 
         // Resolve bidder folder path:
-        // Use folderPath if explicitly passed, or resolve sample folder
-        const resolvedFolder = folderPath || (bid?.bidder_id === "company_2" ? "company_2" : "company_1");
+        let resolvedFolder = folderPath;
+        if (!resolvedFolder && bid && Array.isArray(bid.documents) && bid.documents.length > 0) {
+            const docWithFile = bid.documents.find(d => d && d.source_file);
+            if (docWithFile && docWithFile.source_file) {
+                const candidateDir = path.dirname(path.resolve(docWithFile.source_file));
+                if (fs.existsSync(candidateDir)) {
+                    resolvedFolder = candidateDir;
+                }
+            }
+        }
+        if (!resolvedFolder) {
+            resolvedFolder = (bid?.bidder_id === "company_2" ? "company_2" : "company_1");
+        }
 
         let ocrResult;
         try {
@@ -143,6 +156,12 @@ export async function initOcrWorker() {
 
         return { status: "completed", documentsCount: extractedDocs.length };
     });
+
+    if (ocrWorkerInstance && typeof ocrWorkerInstance.on === "function") {
+        ocrWorkerInstance.on("error", (err) => {
+            console.warn(`[OcrWorker] BullMQ Worker connection warning:`, err.message);
+        });
+    }
 
     return ocrWorkerInstance;
 }

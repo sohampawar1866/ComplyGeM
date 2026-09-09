@@ -96,29 +96,45 @@ const renderFinalDecision = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Compliance report not found")
     }
 
-    const normDecision = (finalDecision === "QUALIFIED" || finalDecision === "Qualified") ? "Qualified" : "Disqualified";
-    const decisionCode = normDecision === "Qualified" ? "QUALIFIED" : "DISQUALIFIED";
+    let normDecision = "Pending";
+    let decisionCode = "PENDING";
+    let newStatus = "under_review";
+
+    const cleanDecision = (finalDecision || "").toUpperCase();
+    if (cleanDecision.includes("QUALIF") && !cleanDecision.includes("DISQUAL")) {
+        normDecision = "Qualified";
+        decisionCode = "QUALIFIED";
+        newStatus = "shortlisted";
+    } else if (cleanDecision.includes("DISQUAL") || cleanDecision.includes("REJECT")) {
+        normDecision = "Disqualified";
+        decisionCode = "DISQUALIFIED";
+        newStatus = "rejected";
+    } else if (cleanDecision.includes("CLARIF") || cleanDecision.includes("REVIEW")) {
+        normDecision = "Pending";
+        decisionCode = "CLARIFICATION_REQUIRED";
+        newStatus = "under_review";
+    }
+
     const officerDisplayName = officerName || officer_name || (req.user?.name ? `${req.user.name}` : "Shri Rajesh Kumar (DGM - Procurement, CPCL)");
     const decisionComments = comments || "";
 
-    report.finalDecision = normDecision
-    report.comments = decisionComments
+    report.finalDecision = normDecision;
+    report.comments = decisionComments;
     report.officer_decision = {
         decision: decisionCode,
         officer_name: officerDisplayName,
         comments: decisionComments,
         decided_at: new Date().toISOString()
-    }
+    };
     if (req.user?._id) {
-        report.decidedBy = req.user._id
+        report.decidedBy = req.user._id;
     }
-    await report.save()
+    await report.save();
 
-    const newStatus = normDecision === "Qualified" ? "shortlisted" : "rejected";
     if (report.bid) {
         await Bid.findByIdAndUpdate(report.bid, {
             status: newStatus
-        })
+        });
     }
 
     await AuditLog.create({

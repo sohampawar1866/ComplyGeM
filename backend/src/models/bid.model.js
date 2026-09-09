@@ -15,6 +15,9 @@ const declaredAttributesSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
+        annual_turnover: {
+            type: Number,
+        },
         local_content_percent_claimed: {
             type: Number,
             default: 0,
@@ -23,12 +26,28 @@ const declaredAttributesSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
+        gstin: {
+            type: String,
+            trim: true,
+        },
+        pan: {
+            type: String,
+            trim: true,
+        },
+        udyam_registration: {
+            type: String,
+            trim: true,
+        },
+        land_border_declaration: {
+            type: Boolean,
+            default: false,
+        },
         custom_attributes: {
             type: mongoose.Schema.Types.Mixed,
             default: {},
         },
     },
-    { _id: false }
+    { _id: false, strict: false }
 );
 
 const bidSchema = new mongoose.Schema(
@@ -38,6 +57,21 @@ const bidSchema = new mongoose.Schema(
             required: true,
             index: true,
             trim: true,
+        },
+        company_name: {
+            type: String,
+            trim: true,
+        },
+        gstin: {
+            type: String,
+            trim: true,
+        },
+        pan: {
+            type: String,
+            trim: true,
+        },
+        total_bid_amount: {
+            type: Number,
         },
         bidder: {
             type: mongoose.Schema.Types.ObjectId,

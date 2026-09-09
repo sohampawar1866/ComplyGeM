@@ -495,7 +495,7 @@ export const apiClient = {
     comments?: string,
     officerName?: string
   ): Promise<ComplianceReport> {
-    const finalDecision = decision === 'DISQUALIFIED' ? 'Disqualified' : 'Qualified'
+    const finalDecision = decision === 'DISQUALIFIED' ? 'Disqualified' : (decision === 'CLARIFICATION_REQUIRED' ? 'Clarification' : 'Qualified')
     const res = await api.patch(`/compliance/decision/${reportId}`, {
       finalDecision,
       comments,

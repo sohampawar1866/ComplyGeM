@@ -75,13 +75,16 @@ export const BidWizard: React.FC = () => {
     setErrorMessage(null)
     try {
       const res = await apiClient.verifyGstn(gstin.trim())
-      if (res && res.valid !== false && (res.status === 'Active' || res.status === 'ACTIVE' || res.legal_name)) {
+      const gstData = (res && res.data) ? res.data : res
+      const isSuccess = res && res.status !== 'not_found' && (res.status === 'success' || res.status === 'Active' || gstData?.gstin_status === 'Active' || gstData?.legal_name)
+      if (isSuccess && gstData) {
         setGstStatus('VERIFIED')
-        if (res.legal_name && !companyName) {
-          setCompanyName(res.legal_name)
+        if (gstData.legal_name && !companyName) {
+          setCompanyName(gstData.legal_name)
         }
-        if (res.pan && !pan) {
-          setPan(res.pan)
+        const extractedPan = gstData.pan || (gstin.trim().length >= 12 ? gstin.trim().substring(2, 12) : null)
+        if (extractedPan && !pan) {
+          setPan(extractedPan)
         }
       } else {
         setGstStatus('FAILED')

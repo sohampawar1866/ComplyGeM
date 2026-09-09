@@ -16,6 +16,7 @@
   - Phase Verification: Passed (`.planning/phases/01.1-ui-refinement/1.1-VERIFICATION.md`)
 - [ ] Phase 2: Vigilance Escalation & Debarment Registry
   - Context: Locked (`.planning/phases/02-vigilance-escalation-debarment-registry/02-CONTEXT.md`)
+  - Plans: Ready (`02-01-PLAN.md`, `02-02-PLAN.md`, `02-03-PLAN.md`)
 
 ## Key Technical Decisions
 - **Vigilance Escalation**: Dual-trigger system (Officer manual escalation + auto-flagging on score < 50 / Rule 144(xi) land border failure).

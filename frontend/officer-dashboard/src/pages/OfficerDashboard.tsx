@@ -10,7 +10,6 @@ import { CircularProgressBar } from '../components/magicui/CircularProgressBar';
 import { ScoreHistogramChart } from '../components/charts/ScoreHistogramChart';
 import { RiskBreakdownDonut } from '../components/charts/RiskBreakdownDonut';
 import { FlaggedDocBarChart } from '../components/charts/FlaggedDocBarChart';
-import { RevenueAnalyticsWidget } from '../components/revenue/RevenueAnalyticsWidget';
 import { PendingBidsCarousel } from '../components/dashboard/PendingBidsCarousel';
 import { BidDetailSlideOver, BidDetailItem } from '../components/dashboard/BidDetailSlideOver';
 import {
@@ -217,12 +216,9 @@ export const OfficerDashboard: React.FC = () => {
               <Clock className="w-4 h-4 text-verified" />
             </div>
             <div className="text-3xl font-bold font-mono text-verified">&lt; 3.5 hrs</div>
-            <p className="text-xs text-slate-500 mt-2">OCR &amp; AI verification latency</p>
+            <p className="text-xs text-slate-500 mt-2">Statutory verification turnaround</p>
           </div>
         </div>
-
-        {/* Commercial Revenue & Subscription Cockpit Summary Widget */}
-        <RevenueAnalyticsWidget />
       </section>
 
       {/* Panel 2: Priority Bid Inspection Queue */}

@@ -138,17 +138,6 @@ export const Header: React.FC = () => {
                 <span>Vigilance CVO</span>
               </Link>
               <Link
-                to="/revenue"
-                className={`h-9 px-3 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all ${
-                  isActive('/revenue')
-                    ? 'bg-emerald-900 text-white shadow-sm ring-1 ring-emerald-500/50'
-                    : 'text-slate-700 bg-slate-100/80 hover:bg-emerald-50 hover:text-emerald-700'
-                }`}
-                title="Revenue Analytics"
-              >
-                <span>Revenue</span>
-              </Link>
-              <Link
                 to="/audit"
                 className={`h-9 px-3 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center transition-all ${
                   isActive('/audit')
@@ -251,13 +240,6 @@ export const Header: React.FC = () => {
                 className="px-4 py-2.5 text-sm font-medium rounded-xl hover:bg-red-50 text-red-700 font-semibold"
               >
                 Vigilance CVO Console
-              </Link>
-              <Link
-                to="/revenue"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2.5 text-sm font-medium rounded-xl hover:bg-emerald-50 text-emerald-700 font-semibold"
-              >
-                Commercial Revenue Analytics
               </Link>
               <Link
                 to="/create-tender"

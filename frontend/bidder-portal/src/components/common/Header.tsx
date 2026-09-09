@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { useSubscription } from '../../context/SubscriptionContext'
 import { Button } from './Button'
 import { Badge } from './Badge'
 import {
@@ -14,7 +13,6 @@ export const Header: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, isAuthenticated, logout } = useAuth()
-  const { subscription } = useSubscription()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const displayName = user?.name || user?.company_name || user?.email?.split('@')[0] || 'Bidder'
@@ -144,21 +142,6 @@ export const Header: React.FC = () => {
                 My Submissions
               </Link>
             )}
-            {isAuthenticated && (
-              <Link
-                to="/subscription"
-                className={`h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all ${
-                  isActive('/subscription')
-                    ? 'bg-cpcl-navy text-white shadow-sm ring-1 ring-amber-500/50'
-                    : 'text-slate-600 hover:text-cpcl-navy hover:bg-slate-50 border border-transparent'
-                }`}
-              >
-                <span>Subscription</span>
-                <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-500 text-slate-950 uppercase leading-none">
-                  {subscription?.tier === 'ENTERPRISE' ? 'ENTERPRISE' : subscription?.tier === 'BUSINESS' ? 'BUSINESS' : 'PLANS'}
-                </span>
-              </Link>
-            )}
           </nav>
         </div>
 
@@ -243,16 +226,6 @@ export const Header: React.FC = () => {
                 className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50"
               >
                 My Submissions
-              </Link>
-            )}
-            {isAuthenticated && (
-              <Link
-                to="/subscription"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2 text-sm font-medium rounded-xl hover:bg-slate-50 text-cpcl-navy font-bold flex items-center justify-between"
-              >
-                <span>Subscription Plan</span>
-                <span className="px-2 py-0.5 text-[10px] bg-emerald-500 text-slate-950 font-bold rounded uppercase">PRO</span>
               </Link>
             )}
           </div>

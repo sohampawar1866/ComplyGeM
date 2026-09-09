@@ -93,3 +93,8 @@ archive/
 stitch/
 *.stitch
 stitch-downloads/
+
+
+profiles/
+backend/scripts/
+.gitignore

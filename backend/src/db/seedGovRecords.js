@@ -59,12 +59,83 @@ const sampleRecords = [
     }
 ]
 
+import fs from "fs";
+
+function loadProfileRecords() {
+    const records = [];
+    const candidateDirs = [
+        path.resolve(__dirname, "../../../profiles"),
+        path.resolve(__dirname, "../../../SynthDoc/profiles")
+    ];
+
+    const typeMap = {
+        gst: "GSTN",
+        gst_verification: "GSTN",
+        pan: "PAN",
+        pan_verification: "PAN",
+        udyam: "UDYAM",
+        udyam_verification: "UDYAM",
+        epfo: "EPFO",
+        epfo_verification: "EPFO",
+        esic: "ESIC",
+        esic_verification: "ESIC",
+        mca21: "MCA21",
+        mca21_verification: "MCA21",
+        blacklist: "BLACKLIST",
+        debarment: "BLACKLIST",
+        debarment_verification: "BLACKLIST",
+        mca: "MCA21",
+        mca_verification: "MCA21",
+        income_tax: "PAN",
+        income_tax_verification: "PAN",
+        itr: "PAN",
+        itr_verification: "PAN"
+    };
+
+    const seen = new Set();
+    for (const cDir of candidateDirs) {
+        if (!fs.existsSync(cDir)) continue;
+        const folders = fs.readdirSync(cDir);
+        for (const fld of folders) {
+            const vFile = path.join(cDir, fld, "verification.json");
+            if (fs.existsSync(vFile)) {
+                try {
+                    const parsed = JSON.parse(fs.readFileSync(vFile, "utf8"));
+                    const verifs = parsed.verifications || [];
+                    for (const v of verifs) {
+                        const recType = typeMap[(v.type || "").toLowerCase()];
+                        if (!recType) continue;
+                        const refNum = (v.identifier || "").trim().toUpperCase();
+                        const key = `${recType}:${refNum}`;
+                        if (refNum && !seen.has(key)) {
+                            seen.add(key);
+                            records.push({
+                                recordType: recType,
+                                referenceNumber: refNum,
+                                status: (v.status || "SUCCESS").toLowerCase() === "success" ? "success" : "flagged",
+                                isValid: (v.status || "SUCCESS") === "SUCCESS",
+                                data: v.api_response || v.data || {},
+                                lastSyncedAt: new Date()
+                            });
+                        }
+                    }
+                } catch (e) {
+                    console.warn(`Could not parse ${vFile}:`, e.message);
+                }
+            }
+        }
+    }
+    return records;
+}
+
 const seedDB = async () => {
     try {
         await connectDB()
         await GovRecord.deleteMany({})
-        await GovRecord.insertMany(sampleRecords)
-        console.log("GovRecords seeded successfully")
+        const profileRecs = loadProfileRecords();
+        const allRecords = [...sampleRecords, ...profileRecs];
+        await GovRecord.insertMany(allRecords);
+        console.log(`GovRecords seeded successfully (${allRecords.length} records, including ${profileRecs.length} from profiles)`);
         process.exit(0)
     } catch (error) {
         console.error("Failed to seed GovRecords:", error)

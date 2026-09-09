@@ -391,10 +391,19 @@ export async function listTestProfiles() {
             return await httpGetJson("/api/v1/profiles/list");
         } catch {}
     }
-    const profilesDir = path.join(PROJECT_ROOT, "ai-engine/data/profiles");
-    if (!fs.existsSync(profilesDir)) return { profiles: [] };
-    const dirs = fs.readdirSync(profilesDir).filter((f) => !f.startsWith(".") && fs.statSync(path.join(profilesDir, f)).isDirectory());
-    return { profiles: dirs.sort() };
+    const candidateDirs = [
+        path.join(PROJECT_ROOT, "profiles"),
+        path.join(PROJECT_ROOT, "ai-engine/data/profiles"),
+        path.join(PROJECT_ROOT, "SynthDoc/profiles")
+    ];
+    const allProfiles = new Set();
+    for (const cDir of candidateDirs) {
+        if (fs.existsSync(cDir)) {
+            const dirs = fs.readdirSync(cDir).filter((f) => !f.startsWith(".") && fs.statSync(path.join(cDir, f)).isDirectory());
+            dirs.forEach(d => allProfiles.add(d));
+        }
+    }
+    return { profiles: Array.from(allProfiles).sort() };
 }
 
 /**
@@ -406,7 +415,15 @@ export async function runTestProfile(profileName, timeoutMs = 120000) {
         return await httpPostJson(`/api/v1/profiles/run/${profileName}`, {}, timeoutMs);
     }
     // Subprocess fallback by reading the profile data files
-    const profilePath = path.join(PROJECT_ROOT, "ai-engine/data/profiles", profileName);
+    const candidatePaths = [
+        path.join(PROJECT_ROOT, "profiles", profileName),
+        path.join(PROJECT_ROOT, "ai-engine/data/profiles", profileName),
+        path.join(PROJECT_ROOT, "SynthDoc/profiles", profileName)
+    ];
+    let profilePath = candidatePaths.find(p => fs.existsSync(p));
+    if (!profilePath) {
+        throw new Error(`Profile '${profileName}' not found in any known profile directory.`);
+    }
     const tender = JSON.parse(fs.readFileSync(path.join(profilePath, "tender.json"), "utf8"));
     const verification = JSON.parse(fs.readFileSync(path.join(profilePath, "verification.json"), "utf8"));
     const bidderData = JSON.parse(fs.readFileSync(path.join(profilePath, "bidder_documents.json"), "utf8"));

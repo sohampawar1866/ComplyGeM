@@ -61,13 +61,28 @@ const submitBid = asyncHandler(async (req, res) => {
         }
     }
 
+    const mergedDeclared = {
+        gstin: req.body.gstin || req.body.declared_attributes?.gstin || req.user?.gstin || "",
+        pan: req.body.pan || req.body.declared_attributes?.pan || req.user?.pan_number || "",
+        udyam_registration: req.body.udyam_registration || req.body.declared_attributes?.udyam_registration || "",
+        annual_turnover: req.body.annual_turnover || req.body.declared_attributes?.annual_turnover || req.body.declared_attributes?.annual_turnover_inr || 0,
+        annual_turnover_inr: req.body.annual_turnover || req.body.declared_attributes?.annual_turnover || req.body.declared_attributes?.annual_turnover_inr || 0,
+        local_content_percent_claimed: req.body.make_in_india_pct ?? req.body.declared_attributes?.local_content_percent_claimed ?? 0,
+        land_border_declaration: req.body.land_border_declaration !== undefined ? req.body.land_border_declaration : (req.body.declared_attributes?.land_border_declaration || false),
+        company_name: req.body.company_name || req.user?.company_name || req.user?.name || "Bidder",
+        ...(declared_attributes || {}),
+    };
+
     const bid = await Bid.create({
         bidder_id: bidder_id || `BID-${Date.now()}`,
+        company_name: mergedDeclared.company_name,
+        gstin: mergedDeclared.gstin,
+        pan: mergedDeclared.pan,
         tender_id: tender.tender_id || tender_id,
         tender: tender._id,
         bidder: req.user?._id,
         documents: sanitizedDocs,
-        declared_attributes: declared_attributes || {},
+        declared_attributes: mergedDeclared,
         status: "submitted"
     })
 

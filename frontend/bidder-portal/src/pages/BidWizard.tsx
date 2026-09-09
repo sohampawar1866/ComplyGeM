@@ -525,38 +525,153 @@ export const BidWizard: React.FC = () => {
             <div className="space-y-6">
               {/* Document Slots */}
               <div className="space-y-4">
-                {[
-                  {
-                    type: 'GST_CERTIFICATE',
-                    title: 'GST Registration Certificate',
-                    desc: 'Form GST REG-06 showing principal place of business and active status.',
-                  },
-                  {
-                    type: 'PAN_CARD',
-                    title: 'Permanent Account Number (PAN) Card',
-                    desc: 'Corporate or entity PAN issued by Income Tax Department.',
-                  },
-                  {
-                    type: 'UDYAM_CERTIFICATE',
-                    title: 'Udyam / MSME Registration Certificate',
-                    desc: 'Ministry of MSME certificate for purchase preference eligibility (if applicable).',
-                  },
-                  {
-                    type: 'AUDITED_BALANCE_SHEET',
-                    title: 'Audited Financial Statements (with UDIN)',
-                    desc: 'Full balance sheet signed by CA with 18-digit ICAI UDIN.',
-                  },
-                  {
-                    type: 'MII_DECLARATION',
-                    title: 'Make in India Local Content Declaration',
-                    desc: 'Annexure specifying percentage of domestic value addition.',
-                  },
-                  {
-                    type: 'LAND_BORDER_UNDERTAKING',
-                    title: 'Rule 144(xi) Land Border Undertaking',
-                    desc: 'Self-certification affidavit on corporate letterhead.',
-                  },
-                ].map((slot) => {
+                {(() => {
+                  const slots: Array<{
+                    type: string
+                    title: string
+                    desc: string
+                  }> = [
+                    {
+                      type: 'GST_CERTIFICATE',
+                      title: 'GST Registration Certificate',
+                      desc: 'Form GST REG-06 showing principal place of business and active status.',
+                    },
+                    {
+                      type: 'PAN_CARD',
+                      title: 'Permanent Account Number (PAN) Card',
+                      desc: 'Corporate or entity PAN issued by Income Tax Department.',
+                    },
+                    {
+                      type: 'UDYAM_CERTIFICATE',
+                      title: 'Udyam / MSME Registration Certificate',
+                      desc: 'Ministry of MSME certificate for purchase preference eligibility (if applicable).',
+                    },
+                    {
+                      type: 'AUDITED_BALANCE_SHEET',
+                      title: 'Audited Financial Statements (with UDIN)',
+                      desc: 'Full balance sheet signed by CA with 18-digit ICAI UDIN.',
+                    },
+                    {
+                      type: 'MII_DECLARATION',
+                      title: 'Make in India Local Content Declaration',
+                      desc: 'Annexure specifying percentage of domestic value addition.',
+                    },
+                    {
+                      type: 'LAND_BORDER_UNDERTAKING',
+                      title: 'Rule 144(xi) Land Border Undertaking',
+                      desc: 'Self-certification affidavit on corporate letterhead.',
+                    },
+                  ];
+
+                  const presets = new Set(tender?.selected_legal_preset_ids || []);
+                  const reqDocs = tender?.required_documents || [];
+
+                  // MCA21 / Certificate of Incorporation
+                  const hasMca = presets.has('LEG_MCA21') || reqDocs.some((d: string) => {
+                    const s = d.toLowerCase();
+                    return s.includes('incorporation') || s.includes('mca') || s.includes('roc') || s.includes('cin');
+                  });
+                  if (hasMca && !slots.some(s => s.type === 'CERTIFICATE_OF_INCORPORATION')) {
+                    slots.push({
+                      type: 'CERTIFICATE_OF_INCORPORATION',
+                      title: 'Certificate of Incorporation / MCA21 Filing',
+                      desc: 'RoC Certificate of Incorporation with active Corporate Identification Number (CIN).',
+                    });
+                  }
+
+                  // EPFO Compliance
+                  const hasEpfo = presets.has('LEG_EPFO') || reqDocs.some((d: string) => {
+                    const s = d.toLowerCase();
+                    return s.includes('epfo') || s.includes('provident');
+                  });
+                  if (hasEpfo && !slots.some(s => s.type === 'EPFO')) {
+                    slots.push({
+                      type: 'EPFO',
+                      title: 'EPFO Compliance & Monthly Contribution Slips',
+                      desc: 'Employees’ Provident Fund Organization registration & recent contribution receipts.',
+                    });
+                  }
+
+                  // ESIC Registration
+                  const hasEsic = presets.has('LEG_ESIC') || reqDocs.some((d: string) => {
+                    const s = d.toLowerCase();
+                    return s.includes('esic') || s.includes('insurance');
+                  });
+                  if (hasEsic && !slots.some(s => s.type === 'ESIC')) {
+                    slots.push({
+                      type: 'ESIC',
+                      title: 'ESIC Registration Certificate & Latest Challan',
+                      desc: 'Employees’ State Insurance Corporation registration and payment challan.',
+                    });
+                  }
+
+                  // ISO 9001 / Technical Certification
+                  const hasIso = presets.has('TECH_ISO') || reqDocs.some((d: string) => {
+                    const s = d.toLowerCase();
+                    return s.includes('iso 9001') || s.includes('iso 14001') || s.includes('iso');
+                  });
+                  if (hasIso && !slots.some(s => s.type === 'ISO_CERTIFICATE')) {
+                    slots.push({
+                      type: 'ISO_CERTIFICATE',
+                      title: 'ISO 9001:2015 Quality Management Certificate',
+                      desc: 'Accredited quality management system certification.',
+                    });
+                  }
+
+                  // Past Work Orders / Experience
+                  const hasWorkOrders = reqDocs.some((d: string) => {
+                    const s = d.toLowerCase();
+                    return s.includes('work order') || s.includes('completion') || s.includes('experience');
+                  });
+                  if (hasWorkOrders && !slots.some(s => s.type === 'WORK_ORDER')) {
+                    slots.push({
+                      type: 'WORK_ORDER',
+                      title: 'Similar Past Work Orders & Completion Certificates',
+                      desc: 'Client-certified completion certificates for past engineering / refinery projects.',
+                    });
+                  }
+
+                  // Bank Solvency Certificate
+                  const hasSolvency = presets.has('FIN_SOLVENCY') || reqDocs.some((d: string) => {
+                    const s = d.toLowerCase();
+                    return s.includes('solvency') || s.includes('bank');
+                  });
+                  if (hasSolvency && !slots.some(s => s.type === 'FIN_SOLVENCY')) {
+                    slots.push({
+                      type: 'FIN_SOLVENCY',
+                      title: 'Bank Solvency Certificate',
+                      desc: 'Solvency certificate from Scheduled Commercial Bank.',
+                    });
+                  }
+
+                  // Any custom documents from officer checklist not already matched
+                  reqDocs.forEach((docTitle: string, idx: number) => {
+                    const s = docTitle.toLowerCase();
+                    const alreadyCovered = 
+                      (s.includes('gst') && slots.some(x => x.type === 'GST_CERTIFICATE')) ||
+                      (s.includes('pan') && slots.some(x => x.type === 'PAN_CARD')) ||
+                      ((s.includes('udyam') || s.includes('msme')) && slots.some(x => x.type === 'UDYAM_CERTIFICATE')) ||
+                      ((s.includes('balance') || s.includes('financial') || s.includes('turnover') || s.includes('udin') || s.includes('itr')) && slots.some(x => x.type === 'AUDITED_BALANCE_SHEET')) ||
+                      ((s.includes('india') || s.includes('mii') || s.includes('local content')) && slots.some(x => x.type === 'MII_DECLARATION')) ||
+                      ((s.includes('border') || s.includes('144(xi)')) && slots.some(x => x.type === 'LAND_BORDER_UNDERTAKING')) ||
+                      ((s.includes('incorporation') || s.includes('mca') || s.includes('roc') || s.includes('cin')) && slots.some(x => x.type === 'CERTIFICATE_OF_INCORPORATION')) ||
+                      ((s.includes('epfo') || s.includes('provident')) && slots.some(x => x.type === 'EPFO')) ||
+                      ((s.includes('esic') || s.includes('insurance')) && slots.some(x => x.type === 'ESIC')) ||
+                      (s.includes('iso') && slots.some(x => x.type === 'ISO_CERTIFICATE')) ||
+                      ((s.includes('work order') || s.includes('completion') || s.includes('experience')) && slots.some(x => x.type === 'WORK_ORDER')) ||
+                      (s.includes('solvency') && slots.some(x => x.type === 'FIN_SOLVENCY'));
+
+                    if (!alreadyCovered) {
+                      slots.push({
+                        type: `CUSTOM_DOC_${idx + 1}`,
+                        title: docTitle,
+                        desc: 'Mandatory statutory document required by CPCL tender specification.',
+                      });
+                    }
+                  });
+
+                  return slots;
+                })().map((slot) => {
                   const uploaded = documents.find((d) => d.doc_type === slot.type)
                   const isDraggingOver = dragOverDocType === slot.type
                   return (

@@ -6,7 +6,7 @@ interface CircularProgressBarProps {
     strokeWidth?: number;
     className?: string;
     label?: string;
-    riskLevel?: "Low" | "Medium" | "High" | string;
+    riskLevel?: "Low" | "Medium" | "High" | "LOW" | "MEDIUM" | "HIGH" | string;
 }
 
 export const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
@@ -22,13 +22,16 @@ export const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
     const clampedValue = Math.min(100, Math.max(0, value));
     const strokeDashoffset = circumference - (clampedValue / 100) * circumference;
 
+    const normalizedRisk = (riskLevel || "").toUpperCase();
     const getColor = () => {
-        if (riskLevel === "High" || clampedValue < 50) return "#B3261E";
-        if (riskLevel === "Medium" || clampedValue < 80) return "#B7791F";
-        return "#0F766E";
+        if (normalizedRisk === "HIGH" || clampedValue < 50) return "#DC2626";
+        if (normalizedRisk === "MEDIUM" || clampedValue < 80) return "#D97706";
+        return "#059669";
     };
 
     const strokeColor = getColor();
+    const scoreFontSize = Math.max(12, Math.round(size * 0.28));
+    const subFontSize = Math.max(8, Math.round(size * 0.13));
 
     return (
         <div className={`relative inline-flex flex-col items-center justify-center ${className}`}>
@@ -38,7 +41,7 @@ export const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
                     cx={size / 2}
                     cy={size / 2}
                     r={radius}
-                    stroke="#E4E0D5"
+                    stroke="#E2E8F0"
                     strokeWidth={strokeWidth}
                     fill="transparent"
                 />
@@ -57,14 +60,22 @@ export const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
                 />
             </svg>
 
-            {/* Inner score badge */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="font-display font-bold text-2xl tracking-tight text-ink">
+            {/* Scaled inner score badge */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none">
+                <span
+                    className="font-mono font-bold leading-none tracking-tight"
+                    style={{ fontSize: `${scoreFontSize}px`, color: strokeColor }}
+                >
                     {clampedValue}
                 </span>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                    / 100
-                </span>
+                {size >= 44 && (
+                    <span
+                        className="font-mono font-semibold leading-none tracking-tight text-slate-400 mt-0.5"
+                        style={{ fontSize: `${subFontSize}px` }}
+                    >
+                        /100
+                    </span>
+                )}
             </div>
 
             {label && (

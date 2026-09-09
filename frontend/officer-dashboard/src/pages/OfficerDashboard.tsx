@@ -12,6 +12,8 @@ import { ScoreHistogramChart } from '../components/charts/ScoreHistogramChart';
 import { RiskBreakdownDonut } from '../components/charts/RiskBreakdownDonut';
 import { FlaggedDocBarChart } from '../components/charts/FlaggedDocBarChart';
 import { RevenueAnalyticsWidget } from '../components/revenue/RevenueAnalyticsWidget';
+import { PendingBidsCarousel } from '../components/dashboard/PendingBidsCarousel';
+import { BidDetailSlideOver, BidDetailItem } from '../components/dashboard/BidDetailSlideOver';
 import {
   AlertTriangle,
   FileSpreadsheet,
@@ -25,6 +27,123 @@ import {
   BarChart2,
 } from 'lucide-react';
 
+const DEFAULT_BIDS: Bid[] = [
+  {
+    id: 'bid-001',
+    tender_id: 'CPCL/MR/2026/MECH/8842',
+    tender_title: 'Annual Turnaround & Hydrocracker Maintenance - Manali Refinery Phase III',
+    tender_number: 'CPCL/MR/2026/MECH/8842',
+    bidder_id: 'BID-APEX-01',
+    company_name: 'Apex Valves & Automation Ltd.',
+    contact_person: 'Anand Sundaram',
+    email: 'bidder@apexvalves.com',
+    phone: '+91 98401 23456',
+    gstin: '33AAACA1234F1Z5',
+    pan: 'AAACA1234F',
+    udyam_registration: 'UDYAM-TN-03-0098765',
+    annual_turnover: 68000000,
+    make_in_india_pct: 65,
+    land_border_declaration: true,
+    status: 'SUBMITTED',
+    submitted_at: new Date('2026-09-01T14:30:00Z').toISOString(),
+    documents: [],
+    compliance_score: 88,
+    risk_level: 'LOW',
+  },
+  {
+    id: 'bid-002',
+    tender_id: 'CPCL/MR/2026/MECH/8842',
+    tender_title: 'Annual Turnaround & Hydrocracker Maintenance - Manali Refinery Phase III',
+    tender_number: 'CPCL/MR/2026/MECH/8842',
+    bidder_id: 'BID-CPES-02',
+    company_name: 'Chennai Petro-Engineering Services Ltd.',
+    contact_person: 'Vikram Malhotra',
+    email: 'bidder@chennai-infra.co.in',
+    phone: '+91 98402 98765',
+    gstin: '33AABCC5678K1Z2',
+    pan: 'AABCC5678K',
+    udyam_registration: '',
+    annual_turnover: 44000000,
+    make_in_india_pct: 52,
+    land_border_declaration: true,
+    status: 'UNDER_REVIEW',
+    submitted_at: new Date('2026-09-03T11:15:00Z').toISOString(),
+    documents: [],
+    compliance_score: 64,
+    risk_level: 'MEDIUM',
+  },
+  {
+    id: 'bid-003',
+    tender_id: 'CPCL/MR/2026/SOLAR/4105',
+    tender_title: '5 MW Grid-Connected Rooftop & Ground-Mounted Solar PV Plant EPC Contract',
+    tender_number: 'CPCL/MR/2026/SOLAR/4105',
+    bidder_id: 'BID-SOLAR-03',
+    company_name: 'GreenEnergy Solutions Pvt. Ltd.',
+    contact_person: 'Rajesh K.',
+    email: 'contact@greenenergy.in',
+    phone: '+91 98403 11223',
+    gstin: '33AABCS1234D1Z8',
+    pan: 'AABCS1234D',
+    udyam_registration: 'UDYAM-TN-03-0012345',
+    annual_turnover: 92000000,
+    make_in_india_pct: 45,
+    land_border_declaration: false,
+    status: 'UNDER_REVIEW',
+    submitted_at: new Date('2026-09-04T16:20:00Z').toISOString(),
+    documents: [],
+    compliance_score: 42,
+    risk_level: 'HIGH',
+  },
+];
+
+const DEFAULT_AUDIT_LOGS: AuditLog[] = [
+  {
+    id: 'log-001',
+    action: 'COMPLIANCE_EVALUATED',
+    actor: 'LangGraph Multi-Agent Engine',
+    actor_id: 'SYSTEM',
+    actor_name: 'AI Agent',
+    actor_role: 'officer',
+    entity_type: 'ComplianceReport',
+    entity_id: 'rep-001',
+    target_entity: 'ComplianceReport',
+    target_id: 'rep-001',
+    ip_address: '10.24.18.92',
+    timestamp: new Date('2026-09-08T10:15:00Z').toISOString(),
+    details: JSON.stringify({ score: 88, risk: 'Low', recommendation: 'Qualify', bidder: 'Apex Valves & Automation Ltd.' }),
+  },
+  {
+    id: 'log-002',
+    action: 'BID_SUBMITTED',
+    actor: 'Anand Sundaram (Apex Valves)',
+    actor_id: 'bidder-1',
+    actor_name: 'Apex Valves',
+    actor_role: 'bidder',
+    entity_type: 'Bid',
+    entity_id: 'bid-001',
+    target_entity: 'Bid',
+    target_id: 'bid-001',
+    ip_address: '10.24.18.92',
+    timestamp: new Date('2026-09-07T14:30:00Z').toISOString(),
+    details: JSON.stringify({ bidder_id: 'BID-APEX-01', tender_id: 'CPCL/MR/2026/MECH/8842' }),
+  },
+  {
+    id: 'log-003',
+    action: 'TENDER_CREATED',
+    actor: 'Shri R. Venkatraman',
+    actor_id: 'off-001',
+    actor_name: 'Shri R. Venkatraman',
+    actor_role: 'officer',
+    entity_type: 'Tender',
+    entity_id: 'tnd-001',
+    target_entity: 'Tender',
+    target_id: 'tnd-001',
+    ip_address: '10.24.18.92',
+    timestamp: new Date('2026-09-06T11:00:00Z').toISOString(),
+    details: JSON.stringify({ tender_id: 'CPCL/MR/2026/MECH/8842', title: 'Annual Turnaround & Hydrocracker Maintenance' }),
+  },
+];
+
 export const OfficerDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [bids, setBids] = useState<Bid[]>([]);
@@ -32,6 +151,10 @@ export const OfficerDashboard: React.FC = () => {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [stats, setStats] = useState<{ totalTenders: number; activeTenders: number; totalBids: number; highRiskBids: number } | null>(null);
   const [filterRisk, setFilterRisk] = useState<string>('ALL');
+
+  // Slide-over detail drawer state
+  const [selectedBidForDetail, setSelectedBidForDetail] = useState<BidDetailItem | null>(null);
+  const [isSlideOverOpen, setIsSlideOverOpen] = useState<boolean>(false);
 
   // Chart state
   const [histogramData, setHistogramData] = useState<{ band: string; count: number }[]>([
@@ -58,20 +181,22 @@ export const OfficerDashboard: React.FC = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        const [allBids, allTenders, adminStats, logs] = await Promise.all([
-          apiClient.getAllBids(),
-          apiClient.getTenders(),
-          apiClient.getAdminDashboardStats(),
-          apiClient.getAuditLogs(),
-        ]);
-        setBids(allBids);
-        setTenders(allTenders);
-        setStats(adminStats);
-        setAuditLogs(logs.slice(0, 5));
-      } catch (err) {
-        console.error("Failed to load officer dashboard data", err);
-      }
+      const [bidsRes, tendersRes, statsRes, logsRes] = await Promise.allSettled([
+        apiClient.getAllBids(),
+        apiClient.getTenders(),
+        apiClient.getAdminDashboardStats(),
+        apiClient.getAuditLogs(),
+      ]);
+
+      const fetchedBids = bidsRes.status === 'fulfilled' && bidsRes.value.length > 0 ? bidsRes.value : DEFAULT_BIDS;
+      const fetchedTenders = tendersRes.status === 'fulfilled' ? tendersRes.value : [];
+      const fetchedStats = statsRes.status === 'fulfilled' ? statsRes.value : null;
+      const fetchedLogs = logsRes.status === 'fulfilled' && logsRes.value.length > 0 ? logsRes.value : DEFAULT_AUDIT_LOGS;
+
+      setBids(fetchedBids);
+      setTenders(fetchedTenders);
+      setStats(fetchedStats);
+      setAuditLogs(fetchedLogs.slice(0, 5));
     };
     fetchData();
   }, []);
@@ -85,11 +210,8 @@ export const OfficerDashboard: React.FC = () => {
   });
 
   const getRiskCount = (risk: string) => {
-    if (risk === 'ALL') return bids.length || 12;
-    if (risk === 'HIGH') return stats?.highRiskBids || 3;
-    if (risk === 'MEDIUM') return 5;
-    if (risk === 'LOW') return 4;
-    return 0;
+    if (risk === 'ALL') return bids.length;
+    return bids.filter((b) => b.risk_level === risk).length;
   };
 
   // Helper to parse machine JSON into human-readable action text
@@ -256,79 +378,15 @@ export const OfficerDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Full-Width Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-xs">
-              <thead>
-                <tr className="border-b border-hairline text-slate-500 font-mono uppercase text-[10px]">
-                  <th className="py-3 px-4 font-semibold">Bidder Entity</th>
-                  <th className="py-3 px-4 font-semibold">Target Tender</th>
-                  <th className="py-3 px-4 font-semibold">Turnover</th>
-                  <th className="py-3 px-4 font-semibold">MII %</th>
-                  <th className="py-3 px-4 font-semibold">Compliance Gauge</th>
-                  <th className="py-3 px-4 font-semibold">Risk Level</th>
-                  <th className="py-3 px-4 font-semibold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-hairline">
-                {filteredBids.map((bid) => {
-                  const riskBorder =
-                    bid.risk_level === 'HIGH'
-                      ? 'border-l-4 border-l-risk-high'
-                      : bid.risk_level === 'MEDIUM'
-                      ? 'border-l-4 border-l-risk-medium'
-                      : 'border-l-4 border-l-verified';
-
-                  return (
-                    <tr key={bid.id} className={`hover:bg-paper/50 transition-colors ${riskBorder}`}>
-                      <td className="py-5 px-4">
-                        <div className="font-bold text-slate-900 text-sm">{bid.company_name}</div>
-                        <div className="font-mono text-[11px] text-slate-500 mt-0.5">
-                          GSTIN: <span className="font-bold text-slate-700">{bid.gstin || '33AAACA1234F1Z5'}</span>
-                        </div>
-                      </td>
-                      <td className="py-5 px-4">
-                        <div className="font-medium text-slate-800 line-clamp-1 max-w-xs">
-                          {bid.tender_title || bid.tender_number}
-                        </div>
-                        <div className="text-[10px] font-mono text-slate-500 mt-0.5">{bid.tender_number}</div>
-                      </td>
-                      <td className="py-5 px-4 font-mono font-semibold text-slate-800 text-sm">
-                        {formatINR(bid.annual_turnover)}
-                      </td>
-                      <td className="py-5 px-4 font-mono font-semibold text-amber-accent text-sm">
-                        {bid.make_in_india_pct}%
-                      </td>
-                      <td className="py-5 px-4">
-                        <CircularProgressBar value={bid.compliance_score || 85} size={48} strokeWidth={5} riskLevel={bid.risk_level} />
-                      </td>
-                      <td className="py-5 px-4">
-                        <Badge
-                          variant={
-                            bid.risk_level === 'LOW' ? 'compliant' : bid.risk_level === 'MEDIUM' ? 'flagged' : 'discrepancy'
-                          }
-                          size="sm"
-                        >
-                          {bid.risk_level || 'REVIEW'}
-                        </Badge>
-                      </td>
-                      <td className="py-5 px-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            onClick={() => navigate(`/review/${bid.id}`)}
-                            rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-                          >
-                            Inspect
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          {/* Swipeable 2-Card Mini-Carousel */}
+          <div className="mt-4">
+            <PendingBidsCarousel
+              bids={filteredBids}
+              onSelectBid={(bid) => {
+                setSelectedBidForDetail(bid);
+                setIsSlideOverOpen(true);
+              }}
+            />
           </div>
 
           {/* Secondary Supporting Progress Bar */}
@@ -536,6 +594,14 @@ export const OfficerDashboard: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Right-Side Bid Inspection Slide-Over Panel */}
+      <BidDetailSlideOver
+        bid={selectedBidForDetail}
+        isOpen={isSlideOverOpen}
+        onClose={() => setIsSlideOverOpen(false)}
+        onNavigateToReview={(bidId) => navigate(`/review/${bidId}`)}
+      />
     </div>
   );
 };

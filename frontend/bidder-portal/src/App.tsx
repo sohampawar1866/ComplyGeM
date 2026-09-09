@@ -5,10 +5,6 @@ import { Footer } from './components/common/Footer'
 import { ProtectedRoute } from './components/common/ProtectedRoute'
 import { Home } from './pages/Home'
 import { Auth } from './pages/Auth'
-import { Register } from './pages/Register'
-import { EmailVerified } from './pages/EmailVerified'
-import { ForgotPassword } from './pages/ForgotPassword'
-import { ResetPassword } from './pages/ResetPassword'
 import { Tenders } from './pages/Tenders'
 import { TenderDetail } from './pages/TenderDetail'
 import { BidWizard } from './pages/BidWizard'
@@ -41,12 +37,12 @@ export const App: React.FC = () => {
           <Route path="/auth" element={<Auth />} />
           <Route path="/login" element={<Auth />} />
           <Route path="/bidder/login" element={<Auth />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/verify-email" element={<EmailVerified />} />
-          <Route path="/email-verified" element={<EmailVerified />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/reset-password/:token" element={<ResetPassword />} />
+          <Route path="/register" element={<Navigate to="/auth" replace />} />
+          <Route path="/verify-email" element={<Navigate to="/auth" replace />} />
+          <Route path="/email-verified" element={<Navigate to="/auth" replace />} />
+          <Route path="/forgot-password" element={<Navigate to="/auth" replace />} />
+          <Route path="/reset-password" element={<Navigate to="/auth" replace />} />
+          <Route path="/reset-password/:token" element={<Navigate to="/auth" replace />} />
           <Route path="/tenders" element={<Tenders />} />
           <Route path="/tenders/:id" element={<TenderDetail />} />
 

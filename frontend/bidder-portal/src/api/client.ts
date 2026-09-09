@@ -340,7 +340,7 @@ function mapBackendReport(r: any): ComplianceReport {
 // -------------------------------------------------------------
 
 export const apiClient = {
-  // Authentication (Google OAuth 2.0 & Direct Bidder Login)
+  // Authentication (Google OAuth 2.0)
   loginWithGoogle(redirectUrl?: string): void {
     const base = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
     const url = new URL(`${base}/auth/google`)
@@ -349,23 +349,6 @@ export const apiClient = {
     }
     window.location.href = url.toString()
   },
-
-  async loginBidder(credentials: { email: string; password: string }): Promise<User> {
-    const res = await api.post('/auth/bidder/login', credentials)
-    const u = res.data?.data?.user
-    return {
-      id: u._id || u.id,
-      email: u.email || '',
-      name: u.name || u.companyName || 'Bidder',
-      role: (u.role?.toLowerCase() as any) || 'bidder',
-      company_name: u.companyName || u.name || 'Bidder',
-      pan_number: u.pan_number,
-      gstin: u.gstin,
-      phone: u.phone,
-      is_verified: Boolean(u.isEmailVerified || u.is_verified),
-    }
-  },
-
 
   async getCurrentUser(): Promise<User | null> {
     try {
@@ -523,26 +506,6 @@ export const apiClient = {
 
   async verifyUdyam(udyam: string): Promise<any> {
     return this.verifyGovRegistry('udyam', udyam)
-  },
-
-  async registerBidder(data: { companyName: string; email: string; password: string; confirmPassword?: string; gstin?: string; pan?: string; phone?: string }): Promise<{ success: boolean; message: string }> {
-    const res = await api.post('/auth/bidder/register', data)
-    return { success: true, message: res.data?.message || 'Registration successful. Please verify your email.' }
-  },
-
-  async verifyEmail(token: string): Promise<any> {
-    const res = await api.get(`/auth/verify-email?token=${encodeURIComponent(token)}`)
-    return res.data
-  },
-
-  async forgotPassword(email: string): Promise<any> {
-    const res = await api.post('/auth/forgot-password', { email })
-    return res.data
-  },
-
-  async resetPassword(data: { token: string; email?: string; password: string; confirmPassword?: string }): Promise<any> {
-    const res = await api.post('/auth/reset-password', data)
-    return res.data
   },
 
   async getPlatformStats(): Promise<{ tendersPublished: number; activeBids: number; avgSpeedSeconds: number; totalValueInr: number }> {

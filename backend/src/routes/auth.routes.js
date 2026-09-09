@@ -2,12 +2,9 @@ import { Router } from "express";
 import passport from "../config/passport.js";
 
 import {
-    registerBidder,
-    loginBidder,
     registerOfficer,
     loginOfficer,
     setOfficerPassword,
-    verifyBidderEmail,
     verifyOfficerEmail,
     logoutUser,
     getCurrentUser,
@@ -25,7 +22,7 @@ import { verifyJWT } from "../middlewares/auth.middleware.js";
 const router = Router();
 
 // ==============================================================================
-// 1. BIDDER AUTHENTICATION (Google OAuth 2.0 & Email/Password)
+// 1. BIDDER AUTHENTICATION (Google OAuth 2.0 Exclusively)
 // ==============================================================================
 
 // Google OAuth initiate with dynamic redirect state preservation
@@ -52,11 +49,6 @@ router.get(
     }),
     googleBidderAuth
 );
-
-// Bidder registration, email verification, and login
-router.post("/bidder/register", registerBidder);
-router.get(["/verify-email", "/bidder/verify-email"], verifyBidderEmail);
-router.post("/bidder/login", loginBidder);
 
 // ==============================================================================
 // 2. PROCUREMENT OFFICER AUTHENTICATION

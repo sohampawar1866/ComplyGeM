@@ -5,15 +5,9 @@ import { ApiResponse } from "../utils/apiResponse.js"
 import { Tender, AuditLog } from "../models/index.js"
 
 const createTender = asyncHandler(async (req, res) => {
-    const { tender_id, organization, issuer, title, department, description, full_text, category, emdAmount, bidStartDate, bidEndDate, eligibility_criteria, required_documents } = req.body
-
-    const existingTender = await Tender.findOne({ tender_id })
-    if (existingTender) {
-        throw new ApiError(409, "Tender already exists with this ID")
-    }
-
-    const tender = await Tender.create({
+    const {
         tender_id,
+        tender_number,
         organization,
         issuer,
         title,
@@ -22,10 +16,87 @@ const createTender = asyncHandler(async (req, res) => {
         full_text,
         category,
         emdAmount,
+        estimated_value,
         bidStartDate,
         bidEndDate,
+        location,
+        refinery_unit,
+        min_turnover,
+        min_make_in_india_pct,
+        mse_preference,
+        land_border_compliance,
+        selected_legal_preset_ids,
         eligibility_criteria,
-        required_documents,
+        required_documents
+    } = req.body
+
+    const effectiveTenderId = tender_id || tender_number || `CPCL/MR/2026/PROC/${Date.now().toString().substring(7)}`
+    const existingTender = await Tender.findOne({
+        $or: [{ tender_id: effectiveTenderId }, { tender_number: effectiveTenderId }]
+    })
+    if (existingTender) {
+        throw new ApiError(409, "Tender already exists with this ID")
+    }
+
+    // Auto-synthesize eligibility_criteria if not explicitly provided or empty
+    let finalCriteria = eligibility_criteria
+    if (!finalCriteria || !Array.isArray(finalCriteria) || finalCriteria.length === 0) {
+        finalCriteria = []
+        if (min_turnover && Number(min_turnover) > 0) {
+            finalCriteria.push({
+                criterion_id: "CRIT_FIN_TURNOVER",
+                field: "annual_turnover_inr",
+                operator: ">=",
+                value: Number(min_turnover),
+                mandatory: true,
+                note: `Minimum annual turnover requirement of INR ${min_turnover}`
+            })
+        }
+        if (min_make_in_india_pct !== undefined && Number(min_make_in_india_pct) > 0) {
+            finalCriteria.push({
+                criterion_id: "CRIT_MII_PCT",
+                field: "local_content_percent_claimed",
+                operator: ">=",
+                value: Number(min_make_in_india_pct),
+                mandatory: false,
+                note: `Make in India local content requirement of ${min_make_in_india_pct}%`
+            })
+        }
+        if (land_border_compliance) {
+            finalCriteria.push({
+                criterion_id: "CRIT_LAND_BORDER",
+                field: "land_border_declaration",
+                operator: "==",
+                value: true,
+                mandatory: true,
+                note: "Compliance with Rule 144(xi) Land Border Regulations"
+            })
+        }
+    }
+
+    const tender = await Tender.create({
+        tender_id: effectiveTenderId,
+        tender_number: tender_number || effectiveTenderId,
+        organization: organization || "Chennai Petroleum Corporation Limited (CPCL)",
+        issuer: issuer || req.user?.name || "Procurement Directorate",
+        title,
+        department: department || refinery_unit || "Procurement Directorate",
+        description,
+        full_text: full_text || description,
+        category,
+        emdAmount: emdAmount || estimated_value || 0,
+        estimated_value: estimated_value || emdAmount || 0,
+        location: location || "Chennai, Tamil Nadu",
+        refinery_unit: refinery_unit || department || "Procurement Directorate",
+        min_turnover: min_turnover ? Number(min_turnover) : 0,
+        min_make_in_india_pct: min_make_in_india_pct ? Number(min_make_in_india_pct) : 0,
+        mse_preference: mse_preference !== undefined ? Boolean(mse_preference) : false,
+        land_border_compliance: land_border_compliance !== undefined ? Boolean(land_border_compliance) : false,
+        selected_legal_preset_ids: Array.isArray(selected_legal_preset_ids) ? selected_legal_preset_ids : [],
+        bidStartDate: bidStartDate || new Date(),
+        bidEndDate,
+        eligibility_criteria: finalCriteria,
+        required_documents: required_documents || [],
         createdBy: req.user?._id,
         status: "published"
     })

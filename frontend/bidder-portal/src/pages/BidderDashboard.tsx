@@ -50,13 +50,16 @@ export const BidderDashboard: React.FC = () => {
   const evaluatedBids = allBids.filter((b) => (b.compliance_score || 0) > 0);
   const overallScore = evaluatedBids.length > 0
     ? Math.round(evaluatedBids.reduce((sum, b) => sum + (b.compliance_score || 0), 0) / evaluatedBids.length)
-    : (allBids.length > 0 ? 80 : 0);
-  const riskLevel = overallScore >= 75 ? 'Low' : overallScore >= 50 ? 'Medium' : overallScore > 0 ? 'High' : 'Pending';
+    : 0;
+  const riskLevel = evaluatedBids.length === 0 ? 'Pending' : overallScore >= 75 ? 'Low' : overallScore >= 50 ? 'Medium' : 'High';
+
+  const hasUdyam = Boolean((user as any)?.udyam_registration || allBids.some((b) => b.udyam_registration));
 
   const confidenceChips = [
     { label: user?.pan_number ? `PAN (${user.pan_number})` : 'PAN Card', confidence: user?.pan_number ? 100 : 0, status: user?.pan_number ? 'Verified' : 'Pending' },
     { label: user?.gstin ? `GSTIN (${user.gstin})` : 'GSTIN Registration', confidence: user?.gstin ? 100 : 0, status: user?.gstin ? 'Verified' : 'Pending' },
-    { label: 'MSME / Udyam', confidence: user?.is_verified ? 100 : 0, status: user?.is_verified ? 'Active' : 'Unverified' },
+    { label: 'MSME / Udyam', confidence: hasUdyam ? 100 : 0, status: hasUdyam ? 'Active' : 'Unregistered' },
+    { label: 'Email Verified', confidence: user?.is_verified ? 100 : 0, status: user?.is_verified ? 'Verified' : 'Unverified' },
     { label: 'GFR Rule 144(xi)', confidence: 100, status: 'Self-Certified' },
   ];
 
@@ -75,13 +78,14 @@ export const BidderDashboard: React.FC = () => {
     : [
         { title: 'PAN Card', status: user?.pan_number ? 'Available' : 'Pending', reuseCount: 0, isWarning: !user?.pan_number },
         { title: 'GST Certificate', status: user?.gstin ? 'Available' : 'Pending', reuseCount: 0, isWarning: !user?.gstin },
-        { title: 'Udyam Certificate', status: user?.is_verified ? 'Available' : 'Pending', reuseCount: 0, isWarning: false },
+        { title: 'Udyam Certificate', status: hasUdyam ? 'Available' : 'Pending', reuseCount: 0, isWarning: false },
         { title: 'Audited Financials', status: 'Pending', reuseCount: 0, isWarning: false },
       ];
 
   const totalSubmitted = stats?.totalSubmitted ?? allBids.length;
   const totalShortlisted = stats?.shortlisted ?? allBids.filter((b) => b.status === 'QUALIFIED' || b.status === 'SHORTLISTED').length;
-  const totalUnderReview = stats?.rejected ?? allBids.filter((b) => b.status === 'UNDER_REVIEW' || b.status === 'SUBMITTED').length;
+  const totalUnderReview = allBids.filter((b) => b.status === 'UNDER_REVIEW' || b.status === 'SUBMITTED' || b.status === 'FLAGGED').length;
+  const totalRejected = stats?.rejected ?? allBids.filter((b) => b.status === 'DISQUALIFIED' || b.status === 'REJECTED').length;
 
   return (
     <div className="min-h-screen bg-paper text-ink px-4 py-8 relative">
@@ -156,9 +160,15 @@ export const BidderDashboard: React.FC = () => {
                 My Overall Compliance Rating
               </span>
               <CircularProgressBar value={overallScore} size={140} strokeWidth={12} riskLevel={riskLevel} />
-              <div className="mt-4 flex items-center gap-2 text-verified text-xs font-bold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                <ShieldCheck className="w-4 h-4 text-verified" />
-                <span>{overallScore}/100 &bull; {riskLevel} Risk</span>
+              <div className={`mt-4 flex items-center gap-2 text-xs font-bold px-3 py-1 rounded-full border ${
+                evaluatedBids.length === 0
+                  ? 'bg-slate-100 text-slate-600 border-slate-200'
+                  : riskLevel === 'Low'
+                  ? 'bg-emerald-50 text-verified border-emerald-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200'
+              }`}>
+                <ShieldCheck className="w-4 h-4" />
+                <span>{evaluatedBids.length > 0 ? `${overallScore}/100 \u2022 ${riskLevel} Risk` : 'Evaluation Pending'}</span>
               </div>
             </div>
 

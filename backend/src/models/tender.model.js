@@ -43,6 +43,46 @@ const tenderSchema = new mongoose.Schema(
             index: true,
             trim: true,
         },
+        tender_number: {
+            type: String,
+            trim: true,
+            index: true,
+        },
+        location: {
+            type: String,
+            trim: true,
+            default: "Chennai, Tamil Nadu",
+        },
+        refinery_unit: {
+            type: String,
+            trim: true,
+        },
+        estimated_value: {
+            type: Number,
+            default: 0,
+        },
+        min_turnover: {
+            type: Number,
+            default: 0,
+        },
+        min_make_in_india_pct: {
+            type: Number,
+            default: 0,
+        },
+        mse_preference: {
+            type: Boolean,
+            default: false,
+        },
+        land_border_compliance: {
+            type: Boolean,
+            default: false,
+        },
+        selected_legal_preset_ids: [
+            {
+                type: String,
+                trim: true,
+            },
+        ],
         organization: {
             type: String,
             required: true,

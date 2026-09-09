@@ -22,8 +22,22 @@ import {
   Scan,
   FileCheck,
   Building2,
+  FileText,
+  ExternalLink,
+  Download,
 } from 'lucide-react'
 import { EscalateModal } from '../components/vigilance/EscalateModal'
+
+const getDocumentUrl = (doc?: { file_url?: string; file_name?: string }): string => {
+  if (!doc) return ''
+  const url = doc.file_url || ''
+  if (url.startsWith('http://') || url.startsWith('https://')) return url
+  const apiBase = ((import.meta as any).env?.VITE_API_BASE_URL || 'http://localhost:8000/api/v1').replace(/\/api\/v1\/?$/, '')
+  if (url.startsWith('/')) return `${apiBase}${url}`
+  if (url) return `${apiBase}/${url}`
+  if (doc.file_name) return `${apiBase}/uploads/${doc.file_name}`
+  return ''
+}
 
 export const BidReviewWorkbench: React.FC = () => {
   const { bidId } = useParams<{ bidId: string }>()
@@ -33,6 +47,7 @@ export const BidReviewWorkbench: React.FC = () => {
   const [report, setReport] = useState<ComplianceReport | null>(null)
   const [hasRealReport, setHasRealReport] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const [centerViewMode, setCenterViewMode] = useState<'matrix' | 'pdf'>('matrix')
   const [activeDoc, setActiveDoc] = useState<string>('AUDITED_BALANCE_SHEET')
   const [selectedEvidenceAnchor, setSelectedEvidenceAnchor] = useState<string>('turnover')
   const [showCriticChecks, setShowCriticChecks] = useState<boolean>(false)
@@ -51,6 +66,9 @@ export const BidReviewWorkbench: React.FC = () => {
       try {
         const b = await apiClient.getBidById(bidId)
         setBid(b)
+        if (b?.documents && b.documents.length > 0) {
+          setActiveDoc(b.documents[0].doc_type || b.documents[0].file_name)
+        }
         const r = await apiClient.getComplianceReport(bidId)
         if (r) {
           setReport(r)
@@ -607,20 +625,59 @@ export const BidReviewWorkbench: React.FC = () => {
             </div>
           )}
 
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-subtle">
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-0.5">
-                  Verification &amp; Comparison Matrix
-                </span>
-                <h2 className="text-lg font-bold text-cpcl-navy-dark">
-                  Extracted Document vs Official Registry Comparison
-                </h2>
-              </div>
-              <Badge variant="class_i_mii" size="sm">
-                Active File: {activeDoc}
-              </Badge>
-            </div>
+          {/* Pane 2 Document Matrix / PDF Preview */}
+          {(() => {
+            const currentDocObj = bid?.documents?.find((d) => {
+              const dType = (d.doc_type || '').toLowerCase()
+              const target = activeDoc.toLowerCase()
+              return dType === target || d.file_name?.toLowerCase() === target || dType.replace(/_/g, ' ') === target.replace(/_/g, ' ')
+            }) || bid?.documents?.[0]
+
+            return (
+              <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-subtle">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-cpcl-navy/70 font-semibold block mb-0.5">
+                      Verification &amp; Comparison Matrix
+                    </span>
+                    <h2 className="text-lg font-bold text-cpcl-navy-dark">
+                      {centerViewMode === 'matrix' ? 'Extracted Document vs Official Registry Comparison' : 'Statutory Document Dossier Inspection'}
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="inline-flex rounded-full bg-slate-100 p-1 border border-slate-200">
+                      <button
+                        type="button"
+                        onClick={() => setCenterViewMode('matrix')}
+                        className={`px-3 py-1 text-xs font-semibold rounded-full transition-all ${
+                          centerViewMode === 'matrix'
+                            ? 'bg-cpcl-navy text-white shadow-sm'
+                            : 'text-slate-600 hover:text-cpcl-navy'
+                        }`}
+                      >
+                        Matrix View
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCenterViewMode('pdf')}
+                        className={`px-3 py-1 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 ${
+                          centerViewMode === 'pdf'
+                            ? 'bg-cpcl-navy text-white shadow-sm'
+                            : 'text-slate-600 hover:text-cpcl-navy'
+                        }`}
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        Document PDF
+                      </button>
+                    </div>
+                    <Badge variant="class_i_mii" size="sm">
+                      Active: {currentDocObj?.file_name || activeDoc}
+                    </Badge>
+                  </div>
+                </div>
+
+                {centerViewMode === 'matrix' ? (
+                  <>
 
             {/* Discrepancies Alerts if any - Clean Hairline Card (NO side stripe) */}
             {report.discrepancies.length > 0 && (
@@ -870,7 +927,82 @@ export const BidReviewWorkbench: React.FC = () => {
                 )}
               </div>
             </div>
-          </div>
+                  </>
+                ) : (
+                  <div className="space-y-4">
+                    {currentDocObj ? (
+                      <>
+                        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-cpcl-navy">
+                              <FileText className="w-5 h-5" />
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-800">
+                                {currentDocObj.file_name || `${currentDocObj.doc_type}.pdf`}
+                              </p>
+                              <p className="text-[10px] text-slate-500 font-mono">
+                                Type: {currentDocObj.doc_type} {currentDocObj.file_size ? `| Size: ${currentDocObj.file_size}` : ''}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {getDocumentUrl(currentDocObj) && (
+                              <>
+                                <a
+                                  href={getDocumentUrl(currentDocObj)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-3.5 py-1.5 text-xs font-medium rounded-full bg-white border border-slate-200 text-slate-700 hover:text-cpcl-navy hover:bg-slate-50 inline-flex items-center gap-1.5 transition-colors shadow-sm"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                  Open in New Tab
+                                </a>
+                                <a
+                                  href={getDocumentUrl(currentDocObj)}
+                                  download={currentDocObj.file_name || 'document.pdf'}
+                                  className="px-3.5 py-1.5 text-xs font-medium rounded-full bg-cpcl-navy text-white hover:bg-cpcl-navy-light inline-flex items-center gap-1.5 transition-colors shadow-sm"
+                                >
+                                  <Download className="w-3.5 h-3.5" />
+                                  Download
+                                </a>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {getDocumentUrl(currentDocObj) ? (
+                          <div className="w-full h-[700px] bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden relative shadow-inner">
+                            <iframe
+                              src={`${getDocumentUrl(currentDocObj)}#toolbar=1&navpanes=0`}
+                              title={`Preview: ${currentDocObj.file_name || currentDocObj.doc_type}`}
+                              className="w-full h-full border-0"
+                            />
+                          </div>
+                        ) : (
+                          <div className="p-12 text-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 space-y-3">
+                            <FileText className="w-10 h-10 text-slate-400 mx-auto" />
+                            <h4 className="text-sm font-semibold text-slate-800">Document File URL Not Available</h4>
+                            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                              This document was submitted without an attached binary file or is stored in a private storage bucket.
+                            </p>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <div className="p-12 text-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 space-y-3">
+                        <FileText className="w-10 h-10 text-slate-400 mx-auto" />
+                        <h4 className="text-sm font-semibold text-slate-800">No Document Selected</h4>
+                        <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                          Please select a document from the Dossier Documents list on the left to preview it.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })()}
         </div>
 
         {/* ============================================================= */}

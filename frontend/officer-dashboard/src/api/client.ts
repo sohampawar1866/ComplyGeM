@@ -37,13 +37,67 @@ export function sanitizeDashes<T>(input: T): T {
   return input
 }
 
-// Automatically sanitize all API responses
-api.interceptors.response.use((response) => {
-  if (response.data) {
-    response.data = sanitizeDashes(response.data)
+let isRefreshing = false
+let failedQueue: Array<{
+  resolve: (value?: unknown) => void
+  reject: (reason?: unknown) => void
+}> = []
+
+const processQueue = (error: any = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error)
+    } else {
+      prom.resolve()
+    }
+  })
+  failedQueue = []
+}
+
+// Automatically sanitize all API responses and handle 401 token refresh
+api.interceptors.response.use(
+  (response) => {
+    if (response.data) {
+      response.data = sanitizeDashes(response.data)
+    }
+    return response
+  },
+  async (error) => {
+    const originalRequest = error?.config
+
+    const isAuthEndpoint =
+      originalRequest?.url?.includes('/auth/login') ||
+      originalRequest?.url?.includes('/auth/officer/login') ||
+      originalRequest?.url?.includes('/auth/bidder/login') ||
+      originalRequest?.url?.includes('/auth/refresh-token')
+
+    if (error?.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject })
+        })
+          .then(() => api(originalRequest))
+          .catch((err) => Promise.reject(err))
+      }
+
+      originalRequest._retry = true
+      isRefreshing = true
+
+      try {
+        await api.post('/auth/refresh-token', {})
+        processQueue(null)
+        return api(originalRequest)
+      } catch (refreshErr) {
+        processQueue(refreshErr)
+        return Promise.reject(refreshErr)
+      } finally {
+        isRefreshing = false
+      }
+    }
+
+    return Promise.reject(error)
   }
-  return response
-})
+)
 
 // -------------------------------------------------------------
 // Model Normalizers (Transforms backend Mongoose models to UI types)
@@ -425,10 +479,19 @@ export const apiClient = {
   async createTender(tenderData: Partial<Tender>): Promise<Tender> {
     const payload = {
       tender_id: tenderData.tender_number || `CPCL/MR/2026/PROC/${Date.now().toString().substring(7)}`,
+      tender_number: tenderData.tender_number,
       title: tenderData.title,
       description: tenderData.description,
       category: tenderData.category,
       emdAmount: tenderData.estimated_value,
+      estimated_value: tenderData.estimated_value,
+      min_turnover: tenderData.min_turnover,
+      min_make_in_india_pct: tenderData.min_make_in_india_pct,
+      refinery_unit: tenderData.refinery_unit,
+      location: tenderData.location || 'Chennai, Tamil Nadu',
+      mse_preference: tenderData.mse_preference,
+      land_border_compliance: tenderData.land_border_compliance,
+      selected_legal_preset_ids: tenderData.selected_legal_preset_ids || [],
       bidEndDate: tenderData.closing_date,
       organization: 'Chennai Petroleum Corporation Limited (CPCL)',
       department: tenderData.refinery_unit || 'Procurement Directorate',

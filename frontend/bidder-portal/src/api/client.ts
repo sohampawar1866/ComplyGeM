@@ -35,13 +35,67 @@ export function sanitizeDashes<T>(input: T): T {
   return input
 }
 
-// Automatically sanitize all API responses
-api.interceptors.response.use((response) => {
-  if (response.data) {
-    response.data = sanitizeDashes(response.data)
+let isRefreshing = false
+let failedQueue: Array<{
+  resolve: (value?: unknown) => void
+  reject: (reason?: unknown) => void
+}> = []
+
+const processQueue = (error: any = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error)
+    } else {
+      prom.resolve()
+    }
+  })
+  failedQueue = []
+}
+
+// Automatically sanitize all API responses and handle 401 token refresh
+api.interceptors.response.use(
+  (response) => {
+    if (response.data) {
+      response.data = sanitizeDashes(response.data)
+    }
+    return response
+  },
+  async (error) => {
+    const originalRequest = error?.config
+
+    const isAuthEndpoint =
+      originalRequest?.url?.includes('/auth/login') ||
+      originalRequest?.url?.includes('/auth/officer/login') ||
+      originalRequest?.url?.includes('/auth/bidder/login') ||
+      originalRequest?.url?.includes('/auth/refresh-token')
+
+    if (error?.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject })
+        })
+          .then(() => api(originalRequest))
+          .catch((err) => Promise.reject(err))
+      }
+
+      originalRequest._retry = true
+      isRefreshing = true
+
+      try {
+        await api.post('/auth/refresh-token', {})
+        processQueue(null)
+        return api(originalRequest)
+      } catch (refreshErr) {
+        processQueue(refreshErr)
+        return Promise.reject(refreshErr)
+      } finally {
+        isRefreshing = false
+      }
+    }
+
+    return Promise.reject(error)
   }
-  return response
-})
+)
 
 // -------------------------------------------------------------
 // Model Normalizers (Transforms backend Mongoose models to UI types)

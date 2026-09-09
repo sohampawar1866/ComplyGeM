@@ -87,7 +87,6 @@ Thumbs.db
 *.sublime-workspace
 
 # Planning & Legacy Archives
-.planning/
 .agents/
 archive/
 .stitch/

@@ -1,0 +1,965 @@
+COMPLYGEM — COMPLETE USER FLOW & FUNCTIONAL ARCHITECTURE SIH 2026 |
+Problem Statement 26100 AI-Powered Integrated Bid Compliance
+Verification Platform for GeM Procurement
+
+====================================================================== 1.
+SYSTEM OBJECTIVE
+======================================================================
+
+ComplyGeM is an AI-powered compliance co-pilot for government
+procurement.
+
+The platform has two primary roles:
+
+1.  ADMIN / PROCUREMENT OFFICER
+    -   Creates and manages tenders
+    -   Reviews bidder compliance
+    -   Reviews submitted bids
+    -   Analyzes compliance and procurement data
+    -   Manages notifications
+    -   Maintains an immutable audit trail
+    -   Uses an AI chatbot for analysis and assistance
+    -   Makes the final qualification/disqualification decision
+2.  BIDDER / VENDOR / CONTRACTOR
+    -   Creates an account and manages profile
+    -   Discovers relevant tenders
+    -   Uploads documents for verification
+    -   Receives verification results
+    -   Places bids only after required verification/approval
+    -   Tracks bidding statistics and status
+    -   Receives notifications
+    -   Raises issues/resolutions through a support interface
+    -   Uses an AI chatbot for guidance
+    -   Can access bidding through subscription plans
+
+IMPORTANT PRINCIPLE: AI only assists the authorized procurement officer.
+It does not independently approve or reject a bidder.
+
+======================================================================
+2. HIGH-LEVEL USER FLOW
+======================================================================
+
+ADMIN / PROCUREMENT OFFICER
+
+Login | v Admin Dashboard | +–> Tender Management | | | +–> Create New
+Tender | +–> Upload Tender PDF/DOCX | +–> Automatic Tender Parsing | +–>
+Review/Edit Extracted Details | +–> Publish Tender | +–> Manage Existing
+Tenders | +–> Bidder Check | | | +–> Select Bidder | +–> View Uploaded
+Documents | +–> OCR Results | +–> Government Registry Verification | +–>
+Compliance Checks | +–> Discrepancies / Missing Documents | +–>
+Verification Result | +–> Bid Check | | | +–> Select Tender | +–> View
+All Submitted Bids | +–> Run / View AI Analysis | +–> Compare Bidders |
++–> Compliance Score | +–> Risk Level | +–> Ranked Shortlist | +–>
+Manual Decision | +–> Analysis | | | +–> Tender Analytics | +–> Bidder
+Analytics | +–> Compliance Analytics | +–> Risk Analytics | +–>
+Discrepancy Analytics | +–> Processing / Performance Analytics | +–>
+Historical Trends | +–> AI Chatbot | +–> Notifications | +–> Audit Logs
+/ Blockchain | +–> Reports | +–> Admin Profile / Settings
+
+BIDDER / VENDOR
+
+Register / Login | v Bidder Overview Dashboard | +–> Discover Tenders |
+| | +–> Search / Filter | +–> Tender Details | +–> Deadline | +–>
+Eligibility | +–> Required Documents | +–> Interested / Watchlist | +–>
+Select Tender | | | +–> Upload Required Documents | +–> Document
+Validation | +–> OCR Processing | +–> Compliance Verification | +–> Wait
+for Verification | +–> Approval / Rejection / Clarification | +–> If
+Approved | | | +–> Place Bid | +–> Review Bid | +–> Submit Bid | +–>
+Track Bid Status | +–> Statistics | +–> Notifications | +–> Feedback /
+Resolution | | | +–> Create Issue | +–> Track Resolution | +–> Chatbot
+Assistance | +–> Subscription | +–> Profile / Documents | +–> AI
+Assistant
+
+======================================================================
+3. ADMIN / PROCUREMENT OFFICER FLOW
+======================================================================
+
+3.1 ADMIN LOGIN
+
+Admin enters: - Email / username - Password
+
+Authentication: - JWT-based authentication - HTTP-only cookies -
+Role-based authorization - Optional Google OAuth where applicable
+
+After successful authentication: -> Admin Dashboard
+
+Unauthorized users cannot access procurement/admin routes.
+
+------------------------------------------------------------------------
+
+3.2 ADMIN DASHBOARD
+
+The dashboard is the central command centre.
+
+Dashboard should show:
+
+TOP-LEVEL KPIs - Total Tenders - Active Tenders - Closed Tenders - Total
+Bids - Bids Under Verification - Verified Bidders - Pending Reviews -
+High-Risk Bidders - Flagged Bids
+
+GRAPHS - Tenders created over time - Bid volume over time - Compliance
+score distribution - Low / Medium / High risk distribution - Verified vs
+flagged bidders - Document verification success/failure - Government API
+verification status - Discrepancy categories - Average processing time -
+Tender-wise bid participation - Bidder-wise compliance trends
+
+QUICK ACTIONS - Create Tender - Check Bidder - Check Bids - Open
+Notifications - View Critical Alerts - Open Latest Analysis
+
+RECENT ACTIVITY - New tender created - New bid submitted - Bidder
+verification completed - High-risk discrepancy detected - Manual review
+requested - Officer decision recorded
+
+------------------------------------------------------------------------
+
+3.3 CREATE NEW TENDER
+
+Admin clicks: CREATE NEW TENDER
+
+Step 1: Upload Tender PDF / DOCX
+
+Step 2: Tender parser extracts: - Tender ID - Organization /
+department - Tender title - Description - Bid start date - Bid
+submission deadline - Eligibility criteria - Minimum turnover -
+Experience requirements - Technical requirements - Required
+certificates - Required documents - EMD requirements - MSE / MSME
+provisions - Make in India / local content requirements - Other
+statutory conditions
+
+Step 3: Requirement Gathering Agent converts the tender into structured
+operator-based rules.
+
+Example: annual_turnover >= 100000000 is_msme == true
+local_content_percent >= 50 similar_projects >= 3
+
+Step 4: System autofills tender fields.
+
+Step 5: Admin reviews and can edit extracted fields.
+
+Step 6: Admin publishes tender.
+
+After publishing: -> Tender becomes visible to eligible bidders. ->
+Relevant bidder notifications are generated. -> Tender enters active
+tender list.
+
+------------------------------------------------------------------------
+
+3.4 TENDER MANAGEMENT
+
+Admin can: - View all tenders - Search tenders - Filter by status -
+Filter by department/organization - View active/closed/upcoming
+tenders - Edit allowed tender metadata - View participating bidders -
+View bid count - View tender analytics - Close/archive tender - Open
+tender-specific audit trail
+
+------------------------------------------------------------------------
+
+3.5 BIDDER CHECK — PRE-BID COMPLIANCE
+
+Purpose: Verify the bidder before the bidder is allowed to participate
+in the relevant bidding process.
+
+Admin: -> Bidder Check -> Select bidder -> Select relevant tender
+
+System displays: - Bidder profile - Submitted documents - OCR extracted
+information - Required documents - Missing documents - Document
+validity - Government verification results - Discrepancies - Compliance
+requirements - Agent findings - Risk level
+
+Verification sources can include: - GST - Udyam - PAN / Income Tax -
+MCA21 - EPFO - ESIC - Blacklist / Debarment records - Other configured
+government sources
+
+Important: The system must distinguish: - VERIFIED - PASS -
+CONTRADICTION - PARTIAL - MISSING - VERIFICATION_UNAVAILABLE -
+MANUAL_REVIEW - UNRESOLVED
+
+A verification-unavailable result must NOT automatically be treated as a
+failed compliance result.
+
+------------------------------------------------------------------------
+
+3.6 BID CHECK — POST-SUBMISSION ANALYSIS
+
+After the bid round closes:
+
+Admin: -> Select Tender -> Open Bid Check
+
+System loads all submitted bids.
+
+For every bidder: - Bid amount - Compliance score - Risk level -
+Mandatory requirement status - Financial eligibility - Technical
+eligibility - Experience eligibility - Statutory verification - Document
+discrepancies - Government registry verification - AI findings -
+Evidence references - Audit trail
+
+System can then: - Compare bidders - Rank based on configured compliance
+criteria - Highlight high-risk bidders - Highlight mandatory failures -
+Identify unresolved contradictions - Generate a shortlist
+
+The system must NOT automatically award the contract.
+
+Final decision: Procurement Officer -> Qualify / Disqualify / Hold for
+Verification
+
+------------------------------------------------------------------------
+
+3.7 NOTIFICATION MANAGEMENT
+
+Admin Notification tab receives and manages:
+
+-   New bidder registration
+-   New tender published
+-   Bid submitted
+-   Bidder document verification completed
+-   High-risk bidder detected
+-   Mandatory requirement failure
+-   Government API unavailable
+-   Manual review required
+-   New clarification requested
+-   Resolution update
+-   Bid deadline alerts
+-   System / processing failures
+
+Admin can: - Read - Mark unread/read - Filter - Search - Prioritize -
+Archive - Open linked entity - Take action from notification
+
+Real-time notifications use Socket.IO where applicable.
+
+------------------------------------------------------------------------
+
+3.8 AUDIT LOG + BLOCKCHAIN LAYER
+
+Every important procurement action is logged.
+
+Examples: - Admin login - Tender creation - Tender modification - Tender
+publication - Bid submission - Document upload - OCR completion -
+Government verification - AI evaluation - Discrepancy detection - Manual
+review - Officer decision - Report generation - Resolution update
+
+Each audit event should contain: - Event ID - Timestamp - User / actor -
+Role - Action - Entity ID - Previous state where applicable - New state
+where applicable - Result - Evidence / report reference - Hash /
+integrity reference
+
+Blockchain / tamper-evident implementation: - Generate a cryptographic
+hash for each audit record. - Link each record with the previous record
+hash. - Store the resulting integrity proof in the configured blockchain
+/ immutable ledger layer. - The normal operational data remains in
+MongoDB. - Blockchain is used for integrity and audit verification
+rather than as the primary application database.
+
+Goal: An officer should be able to prove: what was checked, when it was
+checked, by whom, what result was produced, and whether the record was
+altered.
+
+------------------------------------------------------------------------
+
+3.9 ADMIN AI CHATBOT
+
+The chatbot acts as an analysis assistant.
+
+Admin can ask: - Why was this bidder flagged? - Which requirements
+failed? - Compare bidder A and bidder B. - Show unresolved
+discrepancies. - Which bidders need manual review? - What are the
+highest-risk bids? - Explain this compliance score. - Summarize this
+tender. - Show evidence behind a specific finding.
+
+The chatbot should answer using: - Tender data - Bid data - Compliance
+reports - Government verification results - Audit records - Structured
+analysis data
+
+It should provide evidence references rather than unsupported
+conclusions.
+
+------------------------------------------------------------------------
+
+3.10 ADMIN ANALYSIS TAB
+
+The Analysis tab provides rigorous procurement intelligence.
+
+A. TENDER ANALYSIS - Participation rate - Number of bidders - Average
+compliance score - Compliance distribution - Requirement-wise failure
+rate - Tender-wise risk distribution
+
+B. BIDDER ANALYSIS - Bidder verification history - Compliance history -
+Number of flags - Verification success rate - Past participation -
+Document discrepancy patterns
+
+C. REQUIREMENT ANALYSIS - Most frequently failed requirements - Most
+common missing documents - Most common identity mismatches - Financial
+requirement failure - Technical requirement failure - Statutory failure
+
+D. RISK ANALYSIS - Low / Medium / High risk - High-priority flags -
+Unresolved contradictions - Manual review volume - API-unavailable
+checks
+
+E. PROCESS ANALYTICS - Average OCR time - Average AI processing time -
+Average verification time - End-to-end processing latency - Queue
+backlog - Failure/retry rate
+
+F. AUDIT ANALYSIS - Number of automated checks - Number of human
+reviews - Number of resolved discrepancies - Number of unresolved
+discrepancies - Decision history
+
+All analytics should support: - Date filters - Tender filters - Bidder
+filters - Requirement category filters - Exportable reports where
+required
+
+------------------------------------------------------------------------
+
+3.11 REPORTS
+
+Admin can generate: - Bidder Compliance Report - Tender Compliance
+Summary - Bid Comparison Report - Risk Report - Audit Report -
+Verification Report - Discrepancy Report
+
+Reports should contain: - Executive summary - Compliance score - Risk
+level - Requirement-wise result - Evidence - Discrepancies - Government
+verification results - Human-review requirements - Audit references
+
+======================================================================
+4. BIDDER / VENDOR FLOW
+======================================================================
+
+4.1 REGISTRATION AND LOGIN
+
+Bidder: -> Register -> Verify email -> Login -> Complete organization
+profile
+
+Profile can contain: - Company legal name - PAN - GSTIN - Udyam number -
+MCA/CIN where applicable - Contact details - Business category - MSME
+status - Startup status - Other procurement profile information
+
+------------------------------------------------------------------------
+
+4.2 BIDDER OVERVIEW DASHBOARD
+
+Dashboard should show:
+
+-   Latest relevant tenders
+-   Closest upcoming deadline
+-   Interested/watchlisted tenders
+-   Active applications
+-   Verification status
+-   Approved bids
+-   Rejected / clarification-required applications
+-   Submitted bids
+-   Bid status
+-   Notifications
+-   Basic bidding statistics
+
+Suggested widgets: - Closest deadline - Recommended tenders - My active
+tenders - Verification progress - Recent activity
+
+------------------------------------------------------------------------
+
+4.3 TENDER DISCOVERY
+
+Bidder can: - Browse tenders - Search by keyword - Filter by category -
+Filter by organization - Filter by location - Filter by deadline -
+Filter by eligibility - Save / watchlist tender
+
+Tender detail page: - Tender ID - Organization - Title - Description -
+Deadline - Eligibility - Required documents - Financial requirements -
+Technical requirements - Statutory requirements - Bid instructions -
+Current status
+
+------------------------------------------------------------------------
+
+4.4 TENDER-SPECIFIC DOCUMENT VERIFICATION
+
+Bidder selects a tender.
+
+System displays: REQUIRED DOCUMENTS
+
+Bidder uploads: - PAN - GST certificate - Udyam certificate - Financial
+statements - Work orders - Completion certificates - ISO certificates -
+EPFO - ESIC - Other tender-specific documents
+
+Upload flow: Upload | v File validation | v OCR | v Structured
+extraction | v Requirement matching | v Government verification | v AI
+compliance analysis | v Verification result
+
+Bidder sees: - Processing - Verified - Approved - Rejected -
+Clarification Required
+
+Sensitive internal investigation details can remain restricted to the
+procurement officer.
+
+------------------------------------------------------------------------
+
+4.5 APPROVAL / REJECTION / CLARIFICATION
+
+If approved: -> Bidder can proceed to bid submission.
+
+If clarification required: -> Bidder receives notification. -> Bidder
+uploads corrected/supporting documents. -> Verification pipeline runs
+again.
+
+If rejected: -> Bidder receives rejection status and allowed
+explanation/ reason summary. -> Bidder can use the resolution/feedback
+mechanism if applicable.
+
+------------------------------------------------------------------------
+
+4.6 BID SUBMISSION
+
+Once bidder is approved:
+
+    BIDDER CLICKS "SUBMIT BID"
+
+    |
+    v
+
+HTTP POST /bids/submit
+
+    |
+    +--> Express validates request
+    |
+    +--> Bid saved in MongoDB
+    |       status = submitted
+    |
+    +--> Job added to Redis / BullMQ
+    |
+    +--> HTTP 201 returned quickly
+    |
+    +--> Bidder UI:
+            "Application Received - Being Reviewed"
+
+Backend asynchronous workflow:
+
+    Redis: OCR Queue
+          |
+          v
+    OCR Worker
+          |
+          +--> OCR pipeline
+          +--> extract text/chunks/tables/fields
+          +--> save Document model in MongoDB
+          |
+          v
+    Redis: AI Verification Queue
+          |
+          v
+    Verification Worker
+          |
+          v
+    Agentic AI Orchestrator
+          |
+          v
+    Compliance Report
+          |
+          v
+    MongoDB
+          |
+          +--> Bid status updated
+          |
+          +--> Socket.IO event
+          |
+          +--> Officer Cockpit updated
+          |
+          +--> Bidder status updated
+
+The uploaded project pipeline specifically uses an OCR queue before the
+AI verification queue, so heavy processing does not block the main HTTP
+request.
+
+------------------------------------------------------------------------
+
+4.7 BIDDER STATISTICS
+
+Bidder Statistics tab:
+
+-   Total tenders viewed
+-   Tenders shortlisted
+-   Documents verified
+-   Bids submitted
+-   Approved bids
+-   Rejected bids
+-   Pending bids
+-   Success rate
+-   Average compliance score
+-   Verification turnaround time
+-   Monthly bidding activity
+-   Active subscriptions
+
+Statistics should be presented through clear charts and cards.
+
+------------------------------------------------------------------------
+
+4.8 BIDDER NOTIFICATIONS
+
+Bidder receives: - New relevant tender - Tender deadline reminder -
+Document uploaded - OCR completed - Verification completed - Document
+mismatch - Clarification request - Verification approved - Verification
+rejected - Bid submitted - Bid status updated - Subscription status -
+Resolution response
+
+Notifications should support: - Read/unread - Priority - Filtering -
+Linked action
+
+------------------------------------------------------------------------
+
+4.9 FEEDBACK / RESOLUTION CENTRE
+
+Bidder can raise: - Verification dispute - Document issue - Incorrect
+mismatch - Technical issue - Tender clarification - Payment/subscription
+issue - General feedback
+
+Flow:
+
+Create Issue | v Select Category | v Write Message | v Attach supporting
+document if required | v Submit | v Resolution Ticket Created | v Admin
+/ Support Review | v Response | v Bidder Confirmation / Further Query |
+v Resolved / Reopened
+
+AI chatbot assists with: - Explaining status - Explaining a flagged
+requirement - Guiding document submission - Explaining platform workflow
+
+AI should not override an official procurement decision.
+
+------------------------------------------------------------------------
+
+4.10 SUBSCRIPTION MODEL
+
+Subscription page provides access plans for bidders.
+
+Possible model:
+
+FREE / LIMITED - Browse tenders - Basic profile - Limited verification -
+Limited bidding access
+
+PREMIUM - Temporary access for bidding - More tender participation -
+Enhanced analytics - Faster processing where applicable - Advanced
+bidder statistics - AI assistance
+
+PROMOTIONAL / BID PROMOTION - Premium users may opt into promotional
+visibility for their bids/ profile where allowed by platform policy.
+
+IMPORTANT: Any promotional feature must not alter official procurement
+ranking, compliance score, eligibility, or procurement decision.
+
+Subscription state controls platform access only.
+
+======================================================================
+5. DATA CONTRACTS
+======================================================================
+
+5.1 BIDDER RAW OCR DATA
+
+The OCR pipeline produces per-document structured data.
+
+Example structure:
+
+{ “bidder_id”: “BID-2026-04532”, “documents”: [ { “doc_type”:
+“PAN_CARD”, “source_file”: “pan_card.pdf”, “ocr_confidence”: 0.94,
+“extracted_fields”: { “name”: “Mr Claude Fernandes”, “pan_number”:
+“ABCDE1234F”, “date_of_birth”: “1985-03-14” } } ],
+“declared_attributes”: { “is_msme”: true, “is_startup_india”: false,
+“annual_turnover_inr”: 1200000, “local_content_percent_claimed”: 62 } }
+
+OCR output should also preserve: - document ID - page number - chunk
+ID - extracted text - bounding boxes - OCR confidence
+
+This enables page-level evidence.
+
+------------------------------------------------------------------------
+
+5.2 TENDER DATA
+
+Tender parser / Requirement Agent converts tender text into structured
+requirements.
+
+Example:
+
+{ “tender_id”: “GEM/2026/CPCL/00871”, “organization”: “Chennai Petroleum
+Corporation Limited”, “eligibility_criteria”: [ { “criterion_id”: “C1”,
+“field”: “annual_turnover_inr”, “operator”: “gte”, “value”: 500000,
+“mandatory”: true } ], “required_documents”: [ “PAN_CARD”,
+“GST_CERTIFICATE”, “UDYAM_CERTIFICATE” ] }
+
+The important design principle is that natural-language tender rules
+become machine-evaluable requirements.
+
+------------------------------------------------------------------------
+
+5.3 GOVERNMENT API DATA
+
+Government API adapters return a common envelope.
+
+Example:
+
+{ “verification_id”: “VER-9921”, “type”: “gst_verification”, “api”:
+“gst_network_api”, “identifier”: “27AACCA1234A1Z5”, “status”:
+“VERIFIED”, “api_response”: { “legal_name”: “ABC Infrastructure Private
+Limited”, “trade_name”: “ABC Infra”, “gstin_status”: “Active”,
+“registration_date”: “2018-05-12”, “taxpayer_type”: “Regular” },
+“discrepancy”: { “field”: “legal_name”, “bidder_declared”: “ABC
+Infrastructure Pvt Ltd”, “api_returned”: “ABC Infra”,
+“discrepancy_type”: “NAME_MISMATCH”, “severity”: “MEDIUM” } }
+
+All portal adapters should map their responses into a common internal
+verification format.
+
+======================================================================
+6. AGENTIC AI ARCHITECTURE
+======================================================================
+
+The Agentic AI is a workflow of specialized agents rather than one
+single unrestricted AI decision.
+
+Core conceptual agents:
+
+1.  REQUIREMENT GATHERING AGENT Input:
+    -   Tender OCR/full text
+
+    Responsibilities:
+    -   Understand tender
+    -   Extract requirements
+    -   Identify mandatory vs optional conditions
+    -   Identify required documents
+    -   Convert conditions into structured rules
+    -   Identify evidence needed for each rule
+
+    Output:
+    -   Structured requirements
+2.  INVESTIGATOR AGENT Input:
+    -   Tender requirements
+    -   OCR evidence
+    -   Government verification results
+    -   Bidder declarations
+
+    Responsibilities:
+    -   Investigate contradictions
+    -   Cross-check identity
+    -   Examine suspicious/mismatched data
+    -   Determine whether a discrepancy can be explained
+    -   Identify cases requiring human review
+
+    Output:
+    -   Investigation report
+    -   Evidence examined
+    -   Status
+    -   Recommended action
+    -   Human escalation flag
+3.  REPORT GENERATOR AGENT Input:
+    -   Compliance engine results
+    -   Investigation results
+    -   Evidence
+
+    Responsibilities:
+    -   Generate structured compliance report
+    -   Generate executive narrative
+    -   Summarize findings
+    -   Produce evidence-backed explanation
+    -   Prepare risk/compliance summary
+4.  CRITIC AGENT Input:
+    -   Generated report
+    -   Original rules
+    -   Evidence/results
+
+    Responsibilities:
+    -   Validate report against ground truth
+    -   Check mandatory failures were not omitted
+    -   Detect unsupported claims
+    -   Check numerical accuracy
+    -   Check requirement statuses
+    -   Flag inconsistencies
+    -   Force re-evaluation / human review where necessary
+
+Current implementation pipeline may additionally use specialized stages
+such as: - Evidence Agent - Compliance Engine - Scoring Engine -
+Recommendation Agent
+
+These deterministic and agentic stages should remain clearly separated.
+
+Recommended execution:
+
+Tender | v Requirement Gathering Agent | v Structured Requirements | v
+Evidence Retrieval / Evidence Agent | v Compliance Engine | +–> PASS +–>
+PARTIAL +–> CONTRADICTION +–> VERIFICATION_UNAVAILABLE | v Investigator
+Agent | v Scoring Engine | v Report Generator / Recommendation Agent | v
+Critic Agent | +–> VALID –> Final Report | +–> INVALID / INCONSISTENT –>
+Re-evaluation | v Human Officer
+
+======================================================================
+7. BACKEND PROCESSING ARCHITECTURE
+======================================================================
+
+TECHNOLOGY STACK
+
+Frontend: - React - Modern component-based UI
+
+Backend: - Node.js - Express.js - MVC architecture
+
+Database: - MongoDB / MongoDB Atlas
+
+Authentication: - JWT - HTTP-only cookies - Google OAuth where
+configured - Role-based authorization
+
+File handling: - Multer - Cloudinary
+
+Async processing: - Redis - BullMQ
+
+Real-time: - Socket.IO
+
+AI: - Agentic workflow / LangGraph - Specialized compliance agents - OCR
+pipeline - Deterministic compliance engine
+
+Validation: - Zod
+
+Security: - bcrypt - JWT - CORS - HTTP-only cookies - Input validation
+
+  --------------------
+  REQUEST / JOB FLOW
+  --------------------
+
+BID SUBMISSION | v Express Controller | +–> Validate request | +–>
+MongoDB Bid | +–> BullMQ OCR Job | +–> Immediate response to bidder | v
+OCR Worker | +–> Python OCR pipeline | +–> Parse PDF | +–> Text chunks |
++–> Tables | +–> Fields | +–> Bounding boxes | +–> MongoDB Document
+model | v BullMQ AI Verification Job | v Verification Worker | v AI
+Orchestrator | +–> Requirement / Tender context +–> Evidence +–>
+Compliance rules +–> Government verification +–> Agents | v Compliance
+Report | +–> MongoDB +–> Audit log +–> Socket.IO event | +–> Officer
+dashboard +–> Bidder dashboard
+
+======================================================================
+8. COMPLIANCE REPORT STRUCTURE
+======================================================================
+
+Final report should contain three major sections:
+
+SECTION 1 — LEGAL REQUIREMENTS - Requirement - Mandatory/optional -
+Bidder value - Government value - Status - Discrepancy - Severity -
+Investigation - Recommendation - Evidence
+
+SECTION 2 — ADDITIONAL REQUIREMENTS - Financial - Experience -
+Technical - Policy - Tender-specific conditions
+
+Each should include: - Tender rule - Extracted evidence - Source
+document - Page - Chunk - Calculation - Condition result
+
+SECTION 3 — FINAL SUMMARY - Overall verdict - Compliance score - Score
+percentage - Risk level - Mandatory requirement status - Total checks -
+Passed checks - Contradictions - Missing documents - Verification
+unavailable - High-priority flags - Human-review requirements -
+Executive narrative - Critic validation
+
+Example outcome: HOLD FOR VERIFICATION Score: 15 / 40 Percentage: 37.5%
+Mandatory requirements met: NO
+
+The system must preserve the distinction between: - actual failure -
+unresolved contradiction - partial evidence - verification unavailable -
+human review required
+
+======================================================================
+9. EVIDENCE-FIRST DESIGN
+======================================================================
+
+Every important AI conclusion should point to evidence.
+
+Evidence hierarchy:
+
+Tender rule -> Requirement ID -> Bidder document -> Page -> OCR chunk ->
+Extracted field -> Government API result -> Comparison -> Compliance
+result -> Investigation -> Final report
+
+Example:
+
+GSTIN Bidder document: 27AABCA1234R1S2
+
+Government source: 27AABCA1234R1Z5
+
+Result: CONTRADICTION
+
+Action: ESCALATE TO OFFICER
+
+This prevents the system from becoming a black-box AI.
+
+======================================================================
+10. STATUS MODEL
+======================================================================
+
+DOCUMENT STATUS: - UPLOADED - PROCESSING - OCR_COMPLETED - VERIFIED -
+INVALID - EXPIRED - MISSING - REQUIRES_CLARIFICATION
+
+COMPLIANCE STATUS: - PASS - FAIL - PARTIAL - CONTRADICTION -
+VERIFICATION_UNAVAILABLE - MANUAL_REVIEW - UNRESOLVED
+
+BID STATUS: - DRAFT - SUBMITTED - PROCESSING - VERIFIED - FLAGGED -
+HOLD_FOR_VERIFICATION - QUALIFIED - DISQUALIFIED
+
+RISK LEVEL: - LOW - MEDIUM - HIGH
+
+IMPORTANT: Risk level is an analytical indicator and must not
+automatically equal the final procurement decision.
+
+======================================================================
+11. RECOMMENDED ADDITIONAL BIDDER TABS
+======================================================================
+
+To make the bidder portal more complete, add:
+
+1.  MY TENDERS
+    -   Applied
+    -   Interested
+    -   Active
+    -   Closed
+2.  DOCUMENT VAULT
+    -   Store frequently used documents
+    -   Expiry reminders
+    -   Verification status
+    -   Reuse verified documents where permitted
+3.  ELIGIBILITY PROFILE
+    -   Show what categories/tenders the bidder is currently eligible
+        for
+4.  ACTIVITY / HISTORY
+    -   Uploads
+    -   Verifications
+    -   Bids
+    -   Notifications
+    -   Resolutions
+5.  HELP / KNOWLEDGE CENTRE
+    -   Explain tender terms
+    -   Explain document requirements
+    -   Explain common compliance issues
+6.  PROFILE & ORGANIZATION
+    -   Company information
+    -   Statutory information
+    -   Authorized contacts
+
+======================================================================
+12. RECOMMENDED ADDITIONAL ADMIN TABS
+======================================================================
+
+1.  Dashboard
+2.  Tenders
+3.  Bidder Check
+4.  Bid Check
+5.  Analysis
+6.  Notifications
+7.  Audit Logs
+8.  Reports
+9.  AI Chatbot
+10. User / Role Management
+11. System Health
+12. Settings
+
+SYSTEM HEALTH can show: - OCR workers - AI workers - Redis queues -
+Government API availability - Failed jobs - Processing latency - Storage
+status
+
+This is especially useful for demonstrating that ComplyGeM is an actual
+operational platform rather than only an AI interface.
+
+======================================================================
+13. END-TO-END DEMO FLOW
+======================================================================
+
+RECOMMENDED SIH DEMO:
+
+1.  Admin logs in.
+2.  Dashboard shows active tenders, bids, risk and analytics.
+3.  Admin creates a new tender.
+4.  Upload tender PDF.
+5.  Requirements automatically appear.
+6.  Admin reviews and publishes tender.
+7.  Bidder logs in.
+8.  Bidder sees the tender on overview.
+9.  Bidder opens tender.
+10. Required documents are displayed.
+11. Bidder uploads documents.
+12. OCR extracts structured information.
+13. Government verification begins.
+14. Compliance agents execute.
+15. A discrepancy is detected.
+16. Investigator investigates it.
+17. Report Generator creates the report.
+18. Critic validates the report.
+19. Bidder receives approval / rejection / clarification.
+20. Approved bidder submits bid.
+21. Admin sees the bid in Bid Check.
+22. System processes and compares all bids.
+23. Admin opens side-by-side evidence.
+24. Compliance score and risk are shown.
+25. AI chatbot answers an analytical question.
+26. Analysis dashboard shows rigorous tender/bidder data.
+27. Admin records final decision.
+28. Audit event is created and integrity proof is recorded.
+29. Bidder receives the final status notification.
+
+======================================================================
+14. CORE DESIGN PRINCIPLES
+======================================================================
+
+1.  AI AS CO-PILOT AI recommends; authorized human decides.
+
+2.  SOURCE OVER SUBMITTED CLAIM Government/authoritative verification
+    should take precedence over bidder declarations where available.
+
+3.  EVIDENCE OVER BLACK-BOX OUTPUT Every important conclusion should
+    have traceable evidence.
+
+4.  DETERMINISTIC RULES WHERE POSSIBLE Mathematical and threshold-based
+    checks should be deterministic. AI should handle interpretation,
+    investigation and explanation.
+
+5.  HUMAN ESCALATION Contradictions and unavailable verification should
+    be surfaced for manual review.
+
+6.  AUDITABILITY Every important action and decision must be traceable.
+
+7.  ASYNCHRONOUS PROCESSING OCR and AI workloads should run through
+    queues so the application remains responsive.
+
+8.  ROLE SEPARATION Bidder and procurement officer must have separate
+    permissions, interfaces and data visibility.
+
+9.  DATA NORMALIZATION Different government portals should be mapped
+    into a common verification contract.
+
+10. RE-RUNNABLE VERIFICATION A corrected document or clarification
+    should trigger a new verification run while preserving previous
+    audit history.
+
+======================================================================
+15. FINAL SYSTEM FLOW
+======================================================================
+
+                         COMPLYGEM
+                            |
+             +--------------+--------------+
+             |                             |
+          BIDDER                         ADMIN
+             |                             |
+       Discover Tender                Dashboard
+             |                             |
+       Upload Documents             Create Tender
+             |                             |
+             +------> OCR <--------------+
+                        |
+                        v
+                Structured Evidence
+                        |
+             Government Verification
+                        |
+                        v
+               Compliance Engine
+                        |
+                        v
+                Agentic AI Workflow
+                        |
+        +---------------+---------------+
+        |               |               |
+
+Requirement Investigator Report Generator Agent Agent Agent | | |
++—————+—————+ | v Critic Agent | +——-+——-+ | | VALID RE-EVALUATE | v
+Compliance Report | +——-+——–+ | | BIDDER OFFICER | | Notification Review
+Evidence | | | Score / Risk / Flags | | | Human Decision | | +——–+——-+ |
+v Audit Log + Integrity Proof | v Analytics / Reports / History
+
+======================================================================
+END OF USER FLOW
+======================================================================
